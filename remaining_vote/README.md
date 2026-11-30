@@ -1,5 +1,9 @@
 # remaining_vote
 
+![Mississippi Senate 2026, election night: votes counted vs Kalshi odds](plots/ms_data_overview_night.png)
+
+*Mississippi Senate 2026, election night. Bars: share of votes counted for each candidate (civicAPI). Green line: Kalshi's chance that Colom wins. Dots: the same count as recorded by civicAPI, elex-night and NYT. Made by [`data.py`](data.py); full Nov 4–17 view in [`plots/ms_data_overview.png`](plots/ms_data_overview.png).*
+
 How much of a single market's election-night confidence comes from public information (the structure of the uncounted vote), and how much comes from information beyond it?
 
 *A project with Andrew Gelman's lab: Statistical Modeling, Causal Inference, and Social Science (Columbia).*
@@ -175,6 +179,40 @@ One race can't settle any of this. With dozens of close races across several ele
 5. **Event-study plot.** Average price move in windows before and after count updates. A rise *before* updates is the signature of private information.
 6. **Calibration of Δ.** Realized win rate vs. the market's and the model's probabilities, binned by how far the market and model disagree. This answers "information or overconfidence."
 7. **Cross-race scatter.** Gap size or bits of extra information vs. market volume or trader count. This answers the market-structure question.
+
+## Progress so far (Mississippi)
+
+**1. Finding the data.**
+- **Counts:** [civicAPI](https://civicapi.org) has 175 county-level snapshots from 9:52pm Nov 3 to Nov 16. Each time is when civicAPI first saw a change, 0–5 min after the source.
+- **Prices:** Kalshi's public API has 1-minute prices until the market closed on Nov 11.
+- **Cross-checks:** NYT captures on the Wayback Machine (16) and the elex-night archive (19). They agree with civicAPI on almost every count.
+- **Dead ends:** DDHQ, the MS Secretary of State, AP and county sites (paywalled, blocked, or no history).
+
+[`data.py`](data.py) pulls all of this and draws the graph at the top.
+
+**2. One clock.**
+- Everything is joined on a 10-minute grid, using only values already public at each time.
+- The "Colom +65, 95.6%, Kalshi 92%" moment is real, but it came at **2:16pm ET on Nov 4**, not on election night. Overnight the count stopped at Colom +43, with Kalshi around 78–85%.
+
+**3. What the data shows.**
+- **Kalshi priced the uncounted vote, not the current margin.** It rose to about 40% with Colom still down 11–15k, then hit 80–87% minutes before the count showed him ahead.
+- **Lead or lag can't be told apart yet.** The moves fall within civicAPI's 0–5 min lag.
+- **NYT's live model froze at 3:08am ET with Colom at 38%.**
+
+**4. First model: Tier 1, county by county.**
+
+| Time (ET) | Kalshi | County model | Same model, given the true number of ballots left |
+|---|---|---|---|
+| 10pm–12:50am, Colom behind | 4–15% | 25–58% | ~50–70% |
+| 1am–1pm, Colom +28 to +65 | ~84% | ~21% | ~66% |
+
+- **Before Colom took the lead, the market lagged** the county arithmetic. **After, it ran far ahead** of every county model.
+- **The late ballots explain the gap.** 27k ballots were counted after 3am, almost all in counties already showing "100% reporting". They broke 64% Colom, against 51% on the night in the same counties, taking the margin from +43 to +8,031.
+- **Kalshi underpriced the shift.** Its price implied late ballots about 5 points bluer than county shares; they turned out about 25 points bluer.
+
+**5. So far:** in MS the market–model gap comes from **ballot type and timing** (absentee, affidavit and cured ballots counted after "100%"), not county arithmetic. **Next:** estimate from past MS elections how large and how blue the post-election-night tail usually is. If public history says at least about 5 points bluer, Kalshi was processing public data. If not, the private-information question reopens.
+
+Code and full notes are in [`instinct_testbed/`](instinct_testbed/) (`FINDINGS.md`; the model is `model_tier1.py`).
 
 ## Open questions / to do
 

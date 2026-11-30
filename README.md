@@ -6,6 +6,8 @@
 
 ### [remaining_vote](remaining_vote/)
 
+![Mississippi Senate 2026, election night: votes counted vs Kalshi odds](remaining_vote/plots/ms_data_overview_night.png)
+
 *With Andrew Gelman's lab: Statistical Modeling, Causal Inference, and Social Science (Columbia).*
 
 How much of a market's election-night confidence comes from public information, meaning the structure of the uncounted vote, and how much from information beyond it? The motivating case is the 2026 Mississippi Senate race: with 95.6% counted, Colom led by 65 votes and trackers called it too close to call, yet Kalshi had Colom at 92%. Because ballots are counted in a structured order (by county, precinct and vote type), the uncounted vote is not a random sample, and its lean may have been predictable from public data.
