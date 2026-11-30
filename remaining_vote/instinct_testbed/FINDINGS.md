@@ -211,3 +211,45 @@ The request was two panels, but margin and % reporting have different scales, so
   - `probe2/ms_grid_10min.csv`, now 1,897 rows × 361 columns with anchor columns;
   - `probe2/anchor_vs_civicapi_vs_kalshi.csv`;
   - `probe2/plots/ms_anchors_civicapi_kalshi.png`.
+
+## Round 7: Tier 1 county model vs Kalshi, the first end-to-end comparison
+
+**Setup:**
+- Script: `model_tier1.py`. Outputs: `probe2/model_tier1_vs_kalshi.csv` (one row per 10-min grid time), `probe2/model_tier1_summary.csv` and `probe2/plots/ms_tier1_vs_kalshi.png`.
+- Baseline: 2024 county presidential results from a public GitHub CSV (`fetch_baseline.sh`).
+- Error sizes are assumed, not yet calibrated: a shared statewide lean error with sd 5, 10 or 20 points, plus a 15-point county error.
+
+**How civicAPI's "% reporting" behaves:**
+- In partly reported counties, counted ÷ % reporting lands within 0.2% of the county's final total (median), so it works as an expected-vote share.
+- "100%" is not final. Counties marked 100% gained about 1.8% more votes afterwards (median), and up to 28% (Clay).
+- The figure can go *down*: on Nov 7, DeSoto, Washington, Pearl River and George dropped from 100 to between 81 and 96.
+
+**Results:**
+
+| Window (ET) | Kalshi mean | Tier 1 real-time mean | Tier 1 oracle-turnout mean | Kalshi above model's upper band |
+|---|---|---|---|---|
+| 9:50pm–3am | 0.38 | 0.31 | 0.62 | 47% / 13% of rows |
+| 3am–1pm (gap, then +65) | 0.84 | 0.21 | 0.66 | 100% / 92% |
+| 1pm Nov 4 → close | 0.98 | 0.53 | 0.90 | 95% / 22% |
+
+- **Before the flip, the market lagged public arithmetic.** At 11pm Colom trailed by 27k, with Hinds only 57% in and about 33k uncounted votes there at +66 Colom. Tier 1 projected a Colom margin of +4.0k (58%); Kalshi had 12%. At 11:50pm it was Tier 1 26% vs Kalshi 4%.
+- **After the flip, the market ran far ahead of every county model.**
+  - From 1am to 1pm, "% reporting" left only 7.3k votes outstanding, in Republican-leaning partly reported counties (mostly Jackson County at 83.2%). Tier 1 real-time projected −1.0k and about 21%. NYT's frozen model gave 38%, and Kalshi gave 60–92%.
+  - With the *true* 27.5k remaining ballots (oracle), Tier 1 still projects only about +1.2k and 66%.
+- **The late tail decides it.** From 3:03am to the final count:
+  - 27,210 ballots were added, for a net Colom gain of +7,988.
+  - Essentially all of that margin came from counties already at 100%. The largest were Hinds +1,290, DeSoto +815, Clay +781, Warren +726 and Lauderdale +709.
+  - Those ballots broke 63.7% Colom, against 51.1% for election-night ballots in the same counties. The realized late lean was +0.291 in margin share, against the +0.042 that county shares predict.
+- **Kalshi-implied late shift.** I asked how much extra Colom lean on the remaining ballots (with the true counts) makes the oracle model equal Kalshi. The answer is a median of +0.054 (range −0.02 to +0.11) from 1am to 1pm, against about +0.25 realized. Kalshi priced the *direction* of the late blue shift, but only about a fifth of its size.
+
+**Takeaway:** in MS, the disagreement between market and models is about late ballot type and timing (absentee, affidavit and cured ballots counted after "100%"), not county arithmetic. Two consequences:
+1. A county-level public model can't explain Kalshi's post-flip confidence.
+2. A vote-type-aware public model might. If public MS history implies late ballots run at least about 5 points bluer than election-night ballots in the same county, Kalshi's price is explained by public processing. If not, the private-information question reopens.
+
+**Next step:** build that prior from past MS elections (election-night vs certified counts).
+
+**Caveats:**
+- The error sizes are assumed.
+- The 2024 baseline is used only for counties that haven't reported (mostly before 11:30pm).
+- Oracle mode uses civicAPI's final snapshot, which equals NYT's final.
+- Count times still have the 0–5 min first-seen lag.

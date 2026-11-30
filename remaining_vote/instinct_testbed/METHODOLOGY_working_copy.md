@@ -240,6 +240,29 @@ All are built by `build_anchors.py`, `build_ms_grid.py` and `plot_anchors.py`.
 - **Consistency check:** on the 6,119 overlapping minutes, the fresh pull matches the earlier local 1-minute files exactly.
 - **Grid range:** the grid now runs to Nov 17 00:00 ET. Count columns in later rows are real as-of civicAPI values, since civicAPI has snapshots through Nov 17 03:42 UTC. Rows with no new snapshot in their bin are flagged `count_stale`, and rows added beyond the first build are flagged `row_after_first_build`.
 
+**First end-to-end result: Tier 1 on MS** (`model_tier1.py`; output in `probe2/model_tier1_vs_kalshi.csv` and `probe2/plots/ms_tier1_vs_kalshi.png`). The Tier 1 rule from component 1 was run on every grid row up to the Kalshi close, in two modes:
+- *real-time*: remaining votes come from civicAPI % reporting, and counties that haven't reported use 2024 presidential totals × tonight's turnout ratio. The lean is the county's share so far, or 2024 plus tonight's swing.
+- *oracle turnout*: the true remaining-ballot count per county, with the same lean rule.
+
+The uncertainty is a shared statewide lean error (sd 5/10/20 points) plus a county error of 15 points. **These values are assumed, not calibrated on past elections yet.**
+
+The result changes what the comparison should focus on:
+- **Before the flip, Kalshi was *behind* public arithmetic.** From 10pm to 12:50am ET, Hinds was partly uncounted and the county model gave Colom 25–58%, while Kalshi gave 4–15%.
+- **After the flip, Kalshi left every county-level model behind.**
+  - From 1am to 1pm ET Kalshi averaged 84%. The real-time Tier 1 model averaged 21%, because "% reporting" said only 7k votes remained, in Republican-leaning counties. The NYT model gave 38%.
+  - Even the oracle mode, which knows the true 27.5k remaining ballots, gave 66%. Kalshi was above its upper band in 92% of those rows.
+- **What explains it: late ballots that county-level data doesn't show.**
+  - 27,210 ballots were counted after 3am ET, almost entirely in counties already at "100% reporting".
+  - They broke 63.7% Colom, against 51.1% for the election-night ballots in the same counties. That is about +25 points of margin beyond what county shares predict.
+  - Kalshi's price implies only about +5 points of extra lean on the late ballots (median; range −2 to +11). So the market priced a smaller version of the shift that actually happened.
+
+**Consequence for the design:**
+- For MS the gap between market and models is about **vote type and timing** (absentee, affidavit and cured ballots counted after "100%"), not county arithmetic. A county-level Tier 1 model can't see this by construction, which answers "Is the county the right unit?" with *no*, at least for MS.
+- Before attributing anything to private information, the next model must be **vote-type aware**. It needs priors, from past MS elections, on:
+  1. the size of the post-election-night tail, relative to the election-night count;
+  2. its lean, relative to the election-night vote in the same county.
+- If priors built only from public historical data imply an extra lean of at least about +5 points, Kalshi's 80–92% is explained by public processing.
+
 ## What results look like
 
 1. **Race timeline.** For each race: Kalshi price with a band for the bid-ask spread, each model's probability as its own line, count updates as ticks along the time axis, and a vertical line at the AP call. This is the headline figure; you should be able to see at a glance whether the market ran ahead of the models.
@@ -255,7 +278,9 @@ All are built by `build_anchors.py`, `build_ms_grid.py` and `plot_anchors.py`.
 - [ ] Survey live election-night models and confirm which publish code or archived outputs (Needle, WaPo, DDHQ).
 - [ ] Find timestamped county × vote-type results for Mississippi 2026, and check whether any archive has precinct-level data.
 - [ ] Pull Kalshi trade and order book history for the MS Senate market; check whether Polymarket had a market on it.
-- [ ] Build the Tier 1 baseline on MS as a first end-to-end pass, even if crude.
+- [x] Build the Tier 1 baseline on MS as a first end-to-end pass, even if crude. (See "First end-to-end result" in section 7.)
+- [ ] Build MS priors for the post-election-night ballot tail: its size and lean versus election-night ballots in the same county, from past MS elections (e.g. 2023 statewide, 2024 general: election-night counts vs. certified results). Then add a vote-type-aware model (Tier 1b) and recompare with Kalshi.
+- [ ] Calibrate Tier 1's error sizes on past elections instead of assuming them.
 - [ ] Assemble the list of candidate races (2026 and earlier cycles that had markets), with volume data.
 - [ ] Decide how to handle recount and resolution risk in the price.
 - [ ] If archives are thin: set up scrapers for upcoming election nights.
