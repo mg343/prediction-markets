@@ -1,0 +1,213 @@
+# Data feasibility testbed (2026-11-23)
+
+No auth, no keys, no sign-ups. Everything below was measured from this machine.
+
+## 1. WaPo `elex-live-model`: usable
+
+- Shallow clone took 0.5 s (6.0 MB). It needs **Python ≥3.10**; system 3.9 is too old, so it uses a Homebrew 3.12 venv in `.venv/` (410 MB). `pip install -e` took 45 s, and cmake was not needed.
+- Tests: **157 passed, 1 failed** (`test_sample_overweight`: `ValueError: weights sum to zero`, a sampling test, not core modeling).
+- CLI out of the box fails with `NoCredentialsError` because it reads from S3. With `config/` and `data/` symlinked to `tests/fixtures/`, `elexmodel 2017-11-07_VA_G --estimands=dem --office_id=G --geographic_unit_type=county --percent_reporting 40` runs in 1.7 s (133 VA counties).
+- **Inputs it needs:** one CSV per unit with `results_*` (current count) and `baseline_*` (prior race) columns plus optional covariates (ACS / L2). It also needs a config JSON (office, states, features, fixed_effects, baseline_pointer). For MS we must build: 82-county baseline (e.g. 2020 Senate, MEDSL) + ACS covariates + count snapshots. Fixture `2024-11-05_USA_G/S/versioned_*.csv` shows the format for replaying a night snapshot by snapshot.
+- The model outputs estimates and prediction intervals for the outstanding vote, **not a win probability**. We would need to turn its intervals into a P(win).
+
+## 2. Kalshi public API: usable, best source
+
+- Base `https://api.elections.kalshi.com/trade-api/v2`, no auth. Event `SENATEMS-26`, markets `SENATEMS-26-D` (Colom, settled yes) and `-R`. Opened 2024-12-03, closed 2026-11-11 23:04 UTC.
+- **Candlesticks** `/series/SENATEMS/markets/{tk}/candlesticks?period_interval=1|60|1440`: HTTP 200, 0.4 s. A 48 h window at 1-minute resolution gives **2,530 candles, 1.1 MB**, with OHLC of last price **and yes_bid / yes_ask**, volume and open interest. Example at 2026-11-05 07:03 UTC: bid 0.960 / ask 0.961, OI 4.28M. *(Corrected in round 3: an earlier version mislabeled this as Nov 4 ~05:03 UTC.)*
+- **Trades** `/markets/trades?ticker=…&limit=1000&cursor=…`: per-trade timestamps (µs), price, size, taker side. Colom contract: **79,607 trades (18.6 MB)** back to 2026-09-16; **42,342 trades / 8.87M contracts on election night** (Nov 3 18:00 to Nov 4 07:00 ET).
+  - *Resolved in round 3:* trades before the cutoff `GET /historical/cutoff` → `trades_created_ts 2026-09-24` are served only by `/historical/trades`. `pull_kalshi_historical.py` merges both, deduped on trade_id. The `-R` pull was also redone with backoff. Full counts are in round 3 below.
+- **Rate limit** (headers): `x-ratelimit-limit: 600`, trades call `cost: 50`, reset about 3 s. That's about 12 trade pages per window; without backoff you get HTTP 429. `pull_kalshi.py` now sleeps on 429. 40 sequential single-market GETs gave 40 × 200.
+- No order-book history (only bid/ask in candles).
+
+## 3. DDHQ: not freely reachable
+
+- `ddhq.io` home is 200 (marketing). `decisiondeskhq.com/data` and `ddhq.io/data/vote-history` are 404. The results site redirects to `votes.decisiondeskhq.com`, which returned **429** (bot-blocked). `data.ddhq.io` timed out (404 after 20 s). `api.decisiondeskhq.com` and `elections.ddhq.io` don't resolve.
+- Vote history/API is a paid/licensed product. **Not usable** under no-signup rules.
+
+## 4. Wayback / NYT JSON: county-parseable, but too few election-night snapshots
+
+- `static01.nyt.com/elections-assets/pages/data/2026-11-03/results-mississippi.json`: **only 2 Wayback captures** (Nov 14, Nov 16). The URL is **still live** (200, 361 KB, last updated 2026-11-17).
+- It **parses into counties**: 82 county units, each with `total_votes`, `eevp`, **`eevp_by_vote_type` / `expected_vote_by_vote_type`**, precincts reporting/total, per-candidate votes, and **NYT model estimates** (`votes_estimated`, baseline/benchmark shares). This is exactly the structure we need, but only at the final count.
+- Statewide summary `generated-res-…-ms-g-s-2026-11-03.json`: 9 captures, and **only one on election night** (2026-11-04 03:28 UTC = 10:28 pm ET). The rest are Nov 5 to Nov 11, roughly daily. It is gzipped JSON (4.6 KB) with the state level only.
+- Whole `pages/data/2026-11-03/*` prefix: 275 captures, 73 on Nov 4 UTC, spread across many states' files. Spacing is far too sparse for a minute-level replay of any single race.
+- Contrast: in 2020, the NYT MS state-page JSON has **78 captures**, so earlier cycles may be more reconstructable.
+- CDX for the `nytimes.com/interactive/...` page returned 503 (archive temporarily offline). Retry later.
+
+## Bottom line
+
+| Source | Usable? | Notes |
+|---|---|---|
+| Kalshi | **Yes** | Minute-level price + spread for election night, no auth |
+| WaPo model | **Yes, with data prep** | Runs; needs baseline/covariate CSVs + snapshots; outputs intervals, not P(win) |
+| DDHQ | No | Paid |
+| Wayback NYT (MS 2026) | Final county data yes; night time series **no** | One election-night capture |
+
+**Main gap (round 1; superseded, see civicAPI below):** we have no timestamped county count series for MS 2026. Options are the MS SOS feed archive, AP data requests, older cycles that have dense Wayback coverage (2020: 78 captures), or prospective scraping (next cycle).
+
+Files: `kalshi/` (29 MB raw JSON), `wayback/` (CDX listings + snapshots), `ddhq/` (probe pages), `pull_kalshi.py`.
+
+---
+
+# Rounds 2–3: election-night county count series for MS and AK Senate 2026 (2026-11-23)
+
+Same rules: no auth/keys/sign-ups, no git. All times are UTC unless marked ET (ET = UTC−5; AKST = UTC−9). MS polls closed 01:00 UTC. Raw pulls are in `probe2/` and `kalshi/`. Scripts: `pull_civicapi.py`, `pull_kalshi_generic.py`, `pull_kalshi_historical.py`.
+
+## A. Verdict: civicAPI is the source to use
+
+civicAPI (`https://civicapi.org/api/v2`) is free with no key. No rate-limit headers were seen, and 193 snapshot GETs had zero errors. We found it through SignalData, whose live files say "Count via civicAPI".
+
+| | MS US Senate | AK US Senate |
+|---|---|---|
+| civicAPI race ID | **81004** | **86916** |
+| Snapshots (total) | **175** (2026-11-04 02:52 → 11-17 03:42) | **20** (one primary-era 2026-08-21, then 11-04 05:54 → 11-19 02:23) |
+| Election night | **81** (02:52–08:04 UTC = 9:52 pm–3:04 am ET), median gap ~4 min, max 127 min (05:56→08:03) | **7** (05:54–11:43 UTC), every 0.6–1.6 h |
+| After the night | 94 more, densest Nov 11–13 | ~1 per day: Nov 5, 10 (×2), 11, 12, 13, 14 (×2), 15, 17, 18, 19 |
+| Granularity | 82 counties (FIPS, % reporting, candidate votes); county sums = state in 100% of snapshots | 40 House Districts + 30 boroughs + overseas (mixed types, so no clean partition) |
+| Vote type | none | none |
+| Files | `probe2/civicapi/snap_81004/` (8.9 MB), `series_81004.csv` (43,575 rows) | `snap_86916/` (1.1 MB), `series_86916.csv` (5,552 rows) |
+
+Endpoints: `GET /race/{id}/history` lists snapshot timestamps. A trailing slash returns 404 `snapshot not found!`. `GET /race/{id}/history/{timestamp}` returns the full race JSON at that time. `GET /race/search?startDate=2026-11-03&endDate=2026-11-03&query=Senate&country=US&province=MS` finds IDs.
+
+**AK across the count:** the snapshots run from election night to 2026-11-19 at about one a day. They cover the Nov 18 date, but they are **first-choice totals only**. No RCV round appears in civicAPI: the last snapshot is 99% reporting, Peltola +12,521. Peltola − Sullivan by snapshot: +7,384 (22.5%) → −2,551 (69.2%) → +535 (73.7%, 11:43) → +2,439 (Nov 10) → +10,412 (Nov 14) → +12,458 (Nov 18). Aligned with Kalshi in `probe2/aligned_ak_civicapi_kalshi.csv`.
+
+## B. What civicAPI's MS timestamps mean (and the "65-vote" moment)
+
+1. **Fields.** A history snapshot is `{timestamp, data}`. `data.last_updated` equals `timestamp` to within about 1 s. There is **no separate source "as of" field** (other time fields are only `election_date`, `polls_open`, `polls_close`).
+2. **`last_updated` is civicAPI's poll time, and history records content changes.** A Wayback capture of the live endpoint at 2026-11-05 00:02:11 shows `last_updated` 00:01:44, which is **not** in the history list. Its counts equal the 23:21:14 history snapshot. So civicAPI re-polls and bumps `last_updated` even when nothing changes, and history stores a snapshot only when the content changes, stamped with the poll time when it saw the change. **A history timestamp is "first seen by civicAPI"**: an upper bound on when the source published, with a lag of up to one poll interval.
+3. **Lag against an independent clock: about 1 minute or less at the one point we can test.** The only NYT JSON captured on election night (Wayback 2026-11-04 03:28:38, `provider_updated_at` **03:27:44**, `nyt_updated_at` 03:22:35) shows HS 320,308 / Colom 303,091 / Pinkins 13,717. civicAPI recorded **identical counts at 03:26:46.870**, about 1 min *before* NYT's provider stamp.
+4. **jayDesai101/elex-night corroborates this** (47 replay folders, `web/public/replay/<ts>/map__office-senate.json`; county `total_votes`, `margin_pp`, `pct_reporting`).
+   - Every MS total in its folders matches a civicAPI snapshot total exactly, and always one civicAPI had already recorded. Example: folder 06:00 = 945,464 = civicAPI 05:56:37.
+   - Its folders are coarser: 10-min grid until 04:00, then 30 min, then irregular (12:26, 15:55, 20:00).
+   - It sometimes runs stale: it held 640,861 from 03:40 to 05:30 while civicAPI moved from 724k to 924k, and its first MS data appears at 03:40.
+   - Use it only as an audit, not as the series.
+5. **The 65-vote count was not posted on election night by this feed.**
+   - civicAPI's night ends at Colom +28 (05:56) and +43 (08:03). The next change is **Colom 462,857 / Hyde-Smith 462,792 (+65) at 17:42:58 UTC (12:42 pm ET, Nov 4)**.
+   - elex-night independently still shows the +43 total (945,534) at 08:30, 09:00, 12:26 and **15:55** UTC, and first shows the +65 total (945,587) in its 20:00 folder.
+   - So two separate archives agree the +65 count went up between 15:55 and 17:43 UTC on Nov 4, not overnight.
+   - civicAPI shows 97.3% reporting at that point, not 95.6%. We could not verify "95.6%", which may be another outlet's expected-vote measure.
+6. **The Kalshi price at that moment was not 92%.**
+   - Colom mid was 0.605 at +28 (05:56), 0.775 at +43 (08:03), about 0.915 at 17:00 and **0.885 at the +65 snapshot (17:42)**, then 0.937 at +1,751 (22:52).
+   - The README's "65 votes, Kalshi 92%" pairing therefore fits **late morning to midday ET on Nov 4**, not election night. The project README should be re-anchored.
+   - Earlier that night Colom traded as low as about 0.04 (04:53, down 16,743) and rose to 0.345 at −4,597 (05:51), before the deficit closed.
+
+**Can the MS civicAPI series be aligned to Kalshi's minute series? Yes, with caveats.** `probe2/aligned_ms_civicapi_kalshi.csv` matches each of the 175 snapshots to the last 1-min Kalshi candle (bid, ask, mid, volume) at or before it. All 81 night snapshots have a price. Caveats:
+
+- (a) The timestamp is civicAPI's first-seen time. It is about 1 min or less behind AP/NYT at the one tested point, but the lag isn't measured elsewhere. Treat it as source time + 0 to ~5 min, so sub-5-minute lead/lag claims aren't identified.
+- (b) There's no coverage from poll close to 9:52 pm ET (first snapshot already at 41.2%).
+- (c) There's a 127-min hole from 05:56 to 08:03, and 9.6 h with no change from 08:03 to 17:42.
+- (d) There are no vote-type splits.
+- (e) The statewide total decreases twice (corrections).
+- (f) AP/NYT and the SoS may post at different times. civicAPI's upstream isn't documented, but the exact match with NYT's AP-provider counts suggests an AP-like feed.
+
+## C. Kalshi, Alaska Senate (and completed MS pulls)
+
+- **Ticker:** event **`SENATEAK-26`** ("Alaska Senate winner?"), markets **`SENATEAK-26-D`** (Peltola / Democratic party, **settled YES**) and **`SENATEAK-26-R`** (settled NO). Opened 2024-12-03 15:00. **Closed 2026-11-18 03:29:12 UTC** (= Nov 17 6:29 pm AKST). Volume: D 15.5M, R 44.2M contracts.
+- **Trades** (live `/markets/trades` + `/historical/trades` merged; the historical cutoff is 2026-09-24):
+
+| Ticker | Trades | Span | Night (Nov 3 6 pm–Nov 4 11 am ET) | Nov 17–18 |
+|---|---|---|---|---|
+| SENATEAK-26-D | 46,508 | 2024-12-03 → 2026-11-18 03:28 | 13,863 trades / 3.07M contracts | 293 |
+| SENATEAK-26-R | 60,413 | 2024-12-03 → 2026-11-18 03:27 | 13,445 / 3.64M | 549 |
+| SENATEMS-26-D | 80,326 | 2024-12-20 → 2026-11-11 23:04 | 48,388 / 9.79M | – (closed) |
+| SENATEMS-26-R | 78,172 | 2025-03-26 → 2026-11-11 23:04 | 32,966 / 8.62M | – |
+
+- **Candles** (bid/ask/price OHLC, volume, OI) per ticker: `night_1m` (Nov 3 18:00 → Nov 5 12:00, about 2,340 rows, 1.1 MB), `nov10_19_1m` (AK about 7,900–8,050 rows to close; MS to Nov 11 close), `life_60m` (about 11,000 AK rows), `life_1d`. Files are `kalshi/candles_{ticker}_{window}.json`.
+- **Coverage:** election night is **fully covered** at 1-min. The **Nov 18 RCV tabulation window is not**: Kalshi closed at 2026-11-18 03:29 UTC, before the Division of Elections' RCV release on Nov 18 (AK daytime). The market resolved on first-choice counts and calls. The last civicAPI AK snapshot before close (11-18 03:15, 99%, Peltola +12,458) had Peltola mid 0.9985. Price rows after close are not meaningful (the 11-19 row shows 0.5).
+- AK night price path: Peltola mid 0.92 (05:54, +7,384) → 0.98 (06:35) → 0.855 (07:20, −2,551) → 0.865 (11:43, +535) → 0.93 (Nov 5) → 0.98+ from Nov 10.
+
+## D. Wayback: Alaska Division of Elections files (official, precinct × vote type)
+
+| URL | Captures (Nov 3–23) | Election night | Notes |
+|---|---|---|---|
+| `https://www.elections.alaska.gov/enr/26GENR/results/GA_ENR_Precinct_State_of_Alaska.csv` | **4**, all distinct: 20261104065603, 20261104090144, 20261112053759, 20261117142510 | **06:56 and 09:01 UTC** (1:56 am / 4:01 am ET) | Parses: contest `U.S. Senator`, 523 precincts × Election Day / Absentee / Early / Question / Remote. 06:56: Peltola 79,017 / Sullivan 78,719. 09:01: Sullivan 100,751 / Peltola 99,074. Live copy (Nov 18): Peltola 144,583 / Sullivan 132,022. Saved as `probe2/ak/wb_enr_*.csv` |
+| `https://www.elections.alaska.gov/enr/26GENR/results/ElectionSummaryReportRPT.pdf` | **27** captures / **13** distinct digests: 20261104053749, 20261104225613, 20261106001501, 20261106042823, 20261106045440, 20261107073507, 20261108105025, 20261108191910, 20261108203629, 20261109193801, 20261110050503, 20261111210015, 20261111230233, 20261112220638, 20261113060216, 20261113232623, 20261114011708, 20261114070012, 20261114102402, 20261115061331, 20261115065419, 20261116043306, 20261116075538, 20261117171427, 20261117213026, 20261118060150, 20261119060229 | 05:37 UTC Nov 4 | Statewide first-choice summary; not downloaded/parsed yet |
+| `https://www.elections.alaska.gov/election-results/e/?id=26genr` | 1 (20261111203342) | – | Results index page |
+
+The live Division of Elections site has **only the current files** ("page last updated Nov 18, 2026 5:59 pm"). There is no numbered/dated update archive, `/enr/26GENR/results/` gives 404, and WP posts since Nov 1 are 2 lawsuit press releases. Wildcard CDX for `elections.alaska.gov/*` returned 503/504, so the per-URL queries above were needed.
+
+## E. Dead ends (measured)
+
+| Source | URL(s) checked | Result |
+|---|---|---|
+| SignalData | `signaldata.org/elections/2026/ms/results/` 200; `/api/results/{ms,ak}/latest.json` 200; `/api/results/ms/{history,snapshots,index}.json` 404 | Latest only, data is civicAPI's, county field empty; `ballot.json` says MS `"feed": false, "no machine-readable count found yet"`; `?replay=1` is a dry-run test feed |
+| MS Secretary of State | `sos.ms.gov/elections/electionresults_aspx/` | **403 Cloudflare challenge**; 2026 general results page has no files; Wayback: 81 captures Nov 3–9 (31 overnight), all HTML landing pages |
+| People's Tally | `/data/results.json` (generated 2026-11-06, 0 races/0 counties; AK fetch hit an SSL error), `/api/live` (MS/AK null), `/data/updates.json` (empty) | No MS/AK data, no history; Wayback has 307 captures but its results.json copies are 1.2 KB empty |
+| Pushbuild | `api.pushbuild.com/election-night-results/run` GET 405, POST **401 "Send your key in the X-API-Key header"**; repo `pushbuild/us-2026-election-results` | Key required. Repo has 3 data commits (Nov 4 12:11 pm ET, Nov 6 10:02 am ET, Nov 6 11:32 pm ET), **no ms.csv**, ak.csv by House district from the AK ENR CSV |
+| MS county sites | Clarity `results.enr.clarityelections.com/MS/{Hinds,DeSoto,Harrison,Madison,Rankin,Jackson,Lee,Forrest,Lauderdale,Lowndes}/` all 404; Wayback CDX Clarity MS = 0; Hinds 403, Harrison 403, Rankin 404, DeSoto redirects off-topic, Madison empty | None |
+| AP / NYT on Wayback | `apnews.com/projects/election-results-2026/*` 1 capture (404 page); apnews MS/AK 0; NYT MS state page 2 captures (Nov 14/16) | Only the single NYT 03:28 capture is useful (used above as a clock check) |
+| DDHQ | (round 1) | Paid |
+| Reddit search | `reddit.com/search.json` | 403 to scripts |
+
+## F. jayDesai101/elex-night (GitHub)
+
+`github.com/jayDesai101/elex-night`: "civicAPI archiver, dbt warehouse … county projection model", pushed 2026-11-21. It has 47 replay folders, 2026-11-03 23:00 → 11-05 11:59 plus 11-20, with county `fips`, `total_votes`, `margin_pp`, `pct_reporting` and `baseline_margin_pp` for all states. Its archiver (`src/elex/ingest/archive.py`) stores each civicAPI payload on content-hash change with `fetched_at` and `source_last_updated`. The raw `.json.gz` archive is **not** in the repo. Verdict: **derived from civicAPI, coarser, sometimes stale**. Use it as an independent check of civicAPI timing (section B4), not as a primary series.
+
+## Bottom line
+
+- **MS:** civicAPI 81004 + Kalshi `SENATEMS-26-D` 1-min candles, already merged in `probe2/aligned_ms_civicapi_kalshi.csv`. It's usable for event-level work at ≥5-min resolution from 9:52 pm ET onward, with the gaps in section B.
+- **AK:** civicAPI 86916 (7 night snapshots, then about 1/day to Nov 19), plus 2 official precinct × vote-type ENR captures on the night, plus 13 summary-PDF versions, against Kalshi `SENATEAK-26-*` (closed before the RCV release).
+- **Fix needed:** re-anchor the README's "65 votes / 95.6% / Kalshi 92%" to midday Nov 4 ET (Kalshi 0.885–0.915). That count does not appear on election night in either archive.
+
+---
+
+# Round 4: first MS election-night plot (2026-11-23)
+
+**File:** `plots/ms_count_vs_kalshi.png`, made by `plot_ms_night.py` (matplotlib 3.11.2, installed into the existing `.venv` from PyPI with no key). Event-study output is in `plots/ms_event_study.csv`.
+
+**Layout:** three stacked panels sharing an ET axis, 8 pm to 4 am:
+1. civicAPI Colom lead (step line; each dot is a civicAPI snapshot).
+2. civicAPI % reporting.
+3. Kalshi `SENATEMS-26-D` 1-min mid with a bid–ask band, plus a rug tick at every count update.
+
+The request was two panels, but margin and % reporting have different scales, so they get separate panels instead of a dual y-axis. Orange dots mark 12:56 am (+28, Kalshi 60¢) and 3:03 am (+43, 78¢). The grey band is the 127-min gap with no civicAPI update.
+
+**What it shows**
+- **Kalshi priced the *uncounted* vote, not the current margin.**
+  - Colom hit about 4¢ around 11:53 pm while trailing by about 16,700.
+  - The deficit was still 11k–15k at 12:23–12:36 am, yet the price had climbed from about 15¢ to about 40¢.
+  - The price was about 30–35¢ at −7,140 (12:49) and −4,597 (12:51), spiked to 80–87¢ in the minute ending 12:54, and was 60¢ when civicAPI recorded the flip to +28 at 12:56:37.
+  - Through the 127-min gap it held 72–86¢ with no new count, and it was 78¢ at +43.
+- **Before or after the count?** Within the +0–5 min timestamp caveat, this can't be decided.
+  - Around the 80 civicAPI updates (direction signed by the update's raw margin change), the mean Kalshi move is +2.2¢ in the 5 min **before** civicAPI's timestamp (68% of events positive). It is +0.7¢ in the 5 min after (44% positive), and about 0 or negative further out.
+  - Because a civicAPI timestamp can trail the source by up to ~5 min, a move in [−5, 0] is consistent with the market reacting to the source's publication. It isn't evidence of anticipation.
+  - The 12:56 flip is the clearest case: the price spike came about 2.5–3.5 min before civicAPI recorded it, again inside the lag window.
+  - Minute-level cross-correlation of Δmargin and Δprice is weak at every lag from −6 to +6 min (|r| ≤ 0.21). Raw margin changes are a poor "news" measure, because much of each batch was predictable from where it came from.
+- **What would settle it:**
+  - The source's own publish times (SoS or AP timestamps), to remove the 0–5 min ambiguity.
+  - A remaining-vote model (Tier 1/2), so price moves can be tested against count *surprises* (actual minus expected batch) rather than raw margin changes.
+
+## Round 5: aligned 10-minute table for MS (model-ensemble input)
+
+- **File:** `probe2/ms_grid_10min.csv`, built by `build_ms_grid.py` from data already on disk (no network calls).
+- **Size:** 385 rows × 346 columns, every 10 min from 2026-11-04 01:00 UTC (8pm ET) to 2026-11-06 17:00 UTC.
+- **Join rule:** each row takes the latest civicAPI snapshot first seen at or before *t*, and the Kalshi SENATEMS-26-D 1-min candle ending at or before *t*.
+- **County data is present.** Every snapshot has all 82 counties × 3 candidates plus county % reporting. The county sums match the state totals in all 175 snapshots.
+- **Not in civicAPI:**
+  - a vote-type split (mail / early / election day);
+  - precinct-level results;
+  - expected turnout or ballots outstanding (only "% reporting", whose definition civicAPI doesn't document);
+  - any pre-election baseline, such as past county results or registration.
+  The models will need the baseline data from elsewhere.
+- **Gaps:**
+  - The first 12 rows (8:00–9:50pm ET) come before civicAPI's first snapshot, so they have no count.
+  - No Kalshi candle exists from 3:20 to 5:00am ET on Nov 5 (`kalshi_age_min` reaches 116).
+  - Statewide % reporting goes to 100 on Nov 6 10:10 UTC, but later snapshots show 99. That is a source quirk, kept as is.
+- **Timestamp slop:** count timestamps still have the 0–5 min first-seen lag.
+
+## Round 6: NYT/AP Wayback anchors, Kalshi through close, anchor comparison
+
+- **Anchors:** all 12 Wayback captures fetched with HTTP 200 and parsed (raw JSON in `probe2/wayback/anchors/`). Every sanity value matches.
+- **Exact matches with civicAPI:** 5 of 12 anchors equal civicAPI vote-for-vote: Nov 4 22:28 ET, 22:50 ET and 14:16 ET; Nov 13; and the Nov 16 final.
+  - Nov 3 10:28pm ET capture: civicAPI first saw the same values 58 s before NYT's internal `updated_at`.
+  - Nov 4 2:14pm ET capture (+65): civicAPI had the same values 92 min before NYT's `updated_at`.
+- **Disagreement 1, a fixed offset:** all 7 statewide embed anchors from Nov 5–11 are below civicAPI by exactly Colom −102, Hyde-Smith −31, Pinkins −16 (margin −71). The offset stays constant while both series move, so it is a batch one source has and the other doesn't, not timing. No embed value appears anywhere in civicAPI's history. By the Nov 13 state-page capture the two agree exactly again.
+- **Disagreement 2, a lag:** NYT had the final count (+8,031) by 16:02 ET Nov 16. civicAPI stayed at +7,587 until it first saw the same final values at 03:42 UTC Nov 17, about 6.7 hours after NYT's internal time. The county diffs for that capture are in 6 counties: Lauderdale, Adams, Leflore, Clarke, Tallahatchie and Claiborne.
+- **The NYT live model froze at 3:08am ET Nov 4,** at Colom 38.1% / Hyde-Smith 61.9%. That value then appears unchanged in every later capture through Nov 16. Kalshi was at about 80% at 3:08am and 92% at the +65 capture.
+- **AP called the race for Colom** at 2026-11-11 22:59:11 UTC (from `outcome.winner_accepted_at`).
+- **Kalshi:** the market closed 23:04:39 UTC Nov 11 and settled YES at 23:34. A fresh pull of 1-min candles via the public API gave 8,780 candles from Nov 4 05:00 UTC to close. The only gap over 30 min is 118 min before dawn on Nov 5. The pull is identical to the local files on 6,119 overlapping minutes.
+- **Outputs:**
+  - `probe2/nyt_ap_anchors.csv` and `probe2/nyt_ap_anchors_county.csv`;
+  - `probe2/kalshi_10min_extended.csv`;
+  - `probe2/ms_grid_10min.csv`, now 1,897 rows × 361 columns with anchor columns;
+  - `probe2/anchor_vs_civicapi_vs_kalshi.csv`;
+  - `probe2/plots/ms_anchors_civicapi_kalshi.png`.
