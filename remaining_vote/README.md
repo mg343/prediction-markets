@@ -28,6 +28,10 @@ The question matters because the two answers say very different things about mar
 
 It's also a question at the center of Gelman's work: drawing conclusions about a whole population from a sample that isn't random, while being honest about how uncertain the answer still is.
 
+### The core hypothesis (smart money = public information)
+
+Gelman distinguishes smart money from dumb money. The clearest smart-money trader on election night watches the live county counts, knows how those counties have voted before, and runs the numbers through an established public model to get a P(win). If the market's confidence comes from that kind of trader, then **at every count update, Kalshi's price should be close to one-to-one with what a good public model gives from the published count**, allowing a short lag for traders to react. Persistent gaps that public models can't close point to information beyond the count, frictions, or overconfidence. Everything below is a way of testing this one claim.
+
 ## Methodology
 
 The methodology is built from five basic components. Each one can be done crudely first and refined later, and each answers a different sub-question:
@@ -212,7 +216,46 @@ One race can't settle any of this. With dozens of close races across several ele
 
 **5. So far:** in MS the market–model gap comes from **ballot type and timing** (absentee, affidavit and cured ballots counted after "100%"), not county arithmetic. **Next:** estimate from past MS elections how large and how blue the post-election-night tail usually is. If public history says at least about 5 points bluer, Kalshi was processing public data. If not, the private-information question reopens.
 
-Code and full notes are in [`instinct_testbed/`](instinct_testbed/) (`FINDINGS.md`; the model is `model_tier1.py`).
+**6. The public prior: Mississippi Senate 2020 (same seat, Hyde-Smith vs Espy).**
+- NYT results captured on the Wayback Machine show how each county's count changed after it reached "all precincts reporting".
+- Ballots added after that point were **17 points bluer (+0.172 in margin share) than that county's count at the time**. This held in 66 of 73 counties, and the 2020 presidential race showed +0.20.
+- So a blue late-ballot lean was public before 2026, and it was larger than the ~5 points Kalshi implied.
+- **Caveat:** in 2020, a COVID year, late ballots were 16.6% of the count, against 2.9% in 2026. The lean carries over; the size does not.
+
+**7. First direct test of the hypothesis.** At every count update, compare Kalshi with a public model: Tier 1 plus late ballots that lean 2020-style. The late-ballot size can't be known in advance, so it is swept.
+
+| When (ET) | Count | Kalshi | No late ballots | Late ballots = 1% of count | 2% | 3% |
+|---|---|---|---|---|---|---|
+| 12:56am | Colom +28 | 60% | 20% (proj. −1,074) | 64% (+554) | 86% (+2,181) | 92% (+3,808) |
+| 3:03am | Colom +43 | 78% | 21% (−1,059) | 65% (+569) | 86% (+2,197) | 92% (+3,824) |
+| 12:42pm | Colom +65 | 89% | 21% (−1,037) | 65% (+591) | 86% (+2,219) | 92% (+3,847) |
+
+The actual result was Colom +8,031.
+
+- **How to read the cells.** Each is the model's **P(Colom wins)**, in the same units as Kalshi: the contract pays $1 if Colom wins, so 60¢ means about a 60% chance. Kalshi's price says nothing about the size of the win.
+  - The model first projects a final margin M (in parentheses), with an uncertainty sd. Then P = Φ(M/sd).
+  - With no late ballots, the votes still out in partly counted counties lean Republican, so the model projects a narrow Colom loss.
+  - Even 1% of late ballots at the 2020 lean flips the projection.
+- **After Colom leads:** matching Kalshi needs late ballots of only 0.9–2.3% of the count. The real figure was 2.9%, so the market was, if anything, cautious.
+  - This is weak evidence. A single free knob fitted to a few points will match almost anything, and the right size is only known in hindsight.
+- **Before Colom leads (9:52pm–12:55am, 79 of 84 updates):** Kalshi was about 14% while the model said 47–60%. Late ballots barely matter this early, so this is the cleaner test, and it fails.
+  - There are three possible explanations:
+    1. Our model is a poor public model (remaining votes don't lean like counted votes; its uncertainty settings are hand-picked).
+    2. The market followed a different public model (for example NYT's).
+    3. The market was wrong or slow.
+  - Only (3) says something about markets, so (1) and (2) must be ruled out first.
+
+**8. Next.**
+- **Make the test one-to-one.** Output **one** P(Colom wins) per update by averaging over a range of late-ballot sizes fixed before looking at Kalshi, instead of sweeping sizes and picking the match.
+  - Fix the uncertainty settings by replaying 2020, not by tuning them to 2026.
+  - The test: regress Kalshi on the model in log-odds. The hypothesis predicts slope ≈ 1 and intercept ≈ 0, allowing a few minutes of lag.
+  - Also report the projected margin, and the margin implied by Kalshi's price under the model's uncertainty. This shows whether the market and the model disagree about the expected result or only about how sure to be.
+- **Explain the pre-flip gap.**
+  - (a) Compare Kalshi with NYT's own published forecast through the night.
+  - (b) Break down by county which counties drive the model's ~50%, and check whether early votes in each county leaned differently from later ones.
+  - (c) Replay 2020 to calibrate the model's uncertainty, if the captures cover enough of the count night.
+
+Code and full notes are in [`instinct_testbed/`](instinct_testbed/) (`FINDINGS.md`; the models are `model_tier1.py` and `hypothesis_test.py`, and the plot is `probe2/plots/ms_hypothesis_test.png`).
 
 ## Open questions / to do
 
