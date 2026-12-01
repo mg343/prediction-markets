@@ -40,6 +40,7 @@ sys.path.insert(0, os.path.abspath(".."))
 import models as MD                                                   # noqa: E402  (the MS models, unchanged)
 import data as D                                                      # noqa: E402
 import xrace as XRc                                                   # noqa: E402
+import ticker as TK                                                   # noqa: E402
 
 import matplotlib                                                     # noqa: E402
 matplotlib.use("Agg")
@@ -265,7 +266,16 @@ def run_race(R, delta, omega):
     fm = (final.c.sum() - final.h.sum()) / (final.c + final.h + final.p).sum()
     tr = trades(ticker, pd.Timestamp("2026-11-03 22:00", tz="UTC"), close)
     vol = sum(float(x.get("count_fp") or x.get("count") or 0) for x in tr)
-    meta = {"race": key, "title": title, "state": st, "dem": dl, "rep": rl, "dem_won": fm > 0, "final_margin_pct": 100 * fm,
+    cn = cc[cc.t <= end].assign(n=cc.c + cc.h + cc.p)
+    events = TK.count_events(cn) + [(t, "ap") for t in apchg.t if t <= end]
+    runs = nyt[nyt.nyt_p.notna()].drop_duplicates("run")
+    events += [(t, "nyt") for t in runs.t_model]
+    if "Senate" in title:
+        call = XRc.nyt_meta()[1].get((st, "S"))
+        if call is not None:
+            events.append((call, "call"))
+    meta = {"events": sorted(events),
+            "race": key, "title": title, "state": st, "dem": dl, "rep": rl, "dem_won": fm > 0, "final_margin_pct": 100 * fm,
             "kalshi_close": close, "kalshi": k, "nyt": nyt, "cc": cc, "night_trades": len(tr), "night_contracts": vol,
             "counties": len(fips), "civic": civic, "ticker": ticker}
     return out, meta
@@ -340,8 +350,6 @@ def panel(ax, out, meta, x0, x1, tick, show_y):
         ax.text(close, 99, "Kalshi market closes ", rotation=90, ha="right", va="top", fontsize=8, color=D.INK, zorder=9,
                 bbox=dict(boxstyle="square,pad=0.15", fc=D.SURF, ec="none", alpha=0.85))
     o = out[(out.t_utc >= x0) & (out.t_utc <= x1)]
-    ax.vlines(o[o["update"] == "count"].t_utc, 0, 2.4, color=D.INK, lw=0.7, zorder=6)
-    ax.vlines(o[o["update"] != "count"].t_utc, 0, 5, color=NYTC, lw=2, zorder=6)
     k = meta["kalshi"]
     kk = k[(k.index >= x0 - pd.Timedelta(minutes=1)) & (k.index <= min(x1, close))]
     ax.step(kk.index, kk * 100, where="post", color=D.KAL, lw=2.2, zorder=5,
@@ -389,13 +397,17 @@ def windows(out, meta):
 def draw_race(out, meta, path):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.edgecolor": D.INK2, "axes.labelcolor": D.INK2,
                          "xtick.color": D.INK2, "ytick.color": D.INK2, "axes.spines.top": False, "axes.spines.right": False})
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(15, 7.6), gridspec_kw={"width_ratios": [1.7, 1], "wspace": 0.03})
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(15, 8.6), gridspec_kw={"width_ratios": [1.7, 1], "wspace": 0.03})
     fig.patch.set_facecolor(D.SURF)
     Z, Rr = windows(out, meta)
     hrs = (Z[1] - Z[0]).total_seconds() / 3600
     panel(a1, out, meta, *Z, mdates.MinuteLocator(byminute=[0, 30], tz=ET) if hrs <= 4.5 else mdates.HourLocator(tz=ET), True)
     panel(a2, out, meta, *Rr, mdates.HourLocator(byhour=range(0, 24, 3), tz=ET), False)
-    a1.set_xticks([v for v in a1.get_xticks() if v < mdates.date2num(Z[1]) - 1e-6])   # the right panel labels the seam
+    fmt = mdates.DateFormatter("%-I:%M %p\n%b %-d", tz=ET)
+    rows = TK.rows_in(meta["events"], Z[0], Rr[1])
+    s1 = TK.strip(a1, meta["events"], *Z, mdates.MinuteLocator(byminute=[0, 30], tz=ET) if hrs <= 4.5 else mdates.HourLocator(tz=ET), fmt, rows=rows)
+    TK.strip(a2, meta["events"], *Rr, mdates.HourLocator(byhour=range(0, 24, 3), tz=ET), fmt, label_rows=False, rows=rows)
+    s1.set_xticks([v for v in s1.get_xticks() if v < mdates.date2num(Z[1]) - 1e-6])   # the right panel labels the seam
     f = lambda t: t.tz_convert(ET).strftime("%-I:%M%p").lower()
     nz = int(((out.t_utc >= Z[0]) & (out.t_utc <= Z[1]) & (out["update"] == "count")).sum())
     a1.set_title(f"{f(Z[0])} - {f(Z[1])} ET: {nz} count updates, Kalshi trading", loc="left", fontsize=10, color=D.INK2)
@@ -409,18 +421,17 @@ def draw_race(out, meta, path):
     handles.append(Line2D([], [], ls="", marker="*", ms=13, mfc=NYTC, mec=D.INK, label="NYT live model, as published (only where a capture exists)"))
     handles += [Patch(color=D.INK2, alpha=0.22, label="band: 90% range when counties are resampled"),
                 Patch(color=MCOL[3], alpha=0.22, label="*conformal band: 50% range, not 90%"),
-                Line2D([], [], color=D.INK, lw=0.8, marker="|", ls="", ms=8, label="tick: count update (civicAPI)"),
-                Line2D([], [], color=NYTC, lw=2, marker="|", ls="", ms=11, mew=2, label="tick: AP expected vote changes (NYT capture)"),
                 Patch(color=DCOL, alpha=0.26, label=f"{meta['dem']} % of votes counted"),
                 Patch(color=RCOL, alpha=0.26, label=f"{meta['rep']} %"), Patch(color=OCOL, alpha=0.26, label="others %")]
-    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.05), ncol=3, fontsize=8.5, frameon=False)
+    handles += TK.legend_handles(rows)
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, 0.045), ncol=3, fontsize=8.2, frameon=False)
     fig.text(0.01, 0.028, "Same three models and settings as plots/ms_models_vs_kalshi.png. Differences: 2020 regressor = 2020 presidential "
              "county result; late-ballot lean and partial-count noise pooled from 10 states' 2020 counts; AP expected vote used only "
              "from the first NYT capture (10:50pm ET) on.", fontsize=7.5, color=D.INK2)
     fig.text(0.01, 0.008, f"Models use only what was public at each update: civicAPI county counts (race {meta['civic']}), 2024 and 2020 "
              "presidential county results, AP's expected vote. Lines join the updates linearly. Kalshi: 1-min mid, to market close. Times ET.",
              fontsize=7.5, color=D.INK2)
-    fig.subplots_adjust(left=0.05, right=0.975, top=0.88, bottom=0.26)
+    fig.subplots_adjust(left=0.055, right=0.975, top=0.9, bottom=0.27)
     fig.savefig(path, dpi=150, facecolor=D.SURF)
     plt.close(fig)
     print("saved", path)
@@ -428,16 +439,17 @@ def draw_race(out, meta, path):
 
 # ---------------------------------------------------------------- overview
 def ms_reference():
+    import ms_ticker as MT
     o = pd.read_csv("../data/ms_models_by_update.csv", parse_dates=["t_utc"])
     o = o[o.t_utc <= D.NIGHT1]
-    return o, {"race": "MS-S", "title": "Mississippi Senate (reference)", "dem": "Colom (D)", "rep": "Hyde-Smith (R)", "dem_won": True,
+    return o, {"events": MT.events(),"race": "MS-S", "title": "Mississippi Senate (reference)", "dem": "Colom (D)", "rep": "Hyde-Smith (R)", "dem_won": True,
                "final_margin_pct": 0.78, "kalshi_close": D.KALSHI_CLOSE}
 
 
 def draw_overview(results, S, path):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "axes.edgecolor": D.INK2, "axes.labelcolor": D.INK2,
                          "xtick.color": D.INK2, "ytick.color": D.INK2, "axes.spines.top": False, "axes.spines.right": False})
-    fig, axs = plt.subplots(3, 4, figsize=(19, 12.5))
+    fig, axs = plt.subplots(3, 4, figsize=(19, 15))
     fig.patch.set_facecolor(D.SURF)
     items = [ms_reference()] + results
     for a, (out, meta) in zip(axs.flat, items):
@@ -464,8 +476,8 @@ def draw_overview(results, S, path):
         a.set_ylim(0, 100)
         a.set_xlim(x0, x1)
         hrs = (x1 - x0).total_seconds() / 3600
-        a.xaxis.set_major_locator(mdates.HourLocator(interval=1 if hrs <= 6 else 3, tz=ET))
-        a.xaxis.set_major_formatter(mdates.DateFormatter("%-I%p", tz=ET))
+        TK.strip(a, meta["events"], x0, x1, mdates.HourLocator(interval=1 if hrs <= 6 else 3, tz=ET),
+                 mdates.DateFormatter("%-I%p", tz=ET), size="27%", label_rows=a in axs[:, 0], fontsize=6.3, rows=TK.ROWS, scale=0.7)
         wn = meta["dem"] if won else meta["rep"]
         a.set_title(f"{meta['title']}\nwinner {wn}, margin {abs(meta['final_margin_pct']):.1f} pts", loc="left", fontsize=9.5, color=D.INK)
         a.set_ylabel("P(eventual winner), %", fontsize=8)
@@ -485,10 +497,11 @@ def draw_overview(results, S, path):
     a.legend(fontsize=7, frameon=False, loc="lower right")
     handles = [Line2D([], [], color=D.KAL, lw=2.2, label="Kalshi")] + [Line2D([], [], color=MCOL[j], lw=1.2, label=NAMES[j]) for j in (1, 2, 3)]
     handles += [Line2D([], [], color=D.INK, lw=0.7, ls=(0, (4, 3)), label="Kalshi market closes")]
-    fig.legend(handles=handles, loc="lower center", ncol=5, fontsize=9, frameon=False, bbox_to_anchor=(0.5, 0.005))
+    handles += TK.legend_handles()
+    fig.legend(handles=handles, loc="lower center", ncol=5, fontsize=8.5, frameon=False, bbox_to_anchor=(0.5, 0.0))
     fig.suptitle("Public models vs Kalshi on the 10 closest contested 2026 Senate/governor races with Kalshi markets "
                  "(+ Mississippi reference): P(eventual winner) at each count update, times ET", x=0.01, ha="left", fontsize=13)
-    fig.subplots_adjust(left=0.04, right=0.99, top=0.92, bottom=0.07, hspace=0.55, wspace=0.22)
+    fig.subplots_adjust(left=0.045, right=0.99, top=0.92, bottom=0.085, hspace=0.6, wspace=0.24)
     fig.savefig(path, dpi=130, facecolor=D.SURF)
     plt.close(fig)
     print("saved", path)

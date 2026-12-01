@@ -932,3 +932,28 @@ Differences, fixed in advance:
    - What distinguishes the regimes ahead of time is whether a state's reporting order is structured by vote mode (FL), whether the baseline fits the candidates (NE), and whether the county units are meaningful (ME).
    - MS (Election Day first, late absentee tail) is a state where the county-lean assumption roughly holds. That makes its model–market gap more informative than the gaps in FL, NE or ME.
 4. **Data latency.** In TX, Kalshi moved from 40% to 77% about 10 minutes *before* civicAPI's first count. civicAPI lags AP's feed, so these comparisons slightly flatter the market.
+
+### Information-update ticker strip (`ticker.py`, `ms_ticker.py`, `xclose.py`)
+
+Every models-vs-Kalshi plot now has a thin strip under each probability panel. It marks each time new public information entered the models (or was published alongside them), one row per source:
+- `|` black: **county count snapshot** (civicAPI).
+- `|` teal, thick: **late / mail / provisional batch.** This is a count snapshot where at least half of the new votes came from counties already showing 100% of precincts, or any snapshot in the expected-vote era.
+- yellow square: **AP expected total vote changes.**
+- yellow star: **NYT live model run published.**
+- red triangle: **AP race call.**
+
+The strip replaces the small update ticks that sat at the bottom of each panel. Kalshi stays the continuous line. The per-race plots show only the rows with events in the plotted window. The overview uses all five rows in every panel, so they line up across panels.
+
+**Timestamps: what is real, and what has none.**
+- **Count snapshots:** civicAPI's *first-seen* time, not the official release time. In Texas, Kalshi moved about 10 minutes before civicAPI's first count, so the true release can be earlier.
+- **AP expected vote:** timed only by the **NYT capture** in which a change first appears (Wayback/local captures, 6–8 on the night). The change happened at or before that time; its exact time is unknown.
+- **Late/mail/provisional ballots:** our data has **no timestamped news feed** of batch announcements (county press releases, AP advisories). These ticks come from the civicAPI counts by the rule above, so they mark when such a batch showed up in the count, not when it was announced.
+- **NYT model runs and AP calls:** NYT's `model_settings.end_time` (capped at the capture time) and `outcome.winner_accepted_at`. They exist only for Senate races: NYT's governor results file wasn't captured on the night, so the FL and TX governor plots have no NYT or call ticks. The Mississippi call (Nov 11) falls outside the election-night window.
+- **No timestamp (static inputs, fixed before polls closed):** the 2024 and 2020 county baselines, and the 2020 late-ballot lean and partial-count noise.
+
+**NYT stars fix.** In the new plots the NYT stars show NYT's own per-candidate `win_probability` for the Democratic-side candidate. `xclose.py` already did this.
+- **Mississippi corrected:** 21.0% (11:28pm ET), 24.6% (10:50pm capture) and 38.1% (3am), against about 75% and 62% in the main-folder plot.
+- **Where the fix lives:** in `../models.py` it is a short change in `nyt2026` (take `win_probability` of `colom-s` instead of Φ(`margin_quantile` median / sd)). That file sits in the main folder, outside the testbed.
+- **What I did instead:**
+  - left `../models.py` and `../plots/ms_models_vs_kalshi.png` unchanged, as instructed;
+  - redrew the MS figures in the testbed from the saved model output (`../data/ms_models_by_update.csv`, read only) with the fix and the ticker: `probe2/plots/ms_models_vs_kalshi_ticker.png` and `probe2/plots/ms_model_simple_vs_kalshi_ticker.png`.
