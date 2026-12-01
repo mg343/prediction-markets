@@ -403,3 +403,43 @@ The request was two panels, but margin and % reporting have different scales, so
 3. The interesting cases are the outliers where market and public models disagree, like MS before the flip. MS is the only race in 67 where the market was confidently wrong, so it's the natural place to test the public-information question. Rounds 6–9 are the right focus.
 
 **Next.** Run the same 67-race panel against NYT's live-model P(win) where the needle ran. Did the market lead or lag the public model in races *other* than MS? That turns the one-race smart-money test into a panel.
+
+## Round 11: do markets resolve on *other states'* votes before their own count starts? (`xnational.py`)
+
+**Why this step.** Round 10 showed markets settle about two hours before AP. That's from *local* returns, but polls close in waves from 7pm to midnight ET. A market for a 9pm state watches two hours of other states' results before any of its own votes are counted. If outcomes share a national swing, a working market should:
+- move before its own polls close;
+- move the right way;
+- pick up the news from states already counting quickly.
+
+This is a general claim about prediction markets: they price correlated outcomes and learn across markets. It also matters for Mississippi, since part of any market move could come from other states rather than MS's own count. Data: the same 67 Kalshi markets (1-min candles, cached locally) and NYT poll-closing times.
+
+**Data fix.** NYT's feed lists Alaska's poll close as Nov 3 05:00 UTC, a day early. `xrace.nyt_meta` now moves any pre-election-day time forward 24 h. Rerunning Round 10 changes only the Alaska row and the depth test:
+- Spearman +0.40, p = 0.02.
+- Volume coefficient +0.22 (90% CI −0.02..+0.43), controlling for closeness.
+- The conclusion stands: volume doesn't speed resolution, if anything the reverse.
+
+**H1: markets resolve part of the race before a single local vote. Supported.**
+- Uncertainty = log loss of the winner's price at 6pm ET.
+- Between 6pm and the state's own poll close, markets resolved **21%** of it, for the 54 races closing at 8pm or later. A placebo window of the same length ending at 6pm resolved −1%. Difference 90% CI +0.40..+3.24 (race bootstrap).
+- The later the close, the more was resolved before it: **34%** for states closing at 9pm or later (CI wide, n = 27).
+
+**H2: the move pointed the right way, but only partly far enough. Supported, with a twist.**
+- **All in one direction.** All 18 competitive two-way races (Democratic price 5–95% at 6pm) moved toward the Democrat before their own polls closed, a mean of +10 points. None moved toward the Republican, and 14 moved by 2 points or more.
+- **Mostly right.** Democrats then beat the 6pm prices across the board: 15 wins against 10.95 expected. The pre-close move pointed at the winner in 13 of 14 races. The exception is Nebraska governor, which went from 12% to 36% Democratic and the Republican won.
+- **But only part of the way.** Before their own count, the markets closed **45%** of the gap between the 6pm prices and the Democratic seats actually won (90% race bootstrap 26–80%).
+- **Reading.** Markets read the national swing from early states and spread it across later ones, in the right direction but not fully. That fits Round 10's finding that favourites were underpriced: markets under-react to correlated news.
+- **Caveats.**
+  - This is one national shock, so "14 of 14 moved toward the Democrat" is closer to one observation than 14.
+  - "Right direction" partly just restates that 2026 was a Democratic year.
+  - Some of the pre-close move may come from turnout reports or exit polls, not other states' counts. The placebo rules out ordinary daytime drift but not those.
+
+**H3: news spreads between markets within 5 minutes. Not determined.**
+- I regressed each waiting market's 5-minute Democratic price change on the average change in markets already counting, at the same bar and one and two bars later.
+- Same bar +0.05, 5 min later +0.09, 10 min later +0.00, with every 90% CI covering 0 (411 race-bars, 29 markets).
+- At 5-minute resolution the signal is too noisy. Most of the cross-market learning shows up as a slow drift (panel 1), not sharp co-moves.
+
+**Mississippi.** MS moved only from 14% to 16% for Colom before its 8pm close, among the smallest moves of the competitive races. The national Democratic swing barely reached the MS market. That fits an MS market whose pessimism didn't respond to public news, the same pattern Rounds 6–9 found against the public models.
+
+**What this adds.** Early resolution has two sources: the state's own count, and the national swing read from other states. The second is real (about a fifth of the uncertainty is resolved before the count) and points the right way, but markets apply it only partly. A simple trading rule follows, to test out of sample on 2022/2024 data: push late-closing markets further along the early-state swing.
+
+**Next.** Use pre-2026 cycles (Kalshi/Polymarket 2024, PredictIt 2022, if the price history can be pulled) to check whether under-reaction to the national swing and favourite underpricing repeat, since 2026 alone is one national draw.

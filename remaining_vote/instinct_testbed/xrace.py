@@ -103,6 +103,10 @@ def nyt_meta():
         raise SystemExit("needs a cached NYT results-senate.json in ../data/raw/nyt/ (run ../data.py)")
     d = json.load(open(f[-1]))
     polls = {x["reporting_unit"]["state_postal"]: pd.Timestamp(x["poll_closing_time"]) for x in d["pollClosingTimes"]}
+    for st, t in polls.items():                      # NYT lists AK as Nov 3 05:00 UTC: a day early (should be Nov 4)
+        if t < START:
+            print(f"  NYT poll close for {st} ({t}) is before election day; moved forward 24 h")
+            polls[st] = t + pd.Timedelta(days=1)
     calls = {}
     for r in d["races"]:
         st = r["nyt_id"].split("-")[0]
