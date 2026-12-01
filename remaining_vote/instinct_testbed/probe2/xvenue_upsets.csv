@@ -1,0 +1,3 @@
+venue,races,expected_upsets,actual_upsets,p_at_most_actual
+Kalshi,54,4.460500000000001,3,0.31687
+Polymarket,54,4.243499999999999,3,0.35472

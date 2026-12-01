@@ -638,3 +638,52 @@ By the favourite's price, pooled, poll close:
 - The signal includes markets that have already partly resolved; their logit is clipped at 1–99%.
 - The swing signal uses Democratic logit moves, while 2024 is mostly presidential states and 2026 is Senate/governor.
 - Historical analysis only.
+
+## Round 16: two venues, one event: Kalshi vs Polymarket on election night (`xvenue.py`, historical)
+
+**Why this step.** Every result so far comes from one exchange. The law of one price is a basic claim about prediction markets: two venues trading the same event should agree up to trading costs, and arbitrage should close gaps fast. If they disagree, "the market's view" isn't one number, and anything we've said about "Kalshi's confidence" in MS could be one crowd's quirk. Polymarket's public API has the same 2026 races ("{state}-senate-election-winner", "{state}-governor-winner-2026") with 1-minute price history. Raw pulls are cached in `kalshi/xvenue/` (gitignored).
+
+**Data correction (affects Rounds 10–15).** Kalshi's `SENATELA-26` event is the **Kentucky** Senate race (titled "Kentucky Senate winner?", Barr v Booker). It had been given Louisiana's 9pm poll close; Kentucky's is 7pm.
+- Fixed at the source: `xrace.STATE_FIX`. All six downstream scripts were rerun.
+- It's a safe race (97% at 6pm). The headline figures are unchanged at the reported precision, except for last-digit shifts:
+  - Round 10: 33 races open at poll close (was 32), lasting 95% a median 142 min before the call.
+  - Round 11: 21% resolved before own close; gap closed 45%.
+  - Round 12: pooled upsets unchanged.
+  - Round 13: net edge 3.66¢ (was 3.64¢).
+  - Round 15: unchanged.
+- No other 2026 event title disagrees with its ticker. 2024 events are joined to NYT by state, so a mislabelled 2024 ticker would have been dropped, not mismatched.
+
+**Panel.** 54 of 59 two-way 2026 races matched on both venues: 26,450 race-minutes on election night (6pm ET to the AP call). Kalshi = bid/ask mid (and last trade); Polymarket = its reported price.
+
+**H1: law of one price. Holds tightly.**
+- Median |gap| **0.35 points**. The gap exceeds 5 points in 0.4% of minutes and 10 points in 0.1%.
+- Gaps decay with a median half-life of **3 minutes**.
+- At poll close no race differed by more than 5 points. Mississippi: Colom **15.5% on Kalshi, 16.0% on Polymarket**. The median gap through the MS night was 0.3 points, and the two paths are on top of each other through the flip.
+- **So Kalshi's pre-flip pessimism on MS was shared by the deeper Polymarket crowd ($6.7M volume).** It was the market's view, not one venue's.
+
+**H1b: a small, systematic level gap.**
+- Kalshi prices the favourite **0.6 points lower** than Polymarket (race average −0.59, 90% −0.77..−0.39), lower in **28 of 33** races. By band: 50–80¢ −0.4, 80–95¢ −0.8, 95–97¢ −0.6 points.
+- That's about the size of Kalshi's taker fee for buying a favourite (0.07·P·(1−P), ≈0.6–1¢ at 80–95¢). Polymarket charges mostly no trading fees. Kalshi's favourite price looks shaded by its own fee.
+- **But this explains little of Round 12's favourite underpricing.** On these 54 races at poll close, Kalshi prices implied 4.5 upsets and Polymarket's 4.2, against 3 actual. Both venues underprice favourites; the fee wedge is about 0.2 of the ~1.3 missing upsets.
+
+**H2: price discovery. No leader once timestamps are aligned.**
+- Raw, Polymarket appears to follow Kalshi: lag coefficients sum to 1.8, whether Kalshi is the mid or the last trade.
+- But the cross-correlation of 1-min changes is **0.83 at exactly +1 minute** and about 0 elsewhere (0.20 at 0, 0.20 at +2). An exact one-minute offset is a timestamp convention, most likely Polymarket stamping the start of each minute. Polymarket's trade endpoint is gone (HTTP 410), so I couldn't confirm against raw trades.
+- Aligned by one minute: same-minute correlation 0.83, and each venue partly follows the other's last 5 minutes (Kalshi 0.61 [0.23..0.95], Polymarket 0.75 [0.46..1.09]). That's **two-way error correction with no clear leader**.
+- First to lasting 95% among the 24 open races: Polymarket in 11, Kalshi in 6, within a minute in 7; median difference 0 min.
+
+**H3: accuracy.**
+- At poll close Polymarket scored slightly better: log loss 0.137 vs Kalshi 0.146 (difference 0.009, 90% 0.004..0.013). This is mostly the same favourite-level gap: Polymarket's favourites are a little closer to their (high) true win rate.
+- The two-venue average (0.141) is not better than Polymarket alone. The crowds carry almost no independent information at that moment.
+
+**Reading: a broad point about prediction markets.**
+- Across venues, election-night prices are **one market**: they agree within about a third of a point, gaps close in minutes, and news shows up on both within the same minute.
+- The remaining differences are *structural*: fees shading the favourite on Kalshi. They aren't informational.
+- So the inefficiencies from Rounds 11–15 (favourite underpricing, under-reaction to the national swing) are properties of election prediction markets *as a whole*, not of one exchange. Polymarket underprices favourites as well.
+
+**For Mississippi.** Both venues had Colom at about 15–16% before the flip and moved together through it. Whatever the pre-flip pessimism reflected, it was the consensus of both crowds. The question of whether public count-based models had information the market lacked (Rounds 6–9) now applies to "the market", not to Kalshi.
+
+**Caveats.**
+- Polymarket's reported price may be last-trade or a mid, and its timestamp convention is inferred from the data, not documented.
+- One cycle (2026). Polymarket's 2024 state markets could repeat this, but its US access and contracts differed in 2024.
+- Lifetime event volume is used as a rough size measure; election-night volume per venue isn't compared.

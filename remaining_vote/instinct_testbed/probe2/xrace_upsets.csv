@@ -1,6 +1,6 @@
 checkpoint,races_uncalled,expected_upsets,actual_upsets,upset_races,p_at_most_actual,races_fav_below_90
 8am ET election day,67,7.04,3,"GOVPARTYTX-26, SENATEMS-26, SENATESC-26",0.0527,23
-poll close,67,5.69,3,"GOVPARTYTX-26, SENATEMS-26, SENATESC-26",0.1481,19
-+1 h,45,2.51,1,SENATEMS-26,0.2601,8
-+2 h,39,1.59,1,SENATEMS-26,0.5134,4
-+3 h,32,0.69,1,SENATEMS-26,0.8511,2
+poll close,67,5.71,3,"GOVPARTYTX-26, SENATEMS-26, SENATESC-26",0.1459,19
++1 h,45,2.55,1,SENATEMS-26,0.2521,8
++2 h,39,1.61,1,SENATEMS-26,0.5055,4
++3 h,32,0.7,1,SENATEMS-26,0.8504,2

@@ -34,6 +34,7 @@ CACHE = "kalshi/xrace"
 START = pd.Timestamp("2026-11-03 12:00", tz="UTC")
 ET = "America/New_York"
 rng = np.random.default_rng(11)
+STATE_FIX = {"SENATELA-26": "KY"}      # Kalshi's SENATELA-26 event is the Kentucky race ("Kentucky Senate winner?", Barr v Booker)
 
 
 def get(u):
@@ -126,6 +127,7 @@ def main():
             continue
         w = win[0]
         st = re.sub(r"^(SENATE|GOVPARTY)", "", e["series"])[:2]
+        st = STATE_FIX.get(e["event"], st)
         kind = "Senate" if e["series"].startswith("SENATE") else "Governor"
         close = pd.Timestamp(w["close"])
         s = price_series(candles(e["series"], w["t"], close), close)
