@@ -817,3 +817,73 @@ By the favourite's price, pooled, poll close:
 - **Extend turnout and margin calibration to the 2024 and 2022 Polymarket markets**, separating microstructure (overround, stale quotes) from belief with order-book snapshots where available.
 - **Run a cross-cycle backtest of a combined public signal** (AP expected vote, NYT model turnout, the national-swing adjustment, favourite de-biasing) against market prices at each count update. This measures how much earlier a disciplined public model resolves races than the market.
 - **Test the 2020-calibrated Tier 1 on a non-COVID cycle (2022)**, to separate a normal late-ballot lean from the 2020 mail effect (Round 9's open caveat).
+
+## Close-race comparison: the Mississippi methodology on the 10 closest contested races (`xclose.py`, historical)
+
+### Step 1. Shortlist and swaps
+
+**Shortlist from knowledge (2024 to now, close, real contests, mostly semi-large or large states):**
+
+| # | Race | Margin (approx.) | Status |
+|---|---|---|---|
+| 1 | PA Senate 2024 (McCormick over Casey) | 0.2 | swapped out: no county time series |
+| 2 | MI Senate 2024 (Slotkin over Rogers) | 0.3 | swapped out |
+| 3 | WI Senate 2024 (Baldwin over Hovde) | 0.9 | swapped out |
+| 4 | WI President 2024 | 0.9 | swapped out |
+| 5 | MI President 2024 | 1.4 | swapped out |
+| 6 | PA President 2024 | 1.7 | swapped out |
+| 7 | NV Senate 2024 (Rosen) | 1.7 | swapped out |
+| 8 | GA President 2024 | 2.2 | swapped out |
+| 9 | AZ Senate 2024 (Gallego) | 2.4 | swapped out |
+| 10 | AK Senate 2026 (Peltola over Sullivan) | 4.4 | swapped out: not feasible |
+
+- **2025:** NJ and VA governor were 13–15-point races, not close.
+- **2026:** My knowledge ends mid-2026, so the 2026 races were ranked by final margin from civicAPI and NYT results.
+
+**Why the 2024 races were swapped out.** The method needs county counts at every update, and no public 2024 source has them:
+- **NYT 2024 on Wayback:** the election-night captures are national/state-level files (`results-president.json`, 571 captures; state level only). The per-state pages have 0–1 captures on the night.
+- **`alex/nyt-2024-election-scraper`:** presidential and state-level only, starting at 11:24pm ET.
+- **civicAPI:** keeps no 2024 history (AZ Senate: 0 snapshots; PA, MI and WI Senate: not found).
+- **Kalshi:** its 2024 Senate markets were also thin (Round 12).
+
+**Why the other two were swapped out.**
+- **Alaska 2026:** only 21 civicAPI snapshots. Its units (house districts and boroughs) don't match county baselines, and the result waited on ranked-choice tabulation (market closed Nov 18).
+- **Louisiana 2026 Senate (1.8 pts):** no Kalshi market. `SENATELA-26` is the Kentucky race.
+
+**Final 10.** All are 2026 Senate or governor races with a Kalshi market and a full civicAPI county history. Ranked by margin:
+
+| # | Race | Winner, margin | civicAPI id (snapshots) | Kalshi | Night volume ($) |
+|---|---|---|---|---|---|
+| 1 | Florida Governor | Donalds (R) +1.3 | 87069 (278) | GOVPARTYFL-26 | 9.7M |
+| 2 | Florida Senate special | Moody (R) +2.9 | 87068 (267) | SENATEFLS-26 | 1.6M |
+| 3 | Iowa Senate | Turek (D) +4.2 | 87151 (104) | SENATEIA-26 | 2.2M |
+| 4 | South Carolina Senate | Andrews (D) +4.5 | 87409 (139) | SENATESC-26 | 3.8M |
+| 5 | Ohio Senate special | Brown (D) +4.8 | 87527 (143) | SENATEOHS-26 | 1.8M |
+| 6 | Kansas Senate | Hamilton (D) +5.1 | 87162 (170) | SENATEKS-26 | 1.2M |
+| 7 | Nebraska Senate | Ricketts (R) +5.7 over Osborn (I) | 87254 (83) | SENATENE-26 | 3.2M |
+| 8 | Maine Senate | Jackson (D) +6.1 | 87188 (171) | SENATEME-26 | 3.6M |
+| 9 | Michigan Senate | El-Sayed (D) +7.0 | 87214 (153) | SENATEMI-26 | 9.3M |
+| 10 | Texas Governor | Hinojosa (D) +7.2 | 55857 (279) | GOVPARTYTX-26 | 12.3M |
+
+Mississippi (Colom +0.8) is kept as the reference, from `../data/ms_models_by_update.csv`.
+
+### Method (the three MS models from `../models.py`, imported unchanged)
+
+Kept as for Mississippi:
+- civicAPI county counts at each update;
+- the 2024 presidential county baseline;
+- AP's expected vote as the turnout anchor;
+- the late-ballot lean;
+- bootstrap B = 100.
+
+Differences, fixed in advance:
+- **Second regressor:** the 2020 *presidential* county share. MS used its 2020 Senate race, the same seat.
+- **Late-ballot lean and partial-count noise:** pooled from 2020 presidential counts in the 10 states cached for Round 9 (delta +0.121, omega 0.033). MS alone gave +0.174 and 0.12.
+- **AP's expected vote:** used only from the first NYT capture we hold (10:50pm ET). Governor races use the same state's Senate race figure, since they share a ballot.
+- **Zero-vote guard:** a county that civicAPI shows at "100%" with zero votes is treated as not reporting.
+- **NYT's model:** the per-candidate `win_probability` is shown.
+
+**Data correction affecting the existing MS plot (left as is).** NYT's `margin_quantile` is the margin of NYT's *ranking-1* candidate, not Colom's.
+- NYT's own per-candidate `win_probability` for Colom was **0.2465** at 10:50pm ET and **0.381** at its last run (3am).
+- `../models.py` (`nyt2026`) reads the median as Colom's margin, so the NYT stars in `../plots/ms_models_vs_kalshi.png` show about 75% and 62%: the Hyde-Smith side.
+- The model lines and Kalshi in that plot are unaffected. Only the two NYT stars are flipped. Per instructions, the main-folder plot is unchanged.
