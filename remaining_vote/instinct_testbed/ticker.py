@@ -83,9 +83,10 @@ def rows_in(events, x0, x1):
     return [r for r in ROWS if any(k == r and x0 <= t <= x1 for t, k in events)] or ["count"]
 
 
-def legend_handles(kinds=ROWS):
+def legend_handles(kinds=ROWS, labels=None):
+    labels = labels or {}
     return [Line2D([], [], ls="", marker=STYLE[k]["marker"], ms=STYLE[k]["ms"] * 0.9, mew=STYLE[k]["mew"], color=STYLE[k]["color"],
-                   mec=STYLE[k].get("mec", STYLE[k]["color"]), label="ticker: " + STYLE[k]["label"]) for k in kinds]
+                   mec=STYLE[k].get("mec", STYLE[k]["color"]), label="ticker: " + labels.get(k, STYLE[k]["label"])) for k in kinds]
 
 
 def drop_bottom_ticks(ax):

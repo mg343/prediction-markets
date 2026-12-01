@@ -957,3 +957,44 @@ The strip replaces the small update ticks that sat at the bottom of each panel. 
 - **What I did instead:**
   - left `../models.py` and `../plots/ms_models_vs_kalshi.png` unchanged, as instructed;
   - redrew the MS figures in the testbed from the saved model output (`../data/ms_models_by_update.csv`, read only) with the fix and the ticker: `probe2/plots/ms_models_vs_kalshi_ticker.png` and `probe2/plots/ms_model_simple_vs_kalshi_ticker.png`.
+
+## A different year: Pennsylvania president 2024, models vs Kalshi (`diffyear.py`, historical, state-level only)
+
+**Is an honest non-2026 version possible?** Yes, at **state level**. No public 2024 *county* time series exists (see the close-race shortlist above), but a timestamped state count feed does.
+- **Count feed:** NYT's 2024 `results-president.json`, from 204 usable Wayback captures from 8pm ET onward plus 70 snapshots in the `alex/nyt-2024-election-scraper` git history (11:24pm–11:40am ET). Each snapshot has PA's AP count, AP's expected total vote, NYT's live-model win probability, and **AP's own update time** (`provider_updated_at`). This is a real release time, not a first-seen time; captures saw it a median 1 minute later (90th percentile: 3 minutes). That gives 155 distinct updates from 8:02pm to 11:36am ET.
+- **Market:** Kalshi had 2024 state presidential markets. `PRESPARTYPA-24` was the most traded on the night: ~$1.7M of contracts from 6pm ET to noon, with 1-minute candles in about half of all minutes.
+- **Why PA:** the closest state with the most liquid market among those with this feed. WI (+0.9) was closer, but its market was a quarter the size.
+
+**What differs from the 2026 plots.**
+
+| | 2026 plots | PA 2024 plot |
+|---|---|---|
+| Count granularity | County, from civicAPI snapshots (first-seen times) | **State totals only**, timed at AP's update time |
+| Models | Simple county, hierarchical Bayesian, conformal (`../models.py`, unchanged) | **Two state-level remaining-vote models** (below); the county models cannot run without county counts |
+| Uncertainty bands | 90% county-bootstrap range | **None** (no counties to resample) |
+| NYT model | Stars at the few runs captured | A **line**: NYT's win probability at every snapshot (113 runs on the night) |
+| Ticker rows | counts, late/mail, AP expected vote, NYT run, AP call | counts, AP expected vote, NYT run, AP call. **No late/mail row:** state totals can't separate mail or late batches |
+| Kalshi | 1-min mid, to market close (Nov 2026) | 1-min mid or last trade; 2024 candles are sparser (the line holds between trades). The market stayed open to certification, but trading thinned after the 2:29am ET call |
+
+The two state-level models:
+1. **State remaining-vote model.** Remaining votes = AP expected total − counted. They lean like the votes counted so far, with statewide sd 0.10 × remaining (the MS simple model's statewide term).
+2. **The same plus the 2020 late-ballot lean** (+0.121 toward the Democrat, sd 0.08).
+
+**Result (8pm ET to the AP call at 2:29am ET, 131 updates).**
+
+| | Mean \|gap\| vs Kalshi (+5 min) | Brier vs outcome | Highest P(Harris) | Last above 5% (ET) |
+|---|---|---|---|---|
+| **Kalshi** | — | **0.093** | 0.45 | 1:22am |
+| State remaining-vote model | 35.4 pts | 0.540 | 1.00 | 11:31pm |
+| Same + 2020 late-ballot lean | 44.2 pts | 0.628 | 1.00 | 12:58am |
+| NYT live model (published) | 11.0 pts | 0.159 | 0.50 | 1:09am |
+
+**Reading.**
+- Pennsylvania counts mail ballots first, and in 2024 they ran heavily for Harris (about 70%+ of the first counts).
+- The naive state models read that as a Harris landslide and sat near 100% for her until ~9:30–10:30pm ET. This is the same **reporting-order failure** as Florida in 2026.
+- Kalshi discounted the mail-first count from the start (≤ 45% Harris) and led NYT's model, which does model vote type, throughout the evening. It beat every public model on Brier score.
+- The naive model dropped below 5% Harris earlier than Kalshi (11:31pm vs 1:22am), but only after being confidently wrong for two hours. It isn't a usable early signal.
+- **Caveat 1:** these are deliberately simple state-level stand-ins, not the 2026 county models. A fair county-level 2024 comparison would need a county time series, and none is public.
+- **Caveat 2:** 2024 Kalshi candles are sparse, so short price moves between trades are not visible.
+
+**Outputs.** `plots/diffyear_PA-P-2024_models_vs_kalshi.png` and `probe2/diffyear_PA-P-2024_by_update.csv`. Raw captures and snapshots stay local in `kalshi/diffyear/` (gitignored).
