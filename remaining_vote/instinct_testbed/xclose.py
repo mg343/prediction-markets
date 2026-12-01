@@ -304,8 +304,11 @@ def summarize(out, meta):
         rec[f"m{j}_brier"] = round(((z[f"p{j}"] - y) ** 2).mean(), 3) if len(z) else np.nan
         mt = t_sure(out.t_utc, out[f"p{j}"].fillna(0.5), won, NIGHT1)
         rec[f"m{j}_t95_minus_kalshi_min"] = round((mt - kt).total_seconds() / 60) if pd.notna(mt) and pd.notna(kt) else np.nan
+        zz = x[x[f"p{j}"].notna()]
+        rec[f"m{j}_max_p_loser"] = round(float((zz[f"p{j}"] if not won else 1 - zz[f"p{j}"]).max()), 3) if len(zz) else np.nan
         rec[f"m{j}_wrong_side_when_kalshi_ge80"] = int((((z.kalshi_5 >= .8) & (z[f"p{j}"] < .5)) | ((z.kalshi_5 <= .2) & (z[f"p{j}"] > .5))).sum())
     z = x[x.kalshi_5.notna()]
+    rec["kalshi_max_p_loser"] = round(float((1 - k if won else k)[(k.index >= x.t_utc.iloc[0]) & (k.index <= close)].max()), 3) if len(x) else np.nan
     rec["kalshi_brier"] = round(((z.kalshi_5 - y) ** 2).mean(), 3) if len(z) else np.nan
     return rec
 
@@ -392,6 +395,7 @@ def draw_race(out, meta, path):
     hrs = (Z[1] - Z[0]).total_seconds() / 3600
     panel(a1, out, meta, *Z, mdates.MinuteLocator(byminute=[0, 30], tz=ET) if hrs <= 4.5 else mdates.HourLocator(tz=ET), True)
     panel(a2, out, meta, *Rr, mdates.HourLocator(byhour=range(0, 24, 3), tz=ET), False)
+    a1.set_xticks([v for v in a1.get_xticks() if v < mdates.date2num(Z[1]) - 1e-6])   # the right panel labels the seam
     f = lambda t: t.tz_convert(ET).strftime("%-I:%M%p").lower()
     nz = int(((out.t_utc >= Z[0]) & (out.t_utc <= Z[1]) & (out["update"] == "count")).sum())
     a1.set_title(f"{f(Z[0])} - {f(Z[1])} ET: {nz} count updates, Kalshi trading", loc="left", fontsize=10, color=D.INK2)
