@@ -887,3 +887,48 @@ Differences, fixed in advance:
 - NYT's own per-candidate `win_probability` for Colom was **0.2465** at 10:50pm ET and **0.381** at its last run (3am).
 - `../models.py` (`nyt2026`) reads the median as Colom's margin, so the NYT stars in `../plots/ms_models_vs_kalshi.png` show about 75% and 62%: the Hyde-Smith side.
 - The model lines and Kalshi in that plot are unaffected. Only the two NYT stars are flipped. Per instructions, the main-folder plot is unchanged.
+
+### Steps 2–4. Data, runs and plots (all 10 races done)
+
+**Data.**
+- **Kalshi:** 1-minute candles (`kalshi/xrace` caches) and the night's trades from the public API (`kalshi/xclose`, gitignored). There were 6k–27k trades and $1.4M–13M of contracts per race between 5pm ET and market close, so all 10 markets were liquid.
+- **County counts:** civicAPI race histories, 83–279 snapshots per race (`probe2/civicapi/snap_*`, gitignored).
+- **Turnout and NYT model:** AP's expected vote and NYT's model from the local NYT captures.
+- **Outputs:**
+  - `probe2/xclose_by_update.csv` (one row per update per race) and `probe2/xclose_summary.csv`;
+  - one plot per race, `probe2/plots/xclose_<race>_models_vs_kalshi.png`, in the style of the MS plot;
+  - an overview, `probe2/plots/models_vs_kalshi_all_races.png`.
+
+**Results.** Kalshi is compared 5 minutes after each count update, up to the market's close. "95% time" is when P(winner) first reached 95% and stayed there.
+
+| Race | Winner, margin | Kalshi P(winner) at first count | Kalshi max P(loser) | Simple model: mean \|gap\|, highest P(loser), 95% time vs Kalshi | Hierarchical model: same three |
+|---|---|---|---|---|---|
+| FL Gov | Donalds R +1.3 | 0.71 | 0.25 | 34.5 pts, **0.81**, +49 min | 36.0 pts, **1.00**, −10 min |
+| FL Sen | Moody R +2.9 | 0.90 | 0.13 | 25.4 pts, **0.70**, +21 min | 27.4 pts, **1.00**, −12 min |
+| IA Sen | Turek D +4.2 | 0.76 | 0.25 | 5.9 pts, 0.23, +27 min | 5.2 pts, 0.00, **−91 min** |
+| SC Sen | Andrews D +4.5 | 0.36 | 0.62 | 13.1 pts, 0.08, **−34 min** | 13.7 pts, 0.62, **−79 min** |
+| OH Sen | Brown D +4.8 | 0.88 | 0.13 | 3.4 pts, 0.06, **−46 min** | 4.1 pts, 0.58, **−44 min** |
+| KS Sen | Hamilton D +5.1 | 0.84 | 0.17 | 2.4 pts, 0.14, **−29 min** | 4.6 pts, 0.64, **−39 min** |
+| NE Sen | Ricketts R +5.7 | 0.61 | 0.38 | 42.2 pts, **0.88**, +182 min | 50.9 pts, **1.00**, +87 min |
+| ME Sen | Jackson D +6.1 | 0.90 | 0.13 | 35.7 pts, **0.64**, +76 min | 36.0 pts, **1.00**, +23 min |
+| MI Sen | El-Sayed D +7.0 | 0.91 | 0.10 | 13.6 pts, 0.35, +100 min | 2.2 pts, 0.15, **−125 min** |
+| TX Gov | Hinojosa D +7.2 | 0.78 | 0.31 | 2.2 pts, 0.31, −11 min | 5.8 pts, 0.31, **−82 min** |
+
+- **Kalshi's mean Brier score** before close was 0.001–0.007 in nine races and 0.05 in SC.
+- **The conformal model needs 10 fully counted counties.** It had none before the market closed in FL, OH, ME and TX, so it gives no comparison there (`NaN` in the summary).
+
+**Reading.**
+1. **Two regimes.**
+   - *Models match or beat Kalshi (6 races: IA, SC, OH, KS, MI, TX).* At least one public model tracked Kalshi within ~2–6 points on average and reached 95% for the winner **30–125 minutes before Kalshi**. This is the Mississippi pattern: public county-level information pointed to the winner before the price did. Kalshi still never gave the eventual loser much (≤ 0.31, except SC at 0.62 before the count).
+   - *Models fail confidently (4 races: FL Gov, FL Sen, NE, ME).* The models sat on the wrong side for 18–45 updates while Kalshi was ≥ 80% for the eventual winner. The hierarchical model reached P(loser) = 1.00 in all four. Kalshi was right throughout (max P(loser) 0.13–0.38).
+2. **The failures are about the count order, which the market knows and these models don't.** All three models assume a county's uncounted votes lean like its counted votes, adjusted for 2024 and 2020.
+   - **Florida** reports early and mail votes first. They leaned Democratic, and Election Day votes came in Republican, so the models read Jolly and Nixon leads that the market discounted at once.
+   - **Nebraska:** Osborn is an independent, so the 2024 presidential baseline is a poor prior. Large urban counties also report early.
+   - **Maine:** has 16 "counties" in civicAPI aggregating ~500 towns that report unevenly, so county "% reporting" says little about the vote mix.
+   - These mechanisms are likely, not tested here. Testing needs vote-mode data (early/mail/Election Day) per county.
+3. **Mississippi in context.**
+   - MS sits in the first regime: the models favoured Colom well before Kalshi did, and were right.
+   - In 4 of 10 comparable races the same models were confidently wrong where the market was not, so an MS-style model–market gap is *not* in itself evidence that the market ignored public information.
+   - What distinguishes the regimes ahead of time is whether a state's reporting order is structured by vote mode (FL), whether the baseline fits the candidates (NE), and whether the county units are meaningful (ME).
+   - MS (Election Day first, late absentee tail) is a state where the county-lean assumption roughly holds. That makes its model–market gap more informative than the gaps in FL, NE or ME.
+4. **Data latency.** In TX, Kalshi moved from 40% to 77% about 10 minutes *before* civicAPI's first count. civicAPI lags AP's feed, so these comparisons slightly flatter the market.
