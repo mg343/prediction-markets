@@ -596,3 +596,45 @@ By the favourite's price, pooled, poll close:
 **Next.** Turn the cross-market finding into a test of a forecasting rule:
 - predict a late-closing market's move from the price moves in already-counting markets;
 - check whether that prediction beats the market's own price at the state's poll close, out of sample across years.
+
+## Round 15: can a public cross-market rule beat the market at a state's poll close? (`xswing.py`, historical, out of sample)
+
+**Why this step.** The one market inefficiency that replicated across 2024 and 2026 is under-reaction to the national swing: competitive markets close only about 40–45% of the gap before their own count. Round 14 showed single markets are otherwise efficient in time. So the obvious early-resolution question is practical: does a simple *public* rule that pushes a late-closing market further along the swing already visible in counting markets forecast better than the market's own price? The out-of-sample test is fitting on one year and scoring on the other. A year where the market rule works in both directions (D in 2026, R in 2024) is the cleanest test available.
+
+**Rule (one parameter, specified before looking at scores).**
+- S(t) = mean change since 6pm ET in logit Democratic price across "signal" markets: two-way races, competitive at 6pm (5–95%), whose polls closed at least 15 min before t.
+- At a target race's poll close (two-way, competitive at 6pm, closing 8pm ET or later): logit f = logit(market price) + k · S.
+- Targets: 24 in 2024, 18 in 2026. Each target is scored on its own outcome.
+
+**Results.**
+
+| | Value |
+|---|---|
+| In-sample k, 2024 / 2026 / pooled | **+1.11 / +0.85 / +0.95** |
+| Out of sample, test 2024 (k = 0.85 from 2026) | log loss 0.277 → 0.266 (improvement +0.011, 90% CI −0.015..+0.038) |
+| Out of sample, test 2026 (k = 1.11 from 2024) | 0.269 → 0.255 (+0.015, CI −0.060..+0.069) |
+| Pooled out of sample (42 races) | +0.013 (CI −0.021..+0.042, p ≈ 0.23); rule closer to the outcome in **30 of 42** races; Brier unchanged (0.080 → 0.080) |
+| Benchmark: market 1 h after its own poll close | log loss 0.18 |
+
+1. **The under-reaction coefficient is stable across years with opposite swings.**
+   - The best k is about 1 in both a Democratic year and a Republican year.
+   - So at its poll close, a late market should have moved about one more "swing unit" than it did.
+   - That's a consistent, signed, cross-year regularity, matching Rounds 11–12's "about halfway".
+2. **Out of sample, the rule helps a little and in the right direction in both years, but not significantly.**
+   - About 1.3% lower log loss; closer to the outcome in 30/42 races.
+   - The gain is about **an eighth** of what one hour of the state's own count adds (0.27 → 0.18).
+   - It's also concentrated in safe-ish races being pushed toward certainty. The biggest single miss is Nebraska governor 2026: pushed from 35% to 65% Democratic, and the Republican won.
+3. **Effective sample is tiny.** All targets closing at the same hour share the same S, so each year contributes only about 3–4 distinct signal values. The stability of k across two years is more convincing than any p-value here.
+
+**Reading.**
+- Cross-market under-reaction is real and stable enough to estimate (k ≈ 1), but it's worth only a little forecast accuracy before the local count begins.
+- Prediction markets largely, but not fully, price correlation between related contracts, and the leftover is small next to the state's own count.
+- For early resolution, a cross-market adjustment is a modest prior correction. Most of the gain still comes from the local count.
+
+**For Mississippi.** The rule would have moved Colom from 15.5% to 19% at MS's 8pm poll close: the right direction, far too little. The 2026 national swing at 8pm was still small (S = 0.25), and MS's later surprise came from its own count. That brings the question back to whether public count-based models had the information (Rounds 6–9).
+
+**Caveats.**
+- Two years, 42 targets, and few distinct signal values.
+- The signal includes markets that have already partly resolved; their logit is clipped at 1–99%.
+- The swing signal uses Democratic logit moves, while 2024 is mostly presidential states and 2026 is Senate/governor.
+- Historical analysis only.
