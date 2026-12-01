@@ -741,3 +741,79 @@ By the favourite's price, pooled, poll close:
 - Thin margin markets with stale quotes; their reported price may be a midpoint across a wide spread.
 - The randomised PIT inside wide catch-all buckets (e.g. "Democrat wins", "by 21% or more") adds noise.
 - Resolution for unclosed events is inferred from prices stuck at ≥ 95¢.
+
+## Round 18: does the market know the denominator? Turnout markets vs AP's expected vote (`xturnout.py`, historical)
+
+**Why this step.** The remaining-vote question rests on one number: how many votes there will be in total. AP publishes an expected total during the count, and NYT's live model publishes a turnout range. Polymarket ran election-night turnout markets for 35 Senate races (`{state}-senate-election-turnout`, buckets of total votes; trading closed at midnight ET). That gives a test of how markets use *public numerical estimates*, and a direct look at what the market believed about Mississippi's remaining vote.
+- Truth: NYT's Nov 15 capture (`total_votes`).
+- Comparison point: NYT's 03:50 UTC capture (10:50pm ET), inside the trading window. It has AP's `total_expected_vote` and NYT's `turnout_quantile` for every race.
+- Raw Polymarket histories are cached in `kalshi/xturnout/` (gitignored).
+
+**H1: is the market anchored to AP's expected vote? No. It does better than AP, but worse than NYT's model.**
+
+| Estimate | Median \|error\| vs final | Mean error | Too low in |
+|---|---|---|---|
+| NYT model median, 10:50pm | **1.6%** | −0.6% | 43% |
+| Market median, 8am ET | 2.6% | +1.5% | 37% |
+| Market median, 10:50pm ET | 3.6% | +2.6% | 31% |
+| AP expected vote, 10:50pm | 5.1% | **+4.6%** | 14% |
+
+- AP's expected vote at 10:50pm ran **high**: it overstated the final in 30 of 35 races, by 4.6% on average (up to 12–13% in AL and ME).
+- The market sat below AP in 23 of 35 races. Its errors only weakly track AP's (Spearman +0.36). Its |error| is smaller than AP's, but not significantly (Wilcoxon p = 0.14).
+- The market **drifted away from the truth** between 8am and 10:50pm (2.6% → 3.6%), partly toward AP's high numbers.
+- NYT's model, which combines AP's expected vote with its own turnout model, was clearly best.
+
+**H2: is the market's turnout distribution calibrated? Too wide.**
+- The final total fell inside the market's central 50% in **83%** of races at 8am (80% at 10:50pm), where 50% is the target (p < 0.001). It fell inside the central 80% in 97% (target 80%, p = 0.009).
+- Caveat: these markets are thin. Buckets sum to a median of 1.4, with stale quotes on unlikely buckets, and the buckets are coarse. Both mechanically fatten the tails, so part of the "too wide" result is market microstructure, not belief.
+
+**H3: Mississippi. The market expected too few remaining votes.**
+
+| At 10:50pm ET (765,064 counted; Colom behind by 30,398) | Expected total | Implied remaining | Colom's needed margin among remaining votes* |
+|---|---|---|---|
+| Market median | 914,785 (8am: 835,338) | **149,721** | **≈ 20.3 points** |
+| AP expected vote | 964,292 | 199,228 | ≈ 15.3 points |
+| NYT model median | 942,460 | 177,396 | ≈ 17.1 points |
+| **Actual** | **971,660** | **206,596** | **≈ 14.7 points** |
+
+\*Deficit ÷ remaining votes, ignoring the third-party candidate's ~2%.
+
+- MS was one of the two biggest turnout *under*-estimates among the 35 races (−5.9% at 10:50pm; −14% at 8am). AP was nearly right (−0.8%).
+- A trader using the turnout market's denominator would have thought Colom needed to win the outstanding vote by about 20 points. With AP's (correct) expected vote he needed about 15. This is a concrete, *public-information* reason for the market's pre-flip pessimism: it underestimated the remaining vote by about a quarter.
+- AP's figure was public all night. So this points to **the market failing to use a public number**, not to private information.
+- Caveat: the MS turnout market was thin ($19k lifetime), and the main winner markets may not have shared its denominator. This is suggestive evidence, not proof that winner-market traders held the same turnout belief.
+
+**Reading.**
+- Markets don't simply copy public estimates. Here they beat AP's (biased-high) expected vote but lost to a model that used it carefully.
+- Their distributions over a numerical quantity are too wide when the market is thin.
+- For early resolution, the denominator is a weak point. The largest single public-information lever in the MS case was a turnout number the market underused.
+
+## Summary of Rounds 9–18
+
+**Five most important takeaways (early resolution and how prediction markets work).**
+1. **Election markets do resolve early, and that's mostly local-count information absorbed efficiently** (R10, R14, R16).
+   - In liquid 2026 markets the winner was priced at ≥ 95% a median ~2 h before AP's call, about two-thirds of the wait. That was much less in thin 2024 markets.
+   - Within each market, price moves are martingale-like: no momentum, no reversal.
+   - Kalshi and Polymarket agree within ~0.35 points and correct each other within minutes, with no leader. Election-night prices are effectively **one market**.
+2. **The robust inefficiency is favourite underpricing** (R12, R13, R16). Favourites lost about a third as often as prices implied:
+   - in both 2024 and 2026, with opposite partisan swings;
+   - in every liquidity third, and on both venues;
+   - about 3.6¢ per contract survives the spread and Kalshi's fee (pooled p ≈ 0.06).
+
+   Above 95¢ it's a limit to arbitrage, too small to be worth correcting. Between 50¢ and 95¢ it looks like a real, modest mispricing.
+3. **Markets under-react to the national swing across related markets** (R11, R12, R15, R17).
+   - Before their own count, late-closing races move only ~40–45% of the way toward the year's swing.
+   - The under-reaction coefficient is stable across years (k ≈ 1), but a public rule exploiting it out of sample improves forecasts only slightly.
+   - Margin markets show the same thing as a *location* miss, while their width is calibrated.
+4. **Different contract types are coherent; derivative markets are noisy** (R17, R18). Margin markets match winner markets within ~1 point. Thin turnout and margin markets carry stale quotes and too-wide distributions, and they don't track public estimates closely.
+5. **Mississippi was a rare consensus miss with a public-information explanation** (R9, R16, R18).
+   - Both venues had Colom at ~15–16% before the flip, one of the few confident misses among 141 races.
+   - Calibrating the public Tier 1 model on 2020 already favoured Colom much more than the market.
+   - The turnout market implied ~150k remaining votes where AP's public number implied ~199k (actual 207k). That's an underestimate of the denominator of about a quarter, enough to turn a ~15-point needed margin into a ~20-point one.
+   - The market's error looks like underuse of public information, not a lack of it.
+
+**With more cycles I would:**
+- **Rebuild the MS winner-market test as a two-input model.** Write P(Colom) as f(turnout belief, remaining lean), and estimate what turnout figure the winner price *implied* at each update. Then check whether it matched the turnout market or AP. That directly tests "the market priced in a low denominator".
+- **Extend turnout and margin calibration to the 2024 and 2022 Polymarket markets**, separating microstructure (overround, stale quotes) from belief with order-book snapshots where available.
+- **Run a cross-cycle backtest of a combined public signal** (AP expected vote, NYT model turnout, the national-swing adjustment, favourite de-biasing) against market prices at each count update. This measures how much earlier a disciplined public model resolves races than the market.
+- **Test the 2020-calibrated Tier 1 on a non-COVID cycle (2022)**, to separate a normal late-ballot lean from the 2020 mail effect (Round 9's open caveat).
