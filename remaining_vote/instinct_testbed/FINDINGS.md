@@ -487,3 +487,60 @@ Deep markets underprice favourites as much as thin ones, so this isn't just illi
 - 2024 and 2026 cover different offices: 2024 is mostly presidential states.
 
 **Next.** A trading-rule backtest: buy favourites at poll close in both years and see whether the underpricing survives the spread and Kalshi's fees. If it doesn't, the bias may be the cost of locking up capital in near-certain contracts rather than a mistake.
+
+## Round 13: is the favourite underpricing free money, or a limit to arbitrage? (`xbacktest.py`, historical only, no orders)
+
+**Why this step.** Round 12's most robust result was that election-night favourites are underpriced in both years and every liquidity third. A broad question about prediction markets follows: is that a *mistake* (money left on the table), or the *price of trading* (spread, fees, capital tied up until settlement)? In the second case, a well-functioning market shows the bias without anyone being able to profit from it. Kalshi's 2024 and 2026 contracts make a natural test:
+- Same exchange and fee, quadratic: 0.07 × P × (1 − P) per contract.
+- 2024 markets settled at state certification, about **62 days** after election night; 2026 markets settled at the call, within **hours**.
+
+**Backtest.**
+- At each checkpoint (8am ET, poll close, +1 h, +2 h), buy one contract of the favourite in every uncalled two-way race with a fresh two-sided quote (≤ 60 min old). That's 126 races at poll close across both years.
+- Price paid is the **ask**: the winner market's yes ask, or 1 − its yes bid when the favourite is the other side. The fee is added.
+- Hold to settlement. For 2024 there's also an "exit" variant that sells at the bid 1 h after the call; 2026 has no book after its close.
+- **Inference.**
+  - The race bootstrap can't see losses that didn't happen: all 69 favourites priced 95¢ or more won.
+  - So the main test simulates outcomes as if ask + fee were the fair probability, and asks how often buying everything earns at least what it did ("p if ask fair").
+
+| Entry at poll close | Races | Edge at mid | At ask | **Net of fee** | p if ask fair | Return per $ | Held |
+|---|---|---|---|---|---|---|---|
+| 2024 | 67 | +8.0¢ | +5.3¢ | **+4.9¢** | 0.07 | 5.3% | 62 days (≈36%/yr) |
+| 2026 | 59 | +3.2¢ | +2.7¢ | **+2.2¢** | 0.35 | 2.4% | 0.5 days |
+| Both | 126 | +5.8¢ | +4.1¢ | **+3.6¢** | **0.06** | 3.9% | |
+| Both, 8am ET entry | 102 | +6.3¢ | +5.8¢ | **+5.2¢** | **0.045** | 5.8% | |
+
+Average spread is 5.4¢ in 2024 and 1.1¢ in 2026; the fee averages about 0.4¢.
+
+By the favourite's price, pooled, poll close:
+
+| Favourite's price | Trades | Won | Net per contract | Return per $ | p if ask fair |
+|---|---|---|---|---|---|
+| 50–80¢ | 21 | 81% | +8.9¢ | 12% | 0.26 |
+| 80–95¢ | 36 | 97% | +5.1¢ | 5.5% | 0.21 |
+| 95–100¢ | 69 | 100% | +1.3¢ | 1.3% | 0.40 |
+
+**Results.**
+1. **Costs take about a third of the edge, not all of it.**
+   - The spread and fee take 1.7–2.2¢ of a 5.8¢ mid edge (pooled, poll close; up to 3¢ of 8¢ in 2024's wide books).
+   - A net edge of about **+3.6 to +5.2¢ per contract** survives in both years, at borderline significance (pooled p ≈ 0.05–0.06).
+   - So the bias is *not* fully a spread/fee artefact.
+2. **At the top end the bias is a limit to arbitrage.**
+   - Favourites priced ≥ 95¢ return 1.3¢ per contract.
+   - 2024: that's 1.5% for 62 days of locked capital (~9.5% a year), and **negative (−3.9¢) if you need to sell after the call**, since thin post-call bids sit below 99¢.
+   - 2026: ~1% overnight, but there's only a 1–2¢ margin before one loss (−97¢) wipes out 60 wins.
+   - Nobody rational corrects these prices. That is the classic explanation of the favourite–longshot bias.
+3. **The money, if any, is in the competitive middle (50–95¢)**, at 5–12% per dollar.
+   - That's where Round 12's extra upsets were implied, and where the race is still being counted.
+   - Individually, each band's evidence is weak: 21 and 36 trades, p ≈ 0.2–0.3.
+4. **Capital lock-up doesn't explain 2024.** ~36% a year over two months is far above any interest rate. The 2024 edge in the middle bands looks more like a mistake (or risk aversion over a correlated national bet) than a capital cost.
+
+**Caveats.**
+- **Capacity unknown.** Candles give the top-of-book price, not size. In 2024's thin books (median 10k contracts on the day) only a few hundred contracts were probably available at the ask, so the dollar opportunity is small.
+- **Correlated risk.** Within a year, favourites lose together when the national swing surprises: two years, two wins. A year where the swing broke against the favourites (e.g. a 2016-style polling miss) would show large losses. Some of the "edge" is plausibly a premium for that correlated tail.
+- 2024 historical quotes are sparse, and ≤ 60-min staleness is still stale. 2026 governor "calls" are Kalshi close times.
+- **Fees.** Takers only, rounding ignored. Makers pay less but wouldn't get filled at the ask.
+
+**For the project.**
+- Election-night Kalshi prices at the extremes (≥ 95¢) can be read almost literally: the remaining gap is a capital and tail-risk cost, not information.
+- In the competitive middle, the price understates the favourite by a few points, consistently across years.
+- For MS, Kalshi's ~85% on Hyde-Smith before the flip was a middle-band favourite: by this evidence, if anything an *understatement* of the market's confidence. Colom's win was the rare upset, not a sign that the market was systematically overconfident.
