@@ -290,3 +290,64 @@ The request was two panels, but margin and % reporting have different scales, so
 - "News" is our models' view. Traders may react to other things, such as the sign of the lead or which counties are left.
 - civicAPI's upstream timing relative to counties is unknown.
 - Mid prices are 1-min candle closes. Trade prices bounce between bid and ask.
+
+## Round 9: calibrating the Tier 1 baseline on 2020 (`calib2020.py`)
+
+**Why this step.** Every error size in our public models was set by hand (Tier 1: 0.10 statewide, 0.15 per county). The models also disagree by up to 60 points before the flip. So we can't yet say which public model is honest, and that leaves the one-to-one test against Kalshi ill-defined. The README's Tier 1 spec says to take the uncertainty "from how wrong this exact rule was when it was applied to past elections". This round does that.
+
+**Data.**
+- **Source:** NYT 2020 state-page JSON on Wayback. 10 Southern states (MS, AL, LA, AR, SC, TN, GA, KY, NC, OK), president + Senate, 21 races.
+- **Snapshots:** every capture from Nov 4 to Nov 12 (thinned to one per 40 min, unchanged counts dropped), plus a late capture (Nov 24–Dec) as the final count.
+- **What each capture has:** each county's votes, precincts reporting, and **Edison's expected total vote** for the county at that moment. That's the 2020 counterpart of AP's expected vote.
+- **Baseline:** 2016 presidential county results.
+- **Size:** 299 test points with Edison expected-vote turnout and 247 with precinct extrapolation. The raw captures (~300 files) are in `probe2/wayback/calib2020/` (gitignored).
+
+**The rule.** Exactly Tier 1:
+- remaining votes = expected total − counted;
+- remaining lean = each county's counted share;
+- projected final margin = counted margin + Σ remaining × lean.
+
+**Error model.** err = final − projection ~ N(β·R, σ_S²R² + σ_C²ΣR_i²). It's fit by maximum likelihood, with each race weighted once, and tested leave-one-state-out.
+
+| Turnout input | Bias β (margin per remaining vote) | σ_S (shared) | σ_C (county) | Hand-set coverage 50% / 90% | Calibrated, leave-one-state-out, 50% / 90% |
+|---|---|---|---|---|---|
+| Edison expected vote | **+0.14** | **0.20** | ≈0 | **22% / 56%** | **48% / 87%** |
+| Precinct extrapolation | +0.15 | ≈0 | 0.90 | 23% / 44% | 56% / 89% |
+
+1. **The hand-set errors were badly overconfident.** Their 90% intervals contained the real result only about half the time.
+2. **The miss is systematic, not noise.**
+   - What was still uncounted leaned about 14 points (margin per remaining vote) more Democratic than the rule assumed. That was the median in 8 of 10 states; AR and NC went the other way.
+   - The shared error is about 0.20 per remaining vote, twice the hand-set 0.10. County-level noise adds almost nothing once the shared term is in.
+3. **A rule calibrated this way holds up out of sample.** Fit on 9 states, its intervals cover 48% / 87% in the 10th, close to the 50% / 90% targets.
+4. **By how far the count had got:**
+
+   | Share of final vote counted | Points | Races | Hand-set coverage 50% / 90% | Calibrated coverage 50% / 90% |
+   |---|---|---|---|---|
+   | Under 90% | 33 | 11 | 24% / 77% | 74% / 100% |
+   | 90–98% | 75 | 15 | 34% / 79% | 66% / 94% |
+   | 98%+ | 191 | 21 | 19% / 47% | 43% / 91% |
+
+   - Most points come from late in the count, so the calibration mostly describes the "late ballots" phase.
+   - Early in the night the calibrated intervals are, if anything, too wide.
+
+**Applied to MS 2026.** Tier 1 with AP-anchored turnout, average P(Colom) at each update against Kalshi 5 min later:
+
+| | Kalshi | Hand-set | Calibrated spread, no bias | Calibrated spread + 2020 bias |
+|---|---|---|---|---|
+| Colom behind (79 updates) | 16% | 43% | 46% | 73% |
+| Colom ahead, to 6pm Nov 4 (4) | 81% | 38% | 43% | **70%** |
+| Nov 5 to close (42) | 99% | 54% | 52% | 78% |
+
+- **The 2020 bias does most of the work after the flip.** Without it, Tier 1 assumes the outstanding ballots lean like the counted county shares, slightly Republican overall, so it projects roughly a tie. With the bias it reaches 70%, against Kalshi's 81%. A trader who knew how late ballots behaved in 2020 could have justified most of Kalshi's overnight confidence from public information.
+- **Before the flip the calibrated rule moves further from Kalshi** (73% vs 16%). Now three independent public views say Kalshi was too pessimistic before the flip: this calibrated rule, NYT's live model (~77%) and the WaPo-style conformal model (~80%). That's no longer "our model is miscalibrated".
+- **Still not one-to-one.** Even calibrated, Tier 1 stays below Kalshi from Nov 5 on (78% vs 99%). The 2020 spread is wide, and much of it is COVID-era mail.
+
+**Caveats.**
+- 2020 is one cycle, and a COVID mail year. The bias and spread are larger than in a normal year. Applying the 2020 bias to the early-night 2026 remaining vote, which is mostly Election Day ballots plus Hinds, probably overstates Colom's chances before the flip.
+- Points within a race are correlated. Weighting each race once and testing leave-one-state-out reduces this but doesn't remove it.
+- The final count is the latest capture that parses (Nov 24 for AL, AR, TN and KY, which may predate certification).
+- Edison's expected vote in 2020 and AP's in 2026 are similar but not the same product.
+
+**Next.**
+- Repeat the calibration on a non-COVID cycle (2022 midterms or 2018, if NYT captures exist) to separate a normal late-ballot lean from 2020's mail effect.
+- Then rerun the hierarchical and conformal models with calibrated errors.
