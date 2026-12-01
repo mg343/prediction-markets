@@ -1,8 +1,8 @@
 # remaining_vote
 
-![Mississippi Senate 2026, election night: votes counted vs Kalshi odds](plots/ms_data_overview_night.png)
+![Mississippi Senate 2026, election night: public models vs Kalshi at each count update](plots/ms_models_vs_kalshi.png)
 
-*Mississippi Senate 2026, election night. Bars: share of votes counted for each candidate (civicAPI). Green line: Kalshi's chance that Colom wins. Dots: the same count as recorded by civicAPI, elex-night and NYT. Made by [`data.py`](data.py); full Nov 4–17 view in [`plots/ms_data_overview.png`](plots/ms_data_overview.png).*
+*Mississippi Senate 2026, election night. Green: Kalshi's chance that Colom wins. Other lines: three public models' P(Colom wins), recomputed at every count update (ticks) from what was public then; stars: NYT's live model as published. Background bars: each candidate's share of votes counted. Made by [`models.py`](models.py) (see part 9 below). The raw data view is [`plots/ms_data_overview_night.png`](plots/ms_data_overview_night.png), made by [`data.py`](data.py).*
 
 How much of a single market's election-night confidence comes from public information (the structure of the uncounted vote), and how much comes from information beyond it?
 
@@ -246,16 +246,56 @@ The actual result was Colom +8,031.
   - Only (3) says something about markets, so (1) and (2) must be ruled out first.
 
 **8. Next.**
-- **Make the test one-to-one.** Output **one** P(Colom wins) per update by averaging over a range of late-ballot sizes fixed before looking at Kalshi, instead of sweeping sizes and picking the match.
-  - Fix the uncertainty settings by replaying 2020, not by tuning them to 2026.
-  - The test: regress Kalshi on the model in log-odds. The hypothesis predicts slope ≈ 1 and intercept ≈ 0, allowing a few minutes of lag.
-  - Also report the projected margin, and the margin implied by Kalshi's price under the model's uncertainty. This shows whether the market and the model disagree about the expected result or only about how sure to be.
+- **Make the test one-to-one.** *(Done, with more rigorous models: see part 9.)* Output **one** P(Colom wins) per update, with settings fixed before looking at Kalshi; regress Kalshi on the model in log-odds (the hypothesis predicts slope ≈ 1, intercept ≈ 0, allowing a few minutes of lag).
 - **Explain the pre-flip gap.**
   - (a) Compare Kalshi with NYT's own published forecast through the night.
   - (b) Break down by county which counties drive the model's ~50%, and check whether early votes in each county leaned differently from later ones.
   - (c) Replay 2020 to calibrate the model's uncertainty, if the captures cover enough of the count night.
 
-Code and full notes are in [`instinct_testbed/`](instinct_testbed/) (`FINDINGS.md`; the models are `model_tier1.py` and `hypothesis_test.py`, and the plot is `probe2/plots/ms_hypothesis_test.png`).
+**9. One-to-one test with three public models** ([`models.py`](models.py), the graph at the top).
+
+At every count update (and whenever AP's expected total vote changes), each model gives **one** P(Colom wins), using only what was public then. Nothing is tuned to Kalshi or the result.
+- **Shared by all three: turnout and late ballots.**
+  - Turnout is tied to AP's expected total vote.
+  - Until Nov 6, ballots arriving after a county shows 100% are the gap between AP's total and the model's count. Only the part in counties already at 100% counts as late ballots; the rest is turnout still to come elsewhere.
+  - From Nov 6, civicAPI reports each county's expected-vote share, so each county's late ballots are read directly.
+  - Late ballots lean 2020-style (+0.17 bluer than the county's count).
+- **The three models:**
+  1. **Simple county model:** what is left in a county leans like what has been counted there.
+  2. **Hierarchical Bayesian swing model:** multilevel, with partial pooling. A county's partial count is a noisy reading of its final share, so it is shrunk toward a regression on 2024 and 2020 results. The noise size is fixed from 2020; the county spread is fit by empirical Bayes at each update.
+  3. **Conformal regression, the Washington Post live model's approach:** it learns from fully counted counties, predicts the rest as whole counties, and sizes its errors from leave-one-out residuals.
+
+Average P(Colom wins) at each update, against Kalshi five minutes later:
+
+| | Colom behind, 9:52pm–12:56am (81 updates) | Colom ahead, 12:56am–6pm Nov 4 (5 updates) |
+|---|---|---|
+| Kalshi | 16% | 84% |
+| Simple | 47% (gap 32 pts) | 70% (gap 14) |
+| Hierarchical | 25% (gap 14) | 70% (gap 13) |
+| Conformal (WaPo-style) | 80% (gap 65) | 76% (gap 8) |
+| NYT live model, as published | 79% and 75% (10:28pm, 10:50pm) | 62% (last run, 3am) |
+
+- **There is no single "public model".** On the same counts, the models differ by up to 60 points before the flip, far more than the resampling bands. So a one-to-one test depends on which model smart money is assumed to use.
+- **Before the flip, Kalshi sat near the most cautious model (hierarchical) and far below the NYT's live model,** which had Colom around 77% while Kalshi had him around 10%.
+- **During the flip (12:30–1am), Kalshi moves with the count updates.** This is the clearest stretch of the market processing public counts.
+- **Overnight (1am–1pm), Kalshi was about 20 points above every public model, with no new counts.**
+  - At 3am every model said 59–67%, and so did NYT's (62%). Kalshi said 78%.
+  - Kalshi jumped to 92% around 10:30am. The models only reached about 85% when AP's higher expected vote shows up in our data, at 2:16pm, the time it was captured.
+  - This is the best candidate for information beyond the count, or a better read of Mississippi's late ballots than AP's figure. It turned out right (+8,031).
+
+**Caveats.**
+- This is one race.
+- The late-ballot lean comes from 2020, a COVID year. The 2% uncertainty on AP's expected vote is a judgment call.
+- Bands show only how much P moves when counties are resampled, not uncertainty about which model is right. The conformal band is a 50% range, as noted on the graph.
+- civicAPI's first snapshot already shows 41% counted, so 8–10pm is not covered.
+- Count times can trail the source by up to 5 minutes.
+
+**Next:**
+- Find when AP's expected vote actually changed on Nov 4, and whether it lines up with Kalshi's 10:30am jump.
+- Find an earlier count source for 8–10pm.
+- Then more races.
+
+Testbed code and full notes are in [`instinct_testbed/`](instinct_testbed/) (`FINDINGS.md`; earlier models are `model_tier1.py` and `hypothesis_test.py`).
 
 ## Open questions / to do
 

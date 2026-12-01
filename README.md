@@ -6,7 +6,7 @@
 
 ### [remaining_vote](remaining_vote/)
 
-![Mississippi Senate 2026, election night: votes counted vs Kalshi odds](remaining_vote/plots/ms_data_overview_night.png)
+![Mississippi Senate 2026, election night: public models vs Kalshi at each count update](remaining_vote/plots/ms_models_vs_kalshi.png)
 
 *With Andrew Gelman's lab: Statistical Modeling, Causal Inference, and Social Science (Columbia).*
 
