@@ -687,3 +687,57 @@ By the favourite's price, pooled, poll close:
 - Polymarket's reported price may be last-trade or a mid, and its timestamp convention is inferred from the data, not documented.
 - One cycle (2026). Polymarket's 2024 state markets could repeat this, but its US access and contracts differed in 2024.
 - Lifetime event volume is used as a rough size measure; election-night volume per venue isn't compared.
+
+## Round 17: beyond who wins: margin-of-victory markets, coherence and distributional calibration (`xmargin.py`, historical)
+
+**Why this step.** Every test so far used one contract type: who wins. Polymarket also lists a margin-of-victory market for most 2026 races (`{state}-{senate|governor}-margin-of-victory-2026`; buckets such as "Republican by 3%–6%"). That prices the full distribution of the D-minus-R margin. Two general questions about prediction markets follow:
+- Are different contracts on the same event **coherent**?
+- Do markets get the **shape** of uncertainty right, not just the winner? Rounds 12–16 found winner prices *underconfident*, so the natural prediction was margin distributions that are too *wide*.
+
+**Method.**
+- 41 races where a margin market resolved (one bucket settled at, or is stuck near, $1). Prices are taken at 8am ET election day, the state's poll close, and +1 h. Placeholder contracts ("Person A", "Other") are dropped.
+- **Coherence:** P(D wins) implied by the margin buckets (normalised) vs the winner market's price at the same moment.
+- **Calibration:** the randomised PIT, i.e. where the actual margin fell in the market's own cumulative distribution. A calibrated market gives uniform PITs:
+  - a hump in the middle means too wide;
+  - a U shape means too narrow;
+  - a tilt means the centre was in the wrong place.
+- The raw minute histories are cached in `kalshi/xmargin/` (gitignored).
+
+**H1: coherence. Holds.**
+- The margin-implied P(D) is within a median **1.2 points** of the winner market at every checkpoint (1.3–2.2 among well-formed markets).
+- It runs a little below the winner market at poll close: −0.9 points on average, and the favourite is 0.3–0.6 points less likely.
+- Bucket prices sum to about 1.01 at 8am, but to 1.12–1.24 later. Several thin markets (e.g. WY, HI and NM governor) sum to 1.9–2.0, with stale or empty-book quotes on buckets nobody trades.
+- So the thin derivative market tracks the deep winner market closely, but its individual bucket prices are noisy.
+
+**H2: width. Calibrated, not too wide.**
+- At 8am and at poll close, **51%** of realised margins fell inside the central 50% of the market's distribution (target 50%), and **83%** inside the central 80% (target 80%). +1 h: 59% / 89% of 27 races, binomial p = 0.44 / 0.34.
+- Limiting to well-formed markets (bucket sum ≤ 1.25) gives 50% / 82%.
+- **So the underconfidence found in winner prices does *not* show up as margin distributions that are too wide.**
+
+**H2b: location. Off by the 2026 national swing, and the market learns it through the night.**
+
+| Checkpoint | Races | Mean PIT (0.5 = centred) | PITs above 0.5 |
+|---|---|---|---|
+| 8am ET | 41 | **0.67** (p < 0.001) | 34 / 41 |
+| Poll close | 41 | 0.64 (p < 0.001) | 30 / 41 |
+| +1 h | 27 | 0.60 (p = 0.03) | 18 / 27 |
+
+- Margins came in more Democratic than the markets' medians in most races. The tilt shrinks over the night as counts arrive, but much of it is still there at poll close.
+- That's the same under-reaction to the national swing as Rounds 11–12 and 15, now in the full margin distribution.
+- The p-values treat 41 races as independent. They share one national shock, so the honest summary is **one** location miss (the 2026 Democratic swing) that was not priced, not 41.
+
+**Reading: a broad point about prediction markets.**
+- Different contracts on the same event are coherent to about a point.
+- The *width* of the uncertainty is about right. What's wrong is the *centre*, by a common, correlated error.
+- That narrows down the winner-market "underconfidence" of Rounds 12–13. Markets don't spread probability too thinly within a race. Their mistakes are:
+  - a shared directional miss in a given year;
+  - favourite prices held a few points below their win rate (shown across both years in Round 12, where the swing pointed in opposite directions, so it's not just this location effect).
+- For early resolution, a margin market contributes about the same information as the winner market, plus a usable distribution of the margin.
+
+**For Mississippi.** The MS margin market created before the election (`...-first-round-…`) is still unresolved. The settled one (`mississippi-senate-election-margin-of-victory`, ±1.5% buckets) was listed during the count, so neither enters this panel. Polymarket's MS **turnout** market (open on election night, $19k) is a direct market estimate of total votes, the "remaining vote" denominator. Comparing it to AP's expected vote (948k → 964k → 989k) is a natural next test of whether the market's turnout belief explains its pre-flip pessimism.
+
+**Caveats.**
+- One cycle and one national swing.
+- Thin margin markets with stale quotes; their reported price may be a midpoint across a wide spread.
+- The randomised PIT inside wide catch-all buckets (e.g. "Democrat wins", "by 21% or more") adds noise.
+- Resolution for unclosed events is inferred from prices stuck at ≥ 95¢.
