@@ -544,3 +544,55 @@ By the favourite's price, pooled, poll close:
 - Election-night Kalshi prices at the extremes (≥ 95¢) can be read almost literally: the remaining gap is a capital and tail-risk cost, not information.
 - In the competitive middle, the price understates the favourite by a few points, consistently across years.
 - For MS, Kalshi's ~85% on Hyde-Smith before the flip was a middle-band favourite: by this evidence, if anything an *understatement* of the market's confidence. Colom's win was the rare upset, not a sign that the market was systematically overconfident.
+
+## Round 14: under-reaction inside each market? Momentum vs reversal on election night (`xmomentum.py`, historical only)
+
+**Why this step.** Rounds 11 and 13 found two cross-market pricing errors: markets moved only ~45% of the way on the national swing, and favourites stay underpriced. If under-reaction is *how* these markets absorb news, it should also show inside each market's own price path as **momentum**: after a move, the price keeps drifting the same way. If prices are the best forecast available (a martingale), past moves shouldn't predict future ones. Noise trading would show **reversals**. This is the standard weak-form efficiency test in finance, applied to election night.
+
+**Data and method.**
+- Panel: 143 races (76 Kalshi 2024, 67 Kalshi 2026). Price is the bid/ask mid on a 5-min grid.
+- Window: election night is 6pm ET until the AP call. The control is election day 8am–6pm ET, when there's little news.
+- Moves are measured in probability points, oriented on whoever is the favourite at the time (no look-ahead). Settled markets (≥ 97¢) are dropped.
+- I regressed each later change on the earlier change, with a race-cluster bootstrap.
+- Big-move event study: every move of ≥ 10 points in 30 min on election night (171 events, 43 races).
+
+**H1: momentum. Not found.**
+
+| Past → next (pooled, election night) | Slope | 90% CI |
+|---|---|---|
+| 10 min → 30 min | −0.09 | −0.27..+0.08 |
+| 30 → 30 | +0.00 | −0.09..+0.08 |
+| 30 → 60 | −0.11 | −0.26..+0.06 |
+| 60 → 120 | +0.13 | −0.08..+0.32 |
+
+- No horizon shows significant momentum in either year, and the daytime control looks the same.
+- One of 24 year-by-horizon slopes excludes 0 at 90%: 2026, 30 → 60, −0.26, a mild reversal. That's about what chance gives across 24 tests.
+
+**H2: big moves stick. Yes, no continuation and no reversal.**
+- After a ≥ 10-point move in 30 min, the price moved a further −0.9 / −0.6 / +0.3 points over the next 30 / 60 / 120 min (pooled). Every interval covers 0.
+- These moves pointed at the eventual winner 66% of the time. That's expected of informative news and isn't itself an efficiency test.
+
+**H3: a thin-market effect? No momentum anywhere.**
+- 2024 thin-trading windows −0.25 (−0.67..+0.01), active +0.04.
+- 2026 thin −0.36 (very wide), active −0.27 (−0.56..−0.03).
+- If anything, there's slight over-reaction and reversal, not under-reaction.
+
+**Reading: a broader point about how these markets go wrong.**
+- **In time, each market is about efficient.** Election-night Kalshi prices behave close to a martingale: a move is all of the news, with no predictable continuation. A trader who just follows price moves can't profit.
+- **The errors from Rounds 11–13 are cross-sectional instead.**
+  - They're in the price *level* relative to outcomes: favourites a few points too low.
+  - And in how far news *carries between related markets*: a late-closing state moving only about halfway on early states' swing.
+- Each market fully absorbs its *own* news flow, but the market as a system under-uses *correlations across markets* and keeps a persistent level bias.
+- This matches the finance pattern where single prices are weak-form efficient while cross-asset links (lead–lag between related assets) and risk premia (here, the favourite–longshot gap) persist.
+- **For early resolution:** the useful signals are not a market's own momentum but (a) other markets' moves before a state's count starts, and (b) a de-biasing of the price level.
+
+**For Mississippi.** The post-flip drift from about 80% to 99% over days isn't evidence of general sluggishness. Across 143 markets, big moves neither continue nor reverse on average. The MS drift fits new count information arriving over those days.
+
+**Caveats.**
+- 2024 candles are sparse, so forward-filled stale stretches add zero changes. They bias slopes toward 0, but they're why 2024 is reported separately and why 2026 (dense) is the cleaner test.
+- Overlapping windows within a race are handled by the race bootstrap. The event-study CIs (panel 2) treat events as independent and are only approximate.
+- Some of the short-horizon reversal could be mid-price noise as the spread widens and narrows.
+
+**Next.** Turn the cross-market finding into a test of a forecasting rule:
+- predict a late-closing market's move from the price moves in already-counting markets;
+- check whether that prediction beats the market's own price at the state's poll close, out of sample across years.
