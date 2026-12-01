@@ -443,3 +443,47 @@ This is a general claim about prediction markets: they price correlated outcomes
 **What this adds.** Early resolution has two sources: the state's own count, and the national swing read from other states. The second is real (about a fifth of the uncertainty is resolved before the count) and points the right way, but markets apply it only partly. A simple trading rule follows, to test out of sample on 2022/2024 data: push late-closing markets further along the early-state swing.
 
 **Next.** Use pre-2026 cycles (Kalshi/Polymarket 2024, PredictIt 2022, if the price history can be pulled) to check whether under-reaction to the national swing and favourite underpricing repeat, since 2026 alone is one national draw.
+
+## Round 12: out-of-sample replication on 2024, a second national draw (`xreplicate.py`)
+
+**Why this step.** Rounds 10–11 rest on one national shock: 2026 was a Democratic year, so its 67 races aren't 67 independent tests. Kalshi's `/historical/` API still serves the settled 2024 markets: president by state, Senate and governor. NYT's 2024 results JSON on Wayback has AP's call times and the poll-closing times. 2024 swung the other way, toward Republicans, so a general market pattern should reappear with the partisan sign flipped. Both years run through the same code.
+
+**Panel.** 2024 has 76 races (49 presidential states, 17 Senate, 10 governor); 2026 has the 67 from Round 10. 2024 drops states with two Senate races and races without an AP call in the NYT file.
+
+**Big difference between years: liquidity.**
+- Kalshi's 2024 state markets were new (election contracts launched Oct 2024) and thin: median 10k contracts on election day, against 247k in 2026.
+- They were active in a median of 19 minutes between 6pm and the call, against 166 in 2026.
+- Historical candles exist only for minutes with activity, and many safe-state markets sat at a 0.92–0.96 bid against a 1.00 ask.
+
+| Test | 2026 | 2024 | Replicates? |
+|---|---|---|---|
+| R1: races open at poll close holding 95% before the call (median) | 142 min, 66% of the wait | 21 min, 15% (deepest third: 77 min, 20%) | **Weaker.** 2024 calls came fast and thin books rarely quoted ≥ 95% |
+| R2: upsets implied vs actual at poll close | 5.7 vs 3 (p = 0.15) | 7.7 vs 2 (**p = 0.009**) | **Yes.** Pooled: 13.4 implied vs 5 actual, **p = 0.004**; 8am: 13.2 vs 6, p = 0.01; +1 h: 8.3 vs 3, p = 0.02 |
+| R3: share of 6pm uncertainty resolved before own close (placebo) | +21% (−1%) | +0% (−1%) | **No** |
+| R4: competitive races moving toward the overperforming party before own close | 14 toward, 0 against; 44% of the gap closed (26–77%) | 13 toward R, 3 against; 42% closed (15–119%) | **Yes, sign flipped.** Same direction, same under-reaction |
+| R5: favourite underpricing concentrated in thin markets? | | | **No** |
+
+**R5 detail.** Pooled across both years and split into thirds by election-day volume, prices implied 4–7 more upsets per 100 races than happened in every third:
+
+| Volume third | Median contracts | Implied minus actual upsets per 100 races, at poll close |
+|---|---|---|
+| Thin | 2.6k | 4 |
+| Middle | 73k | 7 |
+| Deep | 1.1M | 6 |
+
+Deep markets underprice favourites as much as thin ones, so this isn't just illiquid books stuck below $1.
+
+**Reading.**
+1. **Favourite underpricing is the robust finding.** It shows up in both years, both partisan directions, and every liquidity third. Pooled over 141 races at poll close, favourites lost 5 times where prices implied 13; that few would happen by chance about 0.4% of the time. On election night, Kalshi prices sit closer to 50% than the outcomes justify. That's the classic favourite–longshot bias, and here it doesn't come from thin markets.
+2. **Under-reaction to the national swing also replicates.** In both years competitive late-closing markets moved toward whichever party was overperforming before their own count, and closed only about 40–45% of the gap.
+3. **R3 doesn't replicate.** In 2024, late-closing markets as a group didn't resolve uncertainty before their own count. One reason may be that most of 2024's late-closing races were safe states sitting in thin books. Round 11's "about a fifth resolved before the local count" should be treated as 2026-specific.
+4. **Early resolution (R1) is weaker in 2024.** In 2024 AP called many states within an hour of poll close, and the thin books rarely quoted ≥ 95%. The "two hours ahead of AP" figure is a 2026 / liquid-market number, not a general law.
+
+**For Mississippi.** If favourites are systematically underpriced, a confident market is *more* trustworthy than its price suggests. Before the flip, Kalshi had Colom at about 15%. Read as a favourite (Hyde-Smith about 85%), this pattern says the market would usually be right. MS is one of the handful of upsets in 141 races, so its pre-flip pessimism looks less like a systematic bias than a rare miss. The open question stays whether public models had the information to avoid it (Rounds 6–9).
+
+**Caveats.**
+- Two national draws is still small. Pooled upset counts assume the two years are independent, but races within a year are not.
+- 2024 data is thin, and the historical candles are sparse.
+- 2024 and 2026 cover different offices: 2024 is mostly presidential states.
+
+**Next.** A trading-rule backtest: buy favourites at poll close in both years and see whether the underpricing survives the spread and Kalshi's fees. If it doesn't, the bias may be the cost of locking up capital in near-certain contracts rather than a mistake.
