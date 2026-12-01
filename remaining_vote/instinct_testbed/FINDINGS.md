@@ -253,3 +253,40 @@ The request was two panels, but margin and % reporting have different scales, so
 - The 2024 baseline is used only for counties that haven't reported (mostly before 11:30pm).
 - Oracle mode uses civicAPI's final snapshot, which equals NYT's final.
 - Count times still have the 0–5 min first-seen lag.
+
+## Round 8: lead/lag, Kalshi vs each count update (`leadlag.py`)
+
+**Question:** for each civicAPI count update on election night (9:45pm–1:30am ET, 80 updates), did Kalshi move before or after it, and by how many minutes?
+- **"News" in an update:** how much it moved the public models' P(Colom). This is the change in the average of the three models in `../models.py` since the previous update. Raw margin change is the robustness check.
+- **Kalshi prices:** 55k individual trades, timestamped to the second, plus 1-minute mid prices.
+- **Plot:** `probe2/plots/ms_leadlag.png`.
+
+**Timing first.**
+- **civicAPI polls about every 27.5 s.** Gaps between snapshots are multiples of that. So a snapshot is at most ~30 s after civicAPI's upstream published it, which is tighter than the 0–5 min assumed in earlier rounds.
+- **Against NYT's internal update stamp,** at the two night points where it can be matched, civicAPI saw the same count 1.0 min before and 0.7 min after.
+- **Neither tells us when counties posted.** County sites and other feeds can be ahead of both.
+
+**Results.**
+1. **Distributed-lag regression** (the main estimate; it handles updates arriving 30 s to 2 min apart):
+   - Kalshi's cumulative move per point of model news was **0.27 in the 10 min before** civicAPI saw the count and **0.70 in the 10 min after**, so about 70% came after.
+   - The 95% bands are wide (before −0.21 to 0.82; after −0.04 to 1.26).
+   - The hierarchical model alone and raw margin give the same pattern: after 0.35 vs before 0.08; after 0.28 vs before 0.04.
+   - Even 10 minutes on, Kalshi had moved less than one point per point of model news.
+2. **Cross-correlation:** it peaks at positive lags (Kalshi after), at +3 to +8 min. No lag clears the random-timing 95% band (|r| ≈ 0.17). Model news is a noisy signal.
+3. **Kalshi's 9 biggest 2-minute moves (≥ 8 pts):**
+   - 5 came within 2 min after a count update, 4 of them in the same direction as that update's news. A random moment has an update within 2 min 42% of the time, so 5/9 is not clearly above chance.
+   - 3 (12:42am −16, 1:03am +13, 1:10am −14) had no count update within 2 min before or 5 min after: churn with no new count.
+   - **1 led: the flip.** Kalshi went from about 35% to 77% between 12:51 and 12:54am, peaking about 2.7 min before civicAPI first showed Colom ahead (12:56:37; half-move −3.5 min). The climb began at the 12:51:31 update (−4,597), but the spike came before the +28 count reached civicAPI. That is more than civicAPI's 30 s polling explains. Either the batch showed up somewhere else first (a county site, AP), or traders extrapolated the last batch.
+4. **The biggest isolated update (12:30:07am, +19.8 pts of news):**
+   - Kalshi's half-move came 2.2 min after civicAPI saw it.
+   - Its rise began ~6 min earlier, exactly at the previous update (12:23:57). The models scored that update as almost no news, but the market moved on it.
+
+**So far:**
+- On average Kalshi follows the count by a few minutes, and under-reacts relative to the models.
+- The only clear lead is the flip, by ~3 min. Without county-site timestamps we can't tell whether that was faster public information or private.
+
+**Caveats:**
+- It's one race, with 80 updates in under 4 hours. The updates overlap, so per-update lags are noisy.
+- "News" is our models' view. Traders may react to other things, such as the sign of the lead or which counties are left.
+- civicAPI's upstream timing relative to counties is unknown.
+- Mid prices are 1-min candle closes. Trade prices bounce between bid and ask.
