@@ -351,3 +351,55 @@ The request was two panels, but margin and % reporting have different scales, so
 **Next.**
 - Repeat the calibration on a non-COVID cycle (2022 midterms or 2018, if NYT captures exist) to separate a normal late-ballot lean from 2020's mail effect.
 - Then rerun the hierarchical and conformal models with calibrated errors.
+
+## Round 10: beyond Mississippi: do election markets resolve before the call? (`xrace.py`)
+
+**Why this step.** Every finding so far rests on one race. The project's goal is *early resolution*, and that's a claim about election markets in general: the price settles before the official call, and its certainty can be trusted. Kalshi's public API has every 2026 Senate and governor market (67 settled races), with 1-minute candles. NYT's results JSON has AP's call time for the Senate races and each state's last poll-closing time. So we can test the claim across all 67 races instead of one.
+
+**Data.**
+- Price = mid of the best bid and ask for the eventual winner, every minute (last trade if the book is one-sided).
+- Call = AP's call for Senate races. For governors (and the two special Senate races), Kalshi's close time, which runs a median **6.7 min after AP** on the 31 Senate races where both exist (IQR 4–12 min). Governor leads are therefore overstated by about 7 min.
+- Raw candles are cached in `kalshi/xrace/` (gitignored).
+
+**H1: the market resolves well before the call. Supported.**
+- 35/67 races were already ≥ 95% for the eventual winner when polls closed.
+- For the other 32, the price rose to ≥ 95% *and stayed there* a median **142 min before the call** (IQR 87–194), and to ≥ 99% a median 48 min before.
+- The median call came 209 min after polls closed, so the market had resolved about **two-thirds of the wait** before AP called it.
+- Mississippi is the extreme case: lasting 95% about 7 days before the call. Alaska (ranked choice) is the other multi-day one.
+
+**H2: election-night certainty can be trusted (no favourite–longshot bias). The prices were, if anything, *underconfident*.**
+
+| Favourite's price (5-min samples, poll close −1 h to call) | Races | Implied | Favourite actually won |
+|---|---|---|---|
+| 50–70% | 14 | 64% | 61% |
+| 70–80% | 16 | 74% | 94% |
+| 80–90% | 26 | 86% | 99.7% |
+| 90–95% | 33 | 93% | 99.9% |
+| 95–99% | 63 | 98% | ≈100% (1 upset: MS) |
+| 99%+ | 65 | 99.5% | 100% |
+
+- Pooled samples within a race are highly correlated, so the robust version counts races: upsets the prices implied vs upsets that happened, among races not yet called.
+
+  | Checkpoint | Races | Expected upsets | Actual | P(this few, if prices right) |
+  |---|---|---|---|---|
+  | 8am ET, election day | 67 | 7.0 | 3 (TX gov, MS Sen, SC Sen) | 0.05 |
+  | Poll close | 66 | 5.6 | 3 | 0.16 |
+  | +1 h | 44 | 2.4 | 1 (MS) | 0.28 |
+  | +2 h | 38 | 1.5 | 1 | 0.55 |
+  | +3 h | 31 | 0.5 | 1 | 0.90 |
+
+- **Reading.** Before and at poll close, favourites won more often than their prices said. This is the classic favourite–longshot bias: underdogs priced too high. It's borderline at the race level (p = 0.05 at 8am, 0.16 at poll close). Once counting starts, the gap closes and prices look about right.
+- **Mississippi is the one race where the market was confidently wrong after polls closed.** The eventual winner was below 20% for hours; no other race went below 28%. That makes MS the outlier in the sample, which is why the "was the information public?" question matters.
+- **Caveat: one cycle.** Races share a national swing, so these 67 are not 67 independent tests. A uniform error would move all the upsets together. The underconfidence result needs 2022/2024 Kalshi or Polymarket data before it's a general truth.
+
+**H3: deeper markets resolve faster. Not supported.**
+- Across the 31 races open at poll close, more night volume goes with *later* lasting certainty: Spearman +0.36, p = 0.05.
+- Controlling for how close the race was at poll close, the volume effect is +0.11 on log hours (90% CI −0.06..+0.30), i.e. no effect.
+- Volume follows uncertainty (close races attract traders); it doesn't buy speed. Depth may still reduce noise. That's a separate test, e.g. price variance per minute vs volume.
+
+**What this means for the project.**
+1. "Early resolution" is real and large in general: about two hours ahead of AP in a typical uncalled race.
+2. Election-night prices don't overstate certainty; if anything they understate it. A calibrated public model that agrees with the market adds little in the typical race.
+3. The interesting cases are the outliers where market and public models disagree, like MS before the flip. MS is the only race in 67 where the market was confidently wrong, so it's the natural place to test the public-information question. Rounds 6–9 are the right focus.
+
+**Next.** Run the same 67-race panel against NYT's live-model P(win) where the needle ran. Did the market lead or lag the public model in races *other* than MS? That turns the one-race smart-money test into a panel.
