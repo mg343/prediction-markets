@@ -6,8 +6,6 @@
 
 How much of a single market's election-night confidence comes from public information (the structure of the uncounted vote), and how much comes from information beyond it?
 
-*A project with Andrew Gelman's lab: Statistical Modeling, Causal Inference, and Social Science (Columbia).*
-
 ## Background
 
 On election night this year, the Mississippi Senate race was as close as a race gets. With 95.6% of the vote counted, Scott Colom had 462,857 votes and Cindy Hyde-Smith had 462,792, a gap of 65 votes out of more than 925,000. Roughly 40,000 votes were still uncounted, hundreds of times the margin. News trackers called it too close to call. Kalshi had Colom at 92%.
@@ -18,7 +16,7 @@ At first glance, those two views contradict each other. If you treat the remaini
 
 The remaining votes aren't a random handful. Votes are counted in a structured order. Some counties report faster than others. Mail ballots, early votes, and same-day votes are often counted at different times, and they lean differently because different kinds of voters use each method. Within a county, some precincts come in later than others. So by 95.6% counted, the uncounted 4.4% is a specific set of ballots from specific places, and those places have known voting patterns.
 
-If the outstanding ballots came mostly from counties that had been voting heavily for Colom, a 65-vote lead was really a lead of several hundred or a few thousand once those ballots were in. The easily accessible trackers may have been showing the current count, but the market, in line with Gelman's research on smart money, may have been pricing the projected final count.
+If the outstanding ballots came mostly from counties that had been voting heavily for Colom, a 65-vote lead was really a lead of several hundred or a few thousand once those ballots were in. The easily accessible trackers may have been showing the current count, but the market, in line with research on smart money, may have been pricing the projected final count.
 
 ## The question
 
@@ -26,11 +24,11 @@ Is the market's confidence on election night explained by the structure of the r
 
 The question matters because the two answers say very different things about markets. If a careful model of the remaining vote also reaches about 92%, the market wasn't doing anything mysterious. It was doing public arithmetic faster than the people reporting the count, and the "information aggregation" was mostly speed. If the model says something like 65% while the market says 92%, then either the market knew something the public count didn't show, or it was overconfident. Telling those two apart is a second step.
 
-It's also a question at the center of Gelman's work: drawing conclusions about a whole population from a sample that isn't random, while being honest about how uncertain the answer still is.
+It's also a central question in statistics: drawing conclusions about a whole population from a sample that isn't random, while being honest about how uncertain the answer still is.
 
 ### The core hypothesis (smart money = public information)
 
-Gelman distinguishes smart money from dumb money. The clearest smart-money trader on election night watches the live county counts, knows how those counties have voted before, and runs the numbers through an established public model to get a P(win). If the market's confidence comes from that kind of trader, then **at every count update, Kalshi's price should be close to one-to-one with what a good public model gives from the published count**, allowing a short lag for traders to react. Persistent gaps that public models can't close point to information beyond the count, frictions, or overconfidence. Everything below is a way of testing this one claim.
+It helps to distinguish smart money from dumb money. The clearest smart-money trader on election night watches the live county counts, knows how those counties have voted before, and runs the numbers through an established public model to get a P(win). If the market's confidence comes from that kind of trader, then **at every count update, Kalshi's price should be close to one-to-one with what a good public model gives from the published count**, allowing a short lag for traders to react. Persistent gaps that public models can't close point to information beyond the count, frictions, or overconfidence. Everything below is a way of testing this one claim.
 
 ## Methodology
 
@@ -68,7 +66,7 @@ The models come in three tiers, from simplest to most sophisticated.
 
 Multiply and add across counties to get a projected final margin. Take the uncertainty from how wrong this exact rule was when it was applied to past elections. This tier is roughly what a "naive public" trader with a spreadsheet could have computed. If the market matches even this, the market's confidence needs no explanation at all.
 
-**Tier 2: hierarchical model (ours, Gelman-style).** The careful version, built in three parts.
+**Tier 2: hierarchical model (ours, multilevel Bayesian).** The careful version, built in three parts.
 
 - *Remaining ballots R<sub>c,t</sub> per county c at time t.* We run this in two modes and keep them separate.
   - **Real-time mode** estimates turnout from past elections, registration, and early-vote/mail-return data available that night. This is what a trader could actually have known.
@@ -80,7 +78,7 @@ Multiply and add across counties to get a projected final margin. Take the uncer
   logit(*p<sub>c,t</sub><sup>rem</sup>*) = logit(*p<sub>c,t</sub><sup>counted</sup>*) + δ<sub>c</sub> + ε<sub>c,t</sub>
 
   - δ<sub>c</sub> is the typical early-to-late shift, learned from past elections. Where ballot-type data exists, it's modeled per type (mail, early, election day) and weighted by the mix still outstanding.
-  - **Partial pooling.** County parameters are pooled across similar counties (grouped by region, urbanicity, past partisanship and ballot-type mix). A county with only a sliver reported has a noisy share so far, so it borrows strength from its neighbors instead of being trusted on its own numbers. This is the core Gelman technique and where most of the modeling care should go.
+  - **Partial pooling.** County parameters are pooled across similar counties (grouped by region, urbanicity, past partisanship and ballot-type mix). A county with only a sliver reported has a noisy share so far, so it borrows strength from its neighbors instead of being trusted on its own numbers. This is the core multilevel-modeling technique and where most of the modeling care should go.
   - **Unreported counties** get the previous comparable race's result shifted by tonight's observed swing.
 - *Simulation.* Draw turnout and lean from their uncertainty ≥10,000 times. For each draw, add the simulated remaining votes to the current count and record the winner. The share of draws a candidate wins is the model's probability.
 
