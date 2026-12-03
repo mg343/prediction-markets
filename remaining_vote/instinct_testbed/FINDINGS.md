@@ -961,6 +961,7 @@ The strip replaces the small update ticks that sat at the bottom of each panel. 
 ## A different year: Pennsylvania president 2024, models vs Kalshi (`diffyear.py`, historical, state-level only)
 
 **Is an honest non-2026 version possible?** Yes, at **state level**. No public 2024 *county* time series exists (see the close-race shortlist above), but a timestamped state count feed does.
+- **Correction (2026-12-03):** a 2024 county time series does exist for PA: Wayback captured the PA Dept. of State results API (`GetCountyBreak`, President) 51 times on election night. The county-model test using it is in the next section.
 - **Count feed:** NYT's 2024 `results-president.json`, from 204 usable Wayback captures from 8pm ET onward plus 70 snapshots in the `alex/nyt-2024-election-scraper` git history (11:24pm–11:40am ET). Each snapshot has PA's AP count, AP's expected total vote, NYT's live-model win probability, and **AP's own update time** (`provider_updated_at`). This is a real release time, not a first-seen time; captures saw it a median 1 minute later (90th percentile: 3 minutes). That gives 155 distinct updates from 8:02pm to 11:36am ET.
 - **Market:** Kalshi had 2024 state presidential markets. `PRESPARTYPA-24` was the most traded on the night: ~$1.7M of contracts from 6pm ET to noon, with 1-minute candles in about half of all minutes.
 - **Why PA:** the closest state with the most liquid market among those with this feed. WI (+0.9) was closer, but its market was a quarter the size.
@@ -998,3 +999,62 @@ The two state-level models:
 - **Caveat 2:** 2024 Kalshi candles are sparse, so short price moves between trades are not visible.
 
 **Outputs.** `plots/diffyear_PA-P-2024_models_vs_kalshi.png` and `probe2/diffyear_PA-P-2024_by_update.csv`. Raw captures and snapshots stay local in `kalshi/diffyear/` (gitignored).
+
+
+## PA 2024 with the county models: is the conformal edge over Kalshi real? (`pa2024_robust.py`, historical)
+
+**Data.** The PA Dept. of State results site was archived by the Wayback Machine 51 times on election night, from 7:45pm to 3:47am ET. That gives 47 captures with new numbers, each with every county's votes per candidate. The site gives **no % reporting** and no update time. So:
+- a county's expected total is its 2020 turnout scaled to AP's expected statewide vote at that time;
+- a county is "fully counted" at 98% of that;
+- times are Wayback first-seen times.
+
+The models are `../models.py`'s Hierarchical Bayesian swing model and Conformal regression, copied unchanged into `../pa2024_trump_graph.py`. Their baselines are 2020 and 2016 presidential results by county. This script imports that file read-only.
+
+**Headline at default settings, 10:24pm to the AP call at 2:29am ET.**
+- **Conformal regression:** Brier 0.001, vs Kalshi 0.010 at the same times. Its highest P(Harris) was 11%, while Kalshi sat at 15–30% until about midnight.
+- **Hierarchical Bayesian swing model:** Brier 0.607, vs Kalshi 0.069. It gave Harris ~100% until 11pm because PA counts mail ballots first: a county's partial count is a heavily Democratic mail batch, and the model trusts partial counts.
+
+**Sensitivity (72 settings for conformal).** Settings vary the fully-counted cutoff (95/97/98/99%), whether expected totals are AP-scaled or plain 2020 turnout, a capture-time lag (0/10/20 min), and the minimum number of trained counties (10/15/20).
+- Conformal's Brier beats Kalshi's in **all 72**.
+- It drops below 5% for Harris for good before Kalshi does in 66 of 72, by a median of ~2.5 hours.
+- The 98%/99% AP-scaled cutoffs produce one wobble each, up to 11–14% around 12:15am and 1am. In those settings, counties drop out of the "full" set when AP raises its expected vote.
+- The hierarchical model loses to Kalshi in all 24 of its settings.
+
+**But conformal's edge is mostly overconfidence that happened to land on the right side.** Its projected final margin (Harris − Trump) against the actual certified result of −120k:
+
+| ET | Counties trained on | Projected margin | sd | z |
+|---|---|---|---|---|
+| 10:24pm | 10 | −128k | 53k | −2.4 |
+| 10:45–11:00pm | 16–19 | −76k to −83k | 36k | −2.2 |
+| 11:08pm–12:26am | 24–34 | −183k to −224k | 36–44k | −4.6 to −6.2 |
+| 12:35–1:26am | 17–18 | −81k to −139k | 60–66k | −1.2 to −2.1 |
+| 1:33–2:37am | 38–48 | −214k to −223k | 32–39k | −5.7 to −6.7 |
+
+- The **first** projection was nearly exact (−128k vs −120k).
+- For most of the night it overshot Trump's margin by ~100k with an sd of ~35k. That is a **~2.5–3 sd miss**: its 90% intervals did not cover the truth.
+- The rural counties that finish first swung harder toward Trump than the rest of the state. The regression extrapolates that swing to Philadelphia and its suburbs, which still had votes out.
+- It was right about the **direction** much earlier than Kalshi. Its near-0% probabilities are not calibrated, and Brier rewards that only because the direction was right.
+- One race cannot separate skill from luck. The honest claim is "**the public county data pointed clearly to Trump by ~10:30pm while Kalshi still had Harris at ~25%**", not "conformal is better calibrated than Kalshi".
+
+**Lead-lag: did Kalshi follow the public models?** The test regresses Kalshi's change over the next 30 min on (model − Kalshi) at each update, up to the AP call, with 90% bootstrap intervals.
+
+| Model | n | Slope | 90% CI |
+|---|---|---|---|
+| Conformal regression | 23 | +0.085 | −0.011 to 0.201 |
+| NYT live model | 131 | +0.056 | −0.019 to 0.138 |
+| Hierarchical Bayesian swing | 46 | −0.045 | −0.067 to −0.024 |
+| Statewide counted-share | 131 | −0.032 | −0.051 to −0.013 |
+
+Kalshi moved only weakly toward the conformal and NYT models: ~5–9% of the gap closed per 30 min, and the intervals include 0. It moved slightly **away** from the two models fooled by the mail-first count, which is the right call.
+
+This is consistent with the core hypothesis in a weak form. In PA 2024 the market ignored public models that were wrong about reporting order. It did not fully price the county-level signal that turned out right, possibly because that signal was overconfident and noisy.
+
+**Caveats.**
+- Wayback capture times are later than the real release times. Any true lag makes the models look *later* than they were, so the lead estimates are conservative. The +10/+20 min shifts don't change the result.
+- "Fully counted" is a cutoff rule, not reported data.
+- With n = 23 captures the lead-lag slopes are rough.
+- This is one race.
+
+**Outputs.**
+- `plots/pa2024_robust.png`: conformal under each cutoff vs Kalshi and NYT; Brier for every setting.
+- `probe2/pa2024_robust_grid.csv` and `probe2/pa2024_leadlag.csv`.
