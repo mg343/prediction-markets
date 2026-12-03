@@ -1,0 +1,15 @@
+# Data dumps and local environment: regenerate with the pull_*/build_* scripts, don't commit.
+.venv/
+__pycache__/
+elex_install.log
+# third-party clone (WaPo elex-live-model)
+elex-live-model/
+# raw Kalshi trades/candles (~113 MB): pull_kalshi*.py
+kalshi/
+ddhq/
+wayback/
+# raw civicAPI snapshots, Wayback captures, downloaded third-party files
+probe2/*/
+!probe2/plots/
+# 4.8 MB, rebuilt by build_ms_grid.py
+probe2/ms_grid_10min.csv
