@@ -1058,3 +1058,61 @@ This is consistent with the core hypothesis in a weak form. In PA 2024 the marke
 **Outputs.**
 - `plots/pa2024_robust.png`: conformal under each cutoff vs Kalshi and NYT; Brier for every setting.
 - `probe2/pa2024_robust_grid.csv` and `probe2/pa2024_leadlag.csv`.
+
+
+## Fixing the conformal model's overconfidence, tested on 12 races (`conformal_fix.py`, historical)
+
+**Diagnosis.** Conformal regression's sd had two parts:
+1. county-level noise, from conformal leave-one-out residual quantiles;
+2. regression error, taken as (uncounted expected votes × residual sd / √k)², an **intercept-only** term.
+
+The counties that finish first (small, rural) are not like the ones still out (big, urban). Predicting the rest is an extrapolation, and an error in the fitted slopes moves **every** uncounted county the same way. Part 2 misses this, so the model is overconfident exactly when the early counties are unrepresentative. That is PA 2024: Trump +214k ± 32k at 1:46am, against an actual +120k.
+
+**Fix: "Conformal regression + shared coefficient error".** Part 2 is replaced by g′ Cov(β̂) g, where g = Σ over uncounted counties of Eᵢxᵢ. Cov(β̂) is the HC3 sandwich, applied to both the vote-share and the turnout regressions. Projections are unchanged; only the sd changes. `../models.py` is untouched, and the fix lives in `conformal_fix.py`.
+
+**Test.** Every race with county counts: PA 2024 (PA Dept. of State captures) plus MS and the 10 close 2026 races (civicAPI, `xclose.py` pipeline unchanged, no bootstrap). The question is how often the 90% range contains the final margin. Kalshi comparisons use only updates where Kalshi was still trading. TX-G never had 10 fully counted counties, so conformal never ran there.
+
+| Race | Updates | 90% coverage, original | 90% coverage, fixed | Median sd ratio | Brier orig / fixed / Kalshi |
+|---|---|---|---|---|---|
+| PA-P-2024 | 23 | 52% | 74% | 2.4× | 0.001 / 0.028 / 0.010 |
+| MS-S | 85 | 95% | 95% | 1.5× | 0.090 / 0.126 / 0.688 |
+| MI-S | 81 | 65% | **96%** | 1.8× | 0.084 / 0.098 / 0.000 |
+| NE-S | 67 | 79% | **100%** | 2.2× | 0.109 / 0.102 / 0.003 |
+| IA-S | 57 | 96% | 100% | 1.3× | 0.050 / 0.066 / 0.002 |
+| SC-S | 65 | 95% | 100% | 2.2× | 0.043 / 0.046 / 0.000 |
+| KS-S | 78 | 100% | 100% | 1.1× | 0.060 / 0.064 / 0.000 |
+| FL-G, FL-S | 33, 26 | 100% | 100% | 1.1× | Kalshi closed before conformal ran |
+| OH-S | 20 | 0% | 5% | 1.1× | Kalshi closed |
+| ME-S | 35 | 3% | 3% | 1.0× | Kalshi closed |
+| **All (pooled updates)** | **570** | **80%** | **88%** | **1.4×** | **0.071 / 0.086 / 0.173** (341 updates with Kalshi) |
+
+**Reading.**
+- **Coverage.** The fix moves pooled coverage from 80% to 88%, close to the 90% target. It repairs MI and NE, the two races where the early counties were least like the rest, and it widens the ranges about 2× only where the fit was extrapolating.
+- **Cost.** Brier gets slightly worse (0.071 → 0.086), and pooled log loss is unchanged (0.296 → 0.297). That is the expected price of honest uncertainty. Over the 341 updates where Kalshi traded, both versions still beat Kalshi's Brier (0.173), almost entirely because of Mississippi: Kalshi had Colom at 4–37% for most of the night, and he won.
+- **What the fix can't reach: bias, not variance.**
+  - **OH and ME** miss almost always under both versions, because the *projection* is wrong. In ME, towns report instead of counties (noted in the close-race section). In OH, reporting order skews the early fully counted counties.
+  - **PA** still covers only 74%: most of the night the projection sat ~100k too far toward Trump. Rural swing really was bigger than urban swing.
+  - Fixing these needs a model of *which* counties finish first: a selection term, or ballot-type data.
+- **Over-coverage.** Several easy races now cover 100%, so the fixed sd is somewhat conservative there. A one-parameter calibration of the shared term across races would tune it, but with 12 races that risks overfitting.
+
+**Implication for the core hypothesis: the PA "model beat Kalshi" headline does not survive the fix.** The fixed model's P(Harris) in PA, next to Kalshi:
+
+| ET | Original | Fixed | Kalshi |
+|---|---|---|---|
+| 10:24–11:00pm | 1–2% | 12–23% | 15–19% |
+| 11:08pm–12:26am | ~0% | 0.1–3% | 5–14% |
+| 12:35–1:26am | 2–11% | **19–35%** | 3–8% |
+| 1:33am on | 0% | 0% | 1.5–3.5% |
+
+- For about 80 minutes (11:08pm to 12:26am) the fixed model was more confident than Kalshi, and right.
+- Then, when the set of fully counted counties shrank (AP raised its expected vote), its range widened and it gave Harris up to 35% while Kalshi held at 3–8%.
+- Brier in PA: **fixed 0.028 vs Kalshi 0.010**. Kalshi wins once the model's uncertainty is honest.
+- The earlier PA result, original conformal 0.001 vs Kalshi 0.010, was overconfidence that pointed the right way.
+
+Across the races where Kalshi traded alongside the model (PA, IA, SC, KS, NE, MI), Kalshi was more confident and right. MS is the one exception, and its pooled Brier advantage comes from that race.
+
+This fits the core hypothesis in its strong form: the market's confidence is at least as good as a calibrated public county model at the same moment. Where they diverge, the market is usually ahead.
+
+**Housekeeping.**
+- `pa2024_core.py` is a testbed copy of `../pa2024_trump_graph.py` (same code; cache in `kalshi/pa2024/`, gitignored), so `pa2024_robust.py` and `conformal_fix.py` run from the instinct branch alone.
+- Outputs: `plots/conformal_fix.png`, `probe2/conformal_fix_summary.csv`, `probe2/conformal_fix_by_update.csv`.

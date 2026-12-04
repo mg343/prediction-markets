@@ -1,7 +1,6 @@
 """PA 2024: is "the conformal county model beat Kalshi" robust, and did Kalshi follow the public county models?
 
-Reads ../pa2024_trump_graph.py (its data loaders and models, unchanged) and its download cache ../data/raw/pa2024/
-(read only; nothing in the main folder is written). Everything here is historical.
+Uses pa2024_core.py (testbed copy of ../pa2024_trump_graph.py: same loaders and models) and its cache kalshi/pa2024/. Everything here is historical.
 
 1. Sensitivity. The PA Dept. of State site gives no % reporting, so the county models need assumptions. Rerun the
    Hierarchical Bayesian swing model and Conformal regression under each choice:
@@ -27,8 +26,7 @@ import numpy as np
 import pandas as pd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.dirname(HERE))
-import pa2024_trump_graph as G                                         # noqa: E402  (read only)
+import pa2024_core as G                                                # noqa: E402  (testbed copy of ../pa2024_trump_graph.py)
 
 import matplotlib                                                      # noqa: E402
 matplotlib.use("Agg")
