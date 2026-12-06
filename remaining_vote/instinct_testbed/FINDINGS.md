@@ -1116,3 +1116,57 @@ This fits the core hypothesis in its strong form: the market's confidence is at 
 **Housekeeping.**
 - `pa2024_core.py` is a testbed copy of `../pa2024_trump_graph.py` (same code; cache in `kalshi/pa2024/`, gitignored), so `pa2024_robust.py` and `conformal_fix.py` run from the instinct branch alone.
 - Outputs: `plots/conformal_fix.png`, `probe2/conformal_fix_summary.csv`, `probe2/conformal_fix_by_update.csv`.
+
+
+## Which counties finish first: pooling the partial counts of counties still counting (`partial_pool.py`, historical)
+
+**Problem.** After the shared-error fix, conformal regression is roughly calibrated, but its *projection* is biased in PA, OH and ME. It learns only from fully counted counties and predicts the rest from baseline covariates. It ignores the partial counts of counties still counting, even when, as in PA, the early finishers are unlike the rest.
+
+**Fix: "Conformal regression + shared error + partial-count pooling".** For each county still counting, the prediction becomes
+
+  ŷᵢ ← ŷᵢ + κ·λᵢ·(partial shareᵢ − ŷᵢ), with λᵢ = τ²/(τ² + ω²(1−pᵢ)/pᵢ).
+
+- λᵢ is the usual partial-pooling weight: τ is the sd of the fit's county residuals, and ω = 0.033 is the 2020 partial-count noise.
+- κ says how far partial counts can be trusted at all, given non-random counting order.
+- **κ is learned from 2020, not tuned on the test races.** I replayed the 2020 presidential count in the 10 states with archived NYT county pages (290 snapshots, 15,263 county-snapshots). At each snapshot I fit the regression on finished counties, then regressed unfinished counties' true final residual on λ × partial residual (weighted by votes, clustered by snapshot).
+- The variance adds the pooled readings' partial-count noise and κ's own uncertainty.
+
+**κ estimates.**
+
+| 2020 counties | κ | se | Points |
+|---|---|---|---|
+| All | 1.07 | 0.01 | 15,263 |
+| Leave one state out (10 fits) | 1.04–1.11 | | |
+| **< 75% counted** | **0.41** | 0.12 | 98 |
+| **≥ 75% counted** | **1.08** | 0.01 | 15,165 |
+
+The 2020 archive starts late in the night, so nearly all its partial readings are already ≥ 75% counted, and there partial ≈ final almost by construction. Below 75%, partial counts are worth only about 0.4 of full pooling. The model uses this two-bin κ. The low bin rests on just 98 points, which is the weakest link.
+
+**Test on the same 12 races.**
+
+| Race | 90% coverage, shared → pooled | Mean projection error, shared → pooled | Brier shared / pooled / Kalshi |
+|---|---|---|---|
+| PA-P-2024 | 74% → 74% | 66k → **46k** | 0.028 / **0.008** / 0.010 |
+| MS-S | 95% → 78% | 5.3k → 5.8k | 0.126 / 0.159 / 0.688 |
+| FL-G | 100% → 100% | 4.7k → **1.9k** | (Kalshi closed) |
+| FL-S | 100% → 100% | 12.8k → **2.1k** | (Kalshi closed) |
+| IA-S | 100% → 100% | 17.0k → **7.8k** | 0.066 / 0.024 / 0.002 |
+| SC-S | 100% → 98% | 15.8k → 23.4k | 0.046 / 0.023 / 0.000 |
+| OH-S | 5% → 15% | 57.4k → 45.4k | (Kalshi closed) |
+| KS-S | 100% → 90% | 15.8k → 13.4k | 0.064 / 0.016 / 0.000 |
+| NE-S | 100% → 100% | 30.2k → 21.6k | 0.102 / 0.079 / 0.003 |
+| ME-S | 3% → 3% | 18.0k → 18.0k | (Kalshi closed) |
+| MI-S | 96% → 96% | 95.0k → 96.0k | 0.098 / 0.097 / 0.000 |
+| **All (570 updates; 341 with Kalshi)** | **88% → 85%** | | **0.086 / 0.074 / 0.173**; log loss 0.297 / 0.242 / 0.514 |
+
+**Reading.**
+- **Sharper projections.** Pooling cuts projection error in 8 of 11 races, by more than half in FL, IA and PA. Brier and log loss improve (pooled log loss 0.297 → 0.242) at a small cost in coverage (88% → 85%, still near the 90% target).
+- **Where it hurts.** SC's error grows (16k → 23k) and MS loses coverage (95% → 78%). In those races the counties still counting were reporting a non-representative batch first. That is exactly the order effect κ < 1 is meant to discount, and one κ for all states can't catch every case.
+- **PA.** The pooled model's PA projection drifts toward the truth (Trump +200k → +160–180k, actual +120k). P(Harris) from 12:35 to 1:26am falls from 19–35% to 6–10%, close to Kalshi's 3–8%. PA Brier is model 0.008 vs Kalshi 0.010, about even. The model is now **neither clearly ahead of nor behind the market** in PA. After 1:33am it is still too confident (Trump +180k ± 29k, a 2 sd miss), so PA's rural-vs-urban gap is only partly explained.
+- **Unchanged: OH, ME and MI.** ME reports by town, so its counties are "fully counted" with no partial to pool. OH and MI misses come from the late tail and AP's expected-vote anchor, not from unfinished counties.
+
+**Implication.** Across every race with Kalshi trading, Kalshi is still at least as good as the best public county model, except Mississippi. Better use of public data narrows the gap but does not close it. That supports the core hypothesis that market confidence is roughly what the public count implies, with the market usually ahead.
+
+**Outputs.**
+- `plots/partial_pool.png`: κ estimates; PA projections; projection bias by race.
+- `probe2/partial_pool_kappa2020.csv`, `probe2/partial_pool_summary.csv`, `probe2/partial_pool_by_update.csv`.
