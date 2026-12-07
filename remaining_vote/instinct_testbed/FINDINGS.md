@@ -1170,3 +1170,25 @@ The 2020 archive starts late in the night, so nearly all its partial readings ar
 **Outputs.**
 - `plots/partial_pool.png`: κ estimates; PA projections; projection bias by race.
 - `probe2/partial_pool_kappa2020.csv`, `probe2/partial_pool_summary.csv`, `probe2/partial_pool_by_update.csv`.
+
+
+## Encompassing test: does Kalshi know the final margin better than the public county model? (`encompass.py`, historical)
+
+This is the README's planned encompassing test, run on the **final margin**: 341 updates in 7 races with Kalshi trading. A margin test is used because win/lose gives only 7 independent outcomes.
+
+At each update: truth z = final margin / model sd; model z = projection / sd; Kalshi z = Φ⁻¹(price). Regress truth = a + b·model + c·Kalshi. Errors are clustered by race, and p-values come from a wild cluster bootstrap over all 128 sign patterns of the 7 races (so the smallest possible p is 2/128 = 0.016).
+
+| Model | b (model) | c (Kalshi) | R² model only / Kalshi only / both |
+|---|---|---|---|
+| Conformal + shared error | 0.88 (se 0.08, p = 0.016) | 0.18 (se 0.10, p = 0.14) | 0.90 / 0.54 / 0.92 |
+| + partial-count pooling | 0.85 (se 0.06, p = 0.016) | 0.14 (se 0.16, p = 0.55) | 0.93 / 0.64 / 0.94 |
+
+- **Leave one race out:** c ranges from −0.01 (without MI) to 0.30 (without MS). b stays at 0.81–0.89.
+- **Reading:** on the margin, the public county model carries almost all the information. Kalshi's disagreements point toward the truth only weakly and not significantly. The positive tilt comes mostly from MS, NE and PA.
+
+**Caveat, and why this does not contradict the Brier results.**
+- Kalshi prices only *who wins*, not the margin. Once a race is effectively decided, the price sits near 0 or 1 (capped here at z = ±2.6) and carries no margin information. So a margin test structurally favours the model.
+- On *who wins* (Brier / log loss, previous sections), Kalshi was more confident and right in IA, SC, KS, NE and MI.
+- Together: **the market knows the winner earlier and more confidently, but has no detectable extra information about the size of the margin beyond the public count.** That is what the core hypothesis predicts if traders process public information fast, rather than trading on private information.
+
+Outputs: `plots/encompass.png`, `probe2/encompass_fits.csv`.
