@@ -1192,3 +1192,49 @@ At each update: truth z = final margin / model sd; model z = projection / sd; Ka
 - Together: **the market knows the winner earlier and more confidently, but has no detectable extra information about the size of the margin beyond the public count.** That is what the core hypothesis predicts if traders process public information fast, rather than trading on private information.
 
 Outputs: `plots/encompass.png`, `probe2/encompass_fits.csv`.
+
+
+## Two-way lead-lag on 7 races: does Kalshi chase the public model, or does the model catch up to Kalshi? (`leadlag_panel.py`, historical)
+
+**Why.** The core hypothesis allows "a short lag for traders to react". The encompassing test found that Kalshi adds little about the final *margin* beyond the best public model, yet knows the *winner* earlier. This test asks the timing question directly, on the same 341 updates in 7 races (PA 2024; MS, IA, SC, KS, NE, MI 2026). The PA-only lead-lag earlier used older models and one direction only.
+
+**Test.** Work in log-odds of the Democrat (Osborn in NE) winning. The model is conformal + shared error + partial-count pooling. Kalshi is read 5 min after each count update, as before. Probabilities are capped at 1–99%.
+- **Kalshi follows the model:** Kalshi's change over the next h minutes, regressed on (model − Kalshi).
+- **The model follows Kalshi:** the model's change by the first count update at least h minutes later, regressed on (Kalshi − model).
+- A slope of 1 means the gap closes fully within h.
+- **Guard against a false lead.** A noisy model reverts toward the middle on its own, which alone would make "the model follows Kalshi" look positive. So each direction is also fit with the two levels entered separately (change in own = a + c·other's level + d·own level). Only c counts as evidence.
+- Errors are clustered by race, with wild cluster bootstrap p-values (7 races, so the smallest possible p is 0.016).
+
+**Result: the model catches up to Kalshi; Kalshi does not catch up to the model.**
+
+| h | Kalshi follows model: slope (se) | Model follows Kalshi: slope (se), p | Same, levels controlled: c (se), p |
+|---|---|---|---|
+| 15 min | −0.04 (0.02) | **0.39** (0.12), 0.03 | 0.39 (0.12), 0.03 |
+| 30 min | −0.09 (0.03) | **0.54** (0.14), 0.03 | 0.55 (0.14), 0.03 |
+| 60 min | −0.16 (0.05) | **0.76** (0.17), 0.03 | 0.76 (0.18), 0.03 |
+| 120 min | +0.13 (0.20), 4 races* | **0.86** (0.24), 0.02 | 0.86 (0.25), 0.02 |
+
+\*By 120 min most markets had closed; only 4 races remain on Kalshi's side.
+
+- **The model closes 40% of its gap to Kalshi within 15 min and 86% within 2 hours,** as new counts arrive. Controlling for the model's own level barely changes c: its own-level coefficient is −0.37 to −0.83, almost exactly −c. So this is genuine gap-closing toward Kalshi, not mean reversion.
+- **Kalshi does not move toward the model.** At 15–60 min the slope is slightly *negative*, and ≈ 0 once levels are controlled (−0.01 to −0.08, all p > 0.1). Where the two disagree, Kalshi holds its position or moves further away, and the count then proves it right.
+- **Every race points the same way.** Leave-one-race-out, the model-follows-Kalshi slope stays at 0.33–0.59 (15 min) and 0.48–0.81 (30 min). Per-race slopes at 30 min are positive in all 7 (MS 0.27, NE 0.41, MI 0.58, IA, KS, SC and PA ≈ 1.2).
+- **It survives restricting to contested prices.** With Kalshi between 5% and 95%, the model still follows Kalshi (0.26 / 0.35 / 0.50 / 0.60 at 15 / 30 / 60 / 120 min), and Kalshi still doesn't follow the model. Only 4 races have such updates, so p cannot go below 0.125 there.
+- **Per race at 30 min,** the model moved toward Kalshi in 97% of MI updates, 72% of PA and 63% of IA and NE. KS and SC, where the two were close (median gap 0.3–0.65 logit), are the exceptions.
+
+**Reading.** Kalshi's price at time t predicts where the best public county model will be 15 min to 2 hours later. The model's price at t does not predict where Kalshi will be. That is the strongest evidence so far for the hypothesis's "market usually ahead" side:
+- The market is not a lagged copy of a public county model. It **anticipates** the counts.
+- Together with the encompassing test, this narrows what Kalshi knows: **which way the remaining counts will break, earlier than a county regression can, but not the final margin.**
+- Two explanations remain, and this test can't tell them apart:
+  1. **A better public read:** traders use public information the county model lacks, such as ballot-type reporting order (mail vs. Election Day), precinct-level results, or what county officials say about what is left.
+  2. **Faster or private feeds:** precinct-level or campaign data seen before it reaches civicAPI or the PA Dept. of State.
+- Because civicAPI can trail its source by up to 5 min, a lead of up to ~5 min could be a timing artefact. The lead here runs 15 min to 2 hours, well beyond that.
+
+**Caveats.**
+- 7 races, of which MS supplies a quarter of the updates; leaving it out doesn't change the sign.
+- "The model's next update ≥ h later" can come well after h when counts are sparse. That favours the model-follows direction at short h, but the 120-min column, where both sides have time to move, shows the same pattern.
+- The model converging toward the truth as the count finishes is partly mechanical. The test shows Kalshi was already where the count would take the model, which is what "leading" means, but not *why*.
+
+**Next.** Split the explanations above. A ballot-type-aware model, one that knows mail is counted first in PA and Election Day first elsewhere, is the natural "better public read". If adding it removes most of Kalshi's lead, the market's edge is public information processed better; if not, the private-information question reopens.
+
+Outputs: `plots/leadlag_panel.png`, `probe2/leadlag_panel_fits.csv`, `probe2/leadlag_panel_by_update.csv`, `probe2/leadlag_panel_log.txt`.

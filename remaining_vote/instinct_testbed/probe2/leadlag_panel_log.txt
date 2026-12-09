@@ -1,0 +1,35 @@
+           direction   h             subset   n  races  slope    se     p  own_level  se_own  loo_min  loo_max  race_IA-S  race_KS-S  race_MI-S  race_MS-S  race_NE-S  race_PA-P-2024  race_SC-S
+Kalshi follows model  15                all 322      7 -0.037 0.018 0.172        NaN     NaN   -0.048   -0.008      0.341     -0.088     -0.048      0.068      0.029           0.011     -0.033
+Model follows Kalshi  15                all 337      7  0.386 0.116 0.031        NaN     NaN    0.328    0.559      0.648      1.175      0.415      0.171      0.204           0.864      1.095
+Kalshi follows model  15       Kalshi 5-95% 120      4 -0.058 0.085 1.000        NaN     NaN   -0.120    0.018     -0.283        NaN        NaN      0.063      0.170          -0.037        NaN
+Model follows Kalshi  15       Kalshi 5-95% 119      4  0.261 0.180 0.125        NaN     NaN    0.117    0.495      1.447        NaN        NaN      0.171      0.709           0.865        NaN
+Kalshi follows model  15 levels, controlled 322      7 -0.007 0.024 0.828      0.044   0.013   -0.028    0.011        NaN        NaN        NaN        NaN        NaN             NaN        NaN
+Model follows Kalshi  15 levels, controlled 337      7  0.389 0.117 0.031     -0.366   0.128    0.333    0.585        NaN        NaN        NaN        NaN        NaN             NaN        NaN
+Kalshi follows model  30                all 303      7 -0.093 0.025 0.047        NaN     NaN   -0.113   -0.072      0.123     -0.079     -0.091     -0.028     -0.028          -0.062     -0.001
+Model follows Kalshi  30                all 335      7  0.543 0.138 0.031        NaN     NaN    0.478    0.772      1.227      1.178      0.579      0.271      0.409           1.174      1.150
+Kalshi follows model  30       Kalshi 5-95% 120      4 -0.129 0.141 0.375        NaN     NaN   -0.284   -0.010     -0.257        NaN        NaN     -0.035      0.103          -0.109        NaN
+Model follows Kalshi  30       Kalshi 5-95% 119      4  0.345 0.178 0.125        NaN     NaN    0.204    0.580      1.447        NaN        NaN      0.272      0.822           1.215        NaN
+Kalshi follows model  30 levels, controlled 303      7 -0.034 0.019 0.156      0.108   0.022   -0.055   -0.026        NaN        NaN        NaN        NaN        NaN             NaN        NaN
+Model follows Kalshi  30 levels, controlled 335      7  0.547 0.142 0.031     -0.518   0.148    0.483    0.807        NaN        NaN        NaN        NaN        NaN             NaN        NaN
+Kalshi follows model  60                all 256      7 -0.163 0.052 0.047        NaN     NaN   -0.227   -0.131      0.635     -0.130     -0.172     -0.261     -0.188          -0.086     -0.101
+Model follows Kalshi  60                all 332      7  0.759 0.169 0.031        NaN     NaN    0.701    1.087      1.227      1.178      1.079      0.518      0.849           1.547      1.150
+Kalshi follows model  60       Kalshi 5-95% 115      4 -0.125 0.131 0.375        NaN     NaN   -0.359   -0.066        NaN        NaN        NaN     -0.284      0.137          -0.110        NaN
+Model follows Kalshi  60       Kalshi 5-95% 118      4  0.496 0.189 0.125        NaN     NaN    0.350    0.810      1.447        NaN        NaN      0.527      0.203           1.547        NaN
+Kalshi follows model  60 levels, controlled 256      7 -0.084 0.045 0.125      0.182   0.052   -0.136   -0.063        NaN        NaN        NaN        NaN        NaN             NaN        NaN
+Model follows Kalshi  60 levels, controlled 332      7  0.764 0.178 0.031     -0.726   0.170    0.706    1.138        NaN        NaN        NaN        NaN        NaN             NaN        NaN
+Kalshi follows model 120                all 166      4  0.128 0.203 0.750        NaN     NaN   -0.307    0.369        NaN        NaN     -0.110      0.224     -0.413           0.081        NaN
+Model follows Kalshi 120                all 326      7  0.861 0.235 0.016        NaN     NaN    0.749    1.299      1.227      1.178      1.172      0.393      1.626           0.791      1.150
+Kalshi follows model 120       Kalshi 5-95% 112      3  0.333 0.102 0.250        NaN     NaN   -0.091    0.412        NaN        NaN        NaN      0.197     -0.130           0.039        NaN
+Model follows Kalshi 120       Kalshi 5-95% 112      4  0.603 0.297 0.125        NaN     NaN    0.402    1.436      1.447        NaN        NaN      0.404      1.082           0.791        NaN
+Kalshi follows model 120 levels, controlled 166      4  0.206 0.128 0.250     -0.059   0.229   -0.244    0.373        NaN        NaN        NaN        NaN        NaN             NaN        NaN
+Model follows Kalshi 120 levels, controlled 326      7  0.864 0.247 0.016     -0.827   0.194    0.732    1.359        NaN        NaN        NaN        NaN        NaN             NaN        NaN
+
+At h = 30: median |gap| (logit) by race, and share of updates where the gap closed by moving the market vs the model
+  IA-S       n= 30  median|gap|=1.07  Kalshi moved toward model 37%  model moved toward Kalshi 63%
+  KS-S       n= 32  median|gap|=0.30  Kalshi moved toward model 75%  model moved toward Kalshi 53%
+  MI-S       n= 37  median|gap|=0.87  Kalshi moved toward model 46%  model moved toward Kalshi 97%
+  MS-S       n= 84  median|gap|=2.59  Kalshi moved toward model 42%  model moved toward Kalshi 52%
+  NE-S       n= 54  median|gap|=0.51  Kalshi moved toward model 56%  model moved toward Kalshi 63%
+  PA-P-2024  n= 18  median|gap|=0.96  Kalshi moved toward model 50%  model moved toward Kalshi 72%
+  SC-S       n= 42  median|gap|=0.65  Kalshi moved toward model 64%  model moved toward Kalshi 43%
+saved plots/leadlag_panel.png
