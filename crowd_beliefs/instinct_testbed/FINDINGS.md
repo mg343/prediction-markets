@@ -38,7 +38,7 @@ The two accounts make different predictions, so the data can separate them.
 
 ---
 
-## Result: is partisanship what makes political crowds timid? (`partisan.py`; design in `../README.md`)
+## ~~Result: is partisanship what makes political crowds timid?~~ SUPERSEDED: see *Correction* below (the timing anchor was biased)
 
 *Context: the original Question 1 above was found to be already answered (see `REVIEW.md`). This is the redesigned test. Its rules were committed (890f2d4) before the results were computed.*
 
@@ -82,3 +82,54 @@ Each cycle, the favourites of the party the national swing carried beat their pr
 **The open question this raises, about people:** do crowds neglect correlation? That is, do they price each race as if it were independent of the shared national signal? Correlation neglect is a documented bias in the lab (Enke & Zimmermann, 2019). Prediction markets would test it with real money and hundreds of linked contracts.
 
 Outputs: `results/partisan.png`, `results/partisan_slopes.csv`, `results/partisan_decision.csv`, `results/partisan_groups_sample.csv`.
+
+
+---
+
+## Correction (2026-12-27): the Q1 timing anchor was biased, and the corrected result
+
+**What was wrong.** A second contrarian review found that the horizon anchor was biased. "The day after the price last sat inside 3–97¢" depends on the realised price path: a contract measured a week before it leaves the band is one that is about to move toward its outcome.
+- **Verified by simulation:** a perfectly calibrated market run through that anchor gives **b = 1.54 ± 0.09**, versus **1.00 ± 0.11** on a fixed date.
+- **The fix:** `partisan.py` now counts back from each event's **peak-volume day**, an outcome-blind proxy for election day.
+
+**Corrected results** (1 week before election day; b = 1 is calibrated):
+
+| Group | b at 1 week | b at 1 month |
+|---|---|---|
+| US general elections (D vs R) | **1.74** ± 0.30 | 1.56 ± 0.25 |
+| US primaries | **0.92** ± 0.13 | 0.99 ± 0.16 |
+| Foreign elections | **0.95** ± 0.25 | 1.04 ± 0.38 |
+
+**Pre-registered rule, checked point by point:**
+- b(general) − b(primary) = +0.82 [+0.55, +1.18]: passes.
+- b(general) − b(foreign) = +0.79 [+0.41, +1.20]: passes.
+- 1 month: both differences have the same sign (+0.57 and +0.52; the second interval just touches 0).
+- Check 2 (volume): general is above both comparison groups in the mid and high terciles; in the low tercile foreign is noisy (n = 45).
+- **Check 1 (one national surprise) fails.** Re-run on the corrected panel:
+  - 2026: Democratic favourites beat their prices by +0.12; Republican favourites fell short by −0.06.
+  - 2024 (27 races): both sides' favourites beat their prices, Republicans' by more (+0.18 vs +0.06).
+  - The 2026 miss is one-sided, which is what a single shared swing produces.
+
+**Verdict: H1 is not accepted, but the substantive picture changes.**
+- **Corrected:** political crowds are *not* timid in general. Within-party primaries and foreign elections are calibrated. The earlier statement that "foreign elections are about as timid" was produced by the biased anchor.
+- **Only US general elections are miscalibrated.** They are the only group whose races share one national shock, so in this design partisanship and the shared swing can't be told apart: they occur together.
+- The direct check points to the shared swing: in 2026 the market underpriced the swing party's favourites.
+- **With effectively two cycles, this can't separate behavioural under-reaction from an unlucky draw**, since a calibrated forecast can also land in the tail. An answer about people needs a test that uses information available at the time (see README, next question).
+
+## Question 2 (correlation neglect): answered by one number, so not run as designed
+
+On 27 Oct 2026, a week before Election Day:
+- The national seat ladder (KXDHOUSEWON) priced P(D ≥ 218) ≈ 0.91, P(≥ 242) ≈ 0.42 and P(≥ 254) ≈ 0.12. That implies a seat-count SD of about **14 seats**.
+- The 334 priced district markets, treated as independent, imply an SD of **4.3 seats**.
+- The variance ratio is **R ≈ 10**. Traders clearly priced the link between races, so correlation neglect (R ≈ 1) is rejected at a glance.
+- The crowd got the *location* wrong: Democrats won 258 seats, beyond roughly the 90th percentile of the ladder.
+
+The state-level design was also unworkable:
+- Median final-week volume was about 600 contracts per state.
+- Bucket prices summed to between 0.46 and 1.08.
+- Only about 4 states had ≥ 3 contested districts.
+- All 18 states share one national shock anyway.
+
+**Takeaway:** the 2026 miss was not a failure to see that races move together. It was a failure on *where* the shared swing would land.
+
+**Process lesson.** Before pre-registering, run a simulated calibrated market through the whole pipeline (it must return b ≈ 1), and check whether one existing number already answers the question.

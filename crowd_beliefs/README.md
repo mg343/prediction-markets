@@ -75,9 +75,17 @@ Groups are assigned by a fixed keyword rule on the market title, written before 
 - **Primary test:** b(general) − b(primary) and b(general) − b(foreign), each at 1 week before the outcome became clear. Each needs a 95% event-cluster bootstrap interval above 0.
 - **H1 is accepted** only if both differences pass, the 1-month horizon has the same sign, and checks 1 and 2 hold.
 
-**Result.** H1 is not supported. US general elections are more timid than primaries, but foreign elections are about as timid. The direct check for one national surprise shows the miscalibration follows each cycle's national swing: it favoured Republicans in 2024 and Democrats in 2026. That points to under-reaction to the shared national environment, not partisan identity. Within-party primaries are close to calibrated. Details are in [`instinct_testbed/FINDINGS.md`](instinct_testbed/FINDINGS.md).
+**Result (corrected 2026-12-27).** The first run's timing anchor was biased: it made even a simulated, perfectly calibrated market look timid. With an outcome-blind anchor:
+- Primaries (b = 0.92) and foreign elections (0.95) are **calibrated**.
+- **Only US general elections are timid** (1.74).
+- H1 is still not accepted. In this design partisanship can't be separated from the one shared national swing, and the 2026 miss is one-sided toward the swing party. With about two cycles, behavioural under-reaction can't be told apart from an unlucky draw.
 
-### Question 2: do crowds price races as if they were independent? *(next)*
+Details are in [`instinct_testbed/FINDINGS.md`](instinct_testbed/FINDINGS.md).
+
+### Question 2: do crowds price races as if they were independent? *(answered without running: no)*
+
+**Result.** The national seat ladder implied a seat-count SD of about 14 seats, against 4.3 if races were independent (R ≈ 10). Traders price the link between races, so correlation neglect is rejected by one number. The 2026 miss was about *where* the swing landed (Democrats won 258, beyond the ladder's ~90th percentile). The state-level design below was also unworkable: thin markets, and all states sharing one shock. It is kept for the record.
+
 
 **Why this question.** Question 1 found that general-election miscalibration follows each year's national swing: races that share a national environment moved together, and the market underpriced that. The natural question about people is whether traders *see* that races are linked. In the lab, people neglect correlation between information sources (Enke & Zimmermann, 2019, *Review of Economic Studies*). Nobody appears to have tested it with real money on linked outcomes. A literature search found inconsistent pricing of logically related contracts (Rothschild & Pennock, 2014; a PredictIt conjunction-fallacy poster) and commentary that markets missed 2026's correlated upsets, but no test of correlation neglect.
 
@@ -115,6 +123,15 @@ Measure: **R = variance of the seat total implied by the seat-count market ÷ va
 - **Partial neglect** if it lies strictly between.
 - The national ladder is reported alongside as one large case; it can't be bootstrapped.
 - The 1-month horizon must agree in direction; checks 1–3 must not reverse the verdict.
+
+### Question 3 (next): do prices fully absorb national news when it arrives?
+
+The ex-ante version of Question 1. Instead of asking whether one cycle's final prices were right (one draw of the world), ask what happens *after dated public signals*: generic-ballot polls, special-election results and major national events.
+- **Under-reaction:** prices keep drifting in the same direction afterwards.
+- **Over-reaction:** they reverse.
+- **Efficiency:** neither.
+
+Each cycle has many such events, so this is a statement about how people process information. The design will be written, with a calibrated-market simulation run through the pipeline, before any analysis.
 
 ### Candidates for the next questions
 

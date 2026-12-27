@@ -7,7 +7,7 @@ ladders excluded):
   foreign  elections outside the US
 Price: daily bid/ask midpoint, only when both are quoted (bid > 0, ask < 1); at most 3 days stale; no trade fallback.
 One contract per race: in two-market events whose results are opposite (mirror pairs), keep the first ticker.
-Timing: the outcome is "clear" on the day after the last daily midpoint inside 3-97c; horizons count back from it.
+Timing (corrected): horizons count back from each event's peak-volume day; the original price-path anchor was biased.
 Slope b: logistic regression of outcome on logit(price), on 3-97c prices, errors clustered by event.
 Decision rule (primary, 1 week): b(general) - b(primary) > 0 and b(general) - b(foreign) > 0, each with a 95%
 event-cluster bootstrap interval above 0; same sign at 1 month; checks 1 (D- vs R-favoured races) and 2 (within
@@ -87,21 +87,27 @@ def midpoint(cs):
 
 
 def panel(M):
+    """CORRECTED anchor (2026-12-27): horizons count back from each event's peak-volume day (an outcome-blind proxy
+    for election day). The original anchor (the day after the price last sat inside 3-97c) depends on the realised
+    price path and makes a perfectly calibrated simulated market look timid (b ~ 1.5); see FINDINGS.md."""
     todo = list(M.itertuples(index=False))
     with ThreadPoolExecutor(8) as ex:
         cand = dict(ex.map(C.candles, todo))
+    vol = {}
+    for m in todo:
+        for c in cand.get(m.ticker, []):
+            d = pd.to_datetime(c["end_period_ts"], unit="s", utc=True).normalize()
+            ev = vol.setdefault(m.event_ticker, {})
+            ev[d] = ev.get(d, 0.0) + float(c.get("volume_fp") or c.get("volume") or 0)
+    peak = {e: max(v, key=v.get) for e, v in vol.items() if v}
     rows = []
     for m in todo:
         s = midpoint(cand.get(m.ticker, []))
-        if s.empty:
+        if s.empty or m.event_ticker not in peak:
             continue
-        inside = s[(s >= C.LO) & (s <= C.HI)]
-        if inside.empty:
-            continue
-        clear = inside.index.max() + pd.Timedelta(days=1)              # outcome clear the day after its last open price
         for h, d in HORIZONS.items():
-            target = clear - pd.Timedelta(days=d)
-            past = s[(s.index <= target) & (s.index >= target - pd.Timedelta(days=STALE_DAYS))]
+            target = peak[m.event_ticker] - pd.Timedelta(days=d)
+            past = s[(s.index <= target + pd.Timedelta(hours=23)) & (s.index >= target - pd.Timedelta(days=STALE_DAYS))]
             if past.empty:
                 continue
             rows.append({"ticker": m.ticker, "event": m.event_ticker, "group": m.group, "horizon": h, "p": float(past.iloc[-1]),
@@ -192,7 +198,7 @@ def plot(D, S, Dd):
         k = np.digitize(x.p, edges[1:-1])
         agg = x.groupby(k).agg(p=("p", "mean"), y=("y", "mean"), n=("y", "size"))
         a.plot(agg.p, agg.y, marker="o", color=cols[g], lw=1.4, label=f"{lab[g]} (n={len(x):,})")
-    a.set_xlabel("price one week before the outcome was clear")
+    a.set_xlabel("price one week before peak trading (election day)")
     a.set_ylabel("share that resolved YES")
     a.set_title("Calibration by group (above the diagonal at high prices = favourites underpriced)", loc="left", fontsize=10)
     a.legend(frameon=False, fontsize=8.5, loc="upper left")
@@ -203,7 +209,7 @@ def plot(D, S, Dd):
             x = i + (j - 1) * 0.22
             b.errorbar(x, r.b, yerr=1.96 * r.se, fmt="o", color=cols[g], capsize=0, lw=1.6, label=lab[g] if i == 0 else None)
     b.axhline(1, color="#52514e", lw=0.8, ls=":")
-    b.set_xticks(range(len(HORIZONS)), [f"{h} before outcome clear" for h in HORIZONS])
+    b.set_xticks(range(len(HORIZONS)), [f"{h} before election day" for h in HORIZONS])
     b.set_ylabel("calibration slope b  (1 = calibrated, >1 = timid)")
     b.set_title("Is timidity larger where partisan identity is at stake?", loc="left", fontsize=10)
     b.legend(frameon=False, fontsize=8.5)
