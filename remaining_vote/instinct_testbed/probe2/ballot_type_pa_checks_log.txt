@@ -1,0 +1,16 @@
+baseline                     n=48 Brier bt 0.185 kalshi 0.069 | 9:40pm-midnight bt 0.034 kalshi 0.040 | cover90 85% | h15: K->M +0.01 M->K +0.16 h30: K->M +0.01 M->K +0.37 h60: K->M -0.05 M->K +0.86
+MIN_IN=0.1                   n=48 Brier bt 0.217 kalshi 0.069 | 9:40pm-midnight bt 0.009 kalshi 0.040 | cover90 81% | h15: K->M +0.02 M->K +0.17 h30: K->M +0.02 M->K +0.41 h60: K->M -0.03 M->K +0.94
+MIN_IN=0.5                   n=48 Brier bt 0.116 kalshi 0.069 | 9:40pm-midnight bt 0.012 kalshi 0.040 | cover90 100% | h15: K->M +0.05 M->K +0.18 h30: K->M +0.06 M->K +0.30 h60: K->M -0.01 M->K +0.70
+MAIL_SD=0.02                 n=48 Brier bt 0.186 kalshi 0.069 | 9:40pm-midnight bt 0.031 kalshi 0.040 | cover90 85% | h15: K->M +0.01 M->K +0.19 h30: K->M +0.00 M->K +0.42 h60: K->M -0.05 M->K +0.91
+MAIL_SD=0.08                 n=48 Brier bt 0.184 kalshi 0.069 | 9:40pm-midnight bt 0.044 kalshi 0.040 | cover90 92% | h15: K->M +0.04 M->K +0.27 h30: K->M +0.03 M->K +0.50 h60: K->M -0.07 M->K +0.90
+AP_SD=0.04                   n=48 Brier bt 0.185 kalshi 0.069 | 9:40pm-midnight bt 0.034 kalshi 0.040 | cover90 85% | h15: K->M +0.01 M->K +0.16 h30: K->M +0.01 M->K +0.36 h60: K->M -0.05 M->K +0.86
+TAU_FLOOR=0.05               n=48 Brier bt 0.185 kalshi 0.069 | 9:40pm-midnight bt 0.033 kalshi 0.040 | cover90 85% | h15: K->M +0.01 M->K +0.17 h30: K->M +0.01 M->K +0.36 h60: K->M -0.05 M->K +0.86
+PRIOR_SD x2                  n=48 Brier bt 0.159 kalshi 0.069 | 9:40pm-midnight bt 0.035 kalshi 0.040 | cover90 90% | h15: K->M +0.01 M->K +0.19 h30: K->M +0.00 M->K +0.39 h60: K->M -0.05 M->K +0.87
+PRIOR_SD x0.5                n=48 Brier bt 0.220 kalshi 0.069 | 9:40pm-midnight bt 0.033 kalshi 0.040 | cover90 79% | h15: K->M +0.01 M->K +0.15 h30: K->M +0.01 M->K +0.35 h60: K->M -0.04 M->K +0.85
+P 0.1 22:00
+P 0.05 22:12
+K 0.1 23:52
+K 0.05 01:20
+--- split at 21:40 ET (about 20% of Election Day votes in)
+before 21:40   n=17 Brier bt 0.493 kalshi 0.156 mean P bt 0.70 kalshi 0.39 | h15: K->M -0.13 M->K +1.45 h30: K->M -0.30 M->K +2.61 h60: K->M -0.40 M->K +3.53
+from 21:40     n=31 Brier bt 0.016 kalshi 0.021 mean P bt 0.05 kalshi 0.12 | h15: K->M +0.05 M->K +0.67 h30: K->M -0.08 M->K +0.98 h60: K->M -0.04 M->K +1.28

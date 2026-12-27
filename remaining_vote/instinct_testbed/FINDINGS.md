@@ -1238,3 +1238,52 @@ Outputs: `plots/encompass.png`, `probe2/encompass_fits.csv`.
 **Next.** Split the explanations above. A ballot-type-aware model, one that knows mail is counted first in PA and Election Day first elsewhere, is the natural "better public read". If adding it removes most of Kalshi's lead, the market's edge is public information processed better; if not, the private-information question reopens.
 
 Outputs: `plots/leadlag_panel.png`, `probe2/leadlag_panel_fits.csv`, `probe2/leadlag_panel_by_update.csv`, `probe2/leadlag_panel_log.txt`.
+
+
+## Ballot type: a public model that knows which ballots are left, Pennsylvania 2024 (`ballot_type_pa.py`, `ballot_type_pa_checks.py`, historical)
+
+**Why.** The 7-race lead-lag left two explanations for Kalshi's lead: a better read of public information, or faster/private feeds. Ballot type (mail vs. in person) is the main public input the county models ignore. Pennsylvania 2024 is the one race where it was fully public at the time:
+- **Before polls opened:** the PA Dept. of State's mail-ballot file (data.pa.gov `3q5t-ddp8`) gave each county's returned mail ballots by party. Only ballots returned **by Nov 4** are used: 1.87M, against 1.96M finally recorded. Each county's final mail count matched its pre-election returns closely (median ratio 1.00).
+- **On the night:** the results site captures we already had split each county's count into Election Day, mail and provisional votes.
+- **Mail was counted first.** At 9pm, 49% of mail was in but only 2% of Election Day votes. Mail broke Harris +0.31 to +0.43; Election Day votes broke Trump −0.15 to −0.30.
+
+**Model ("ballot-type model").** For each county, split what's left into remaining mail (returned ballots − mail counted) and remaining in-person votes (expected total − mail − in-person counted).
+- **Mail share:** regress counted mail share on the returned ballots' party split, (D − R)/N.
+- **In-person share:** regress counted in-person share on a prior: the in-person share that would leave the county at its 2020 share, given its mail.
+- **Both regressions** are Bayesian, shrunk toward intercept 0 / slope 1, and fit on counties with ≥ 25% of that ballot type in. Each county's own partial count is partially pooled, as in `partial_pool.py`.
+- **Uncertainty:** county noise; shared coefficient error (HC3); statewide mail-total error (sd 4%); AP expected total (sd 2%). Nothing is tuned to Kalshi or the result.
+- A first version used an unshrunk regression, which blew up at 9:05–9:36pm when only a few small counties had in-person votes in. The Bayesian prior fixed that before any scoring.
+
+**Result.**
+
+| Window | Updates | Brier: ballot-type | conformal + pooling | Kalshi | 90% coverage (ballot-type / pooling) | Mean projection error |
+|---|---|---|---|---|---|---|
+| Pooled model's update set (10:24pm → AP call) | 23 | **0.0001** | 0.0076 | 0.0098 | **100%** / 74% | **14k** / 46k |
+| All captures from 9:40pm | 31 | **0.016** | (starts 10:24pm) | 0.021 | | |
+| All captures before 9:40pm | 17 | 0.493 | (n/a) | **0.156** | | |
+| All 48 captures | 48 | 0.185 | | **0.069** | 85% | |
+
+- **Once Election Day votes start to arrive (~9:40pm, ~20% in), the ballot-type model is ahead of Kalshi.** Its projection reaches Trump +73k at 10:00pm and +115k at 10:12pm (actual +120k), and stays within ±30k of the truth for the rest of the night. The conformal + pooling model sat at −160k to −200k for most of it.
+  - P(Harris) **fell below 10% at 10:00pm and below 5% at 10:12pm.** Kalshi crossed 10% at 11:52pm and 5% at 1:20am. That is a **~2–3 hour lead for the public model.**
+  - From 9:52pm on, the model never moved toward Kalshi; Kalshi slid from 23% to 1.5% toward it.
+- **Before ~9:40pm the model is badly behind Kalshi** (62–89% Harris vs. Kalshi's 33–43%). With almost no Election Day votes in, its forecast is just its prior: 2020 county shares, i.e. a Biden-like +80k. It has no 2024 polls or swing. Kalshi carried that pre-election information. This failure is a different one: a missing prior, not a misread count.
+- **Sensitivity.** Halving or doubling the regression prior, ≥ 10% or ≥ 50% entry thresholds, mail-total sd 2–8%, AP sd 4%: Brier from 9:40pm–midnight ranges 0.009–0.044, against Kalshi's 0.040. Below-5% crossing times are unchanged. Coverage 79–100%.
+
+**Lead-lag regressions in a single race are unreliable here.** The model sits at the 1% cap from 10:45pm, and both series drift toward the truth all night. A single-intercept regression then reads the shared drift as "the model follows Kalshi" (slopes 0.7–1.3 from 9:40pm, even though the model only moved *away* from Kalshi). So the timing claim above rests on the raw paths and crossing times, not slopes.
+- **Re-check of the 7-race panel (`leadlag_panel.py` data) against the same drift problem:** with a separate intercept per race, the model-follows-Kalshi slope is **0.55 / 0.74 / 1.00** at 15 / 30 / 60 min (p = 0.016). When the model moved, it moved toward Kalshi 71–81% of the time. Kalshi-follows-model is +0.03 / −0.03 / −0.17. The panel result stands, and is slightly stronger.
+
+**Reading.**
+- **In PA, Kalshi's lead over the county model was the county model's blindness to ballot type.** A model that uses only the public mail file and the vote-type breakdown on the results site would have called PA for Trump ~2 hours before Kalshi priced it. So in PA the market's edge was not private information; if anything, the market was **slow** to price public ballot-type information.
+- **Kalshi's real advantage early in the night is its prior.** Before the count is informative, it reflects polls and the national environment, which no count-only model has.
+- **For the core hypothesis**, this splits the "market usually ahead" finding into two parts:
+  1. **Before counts are informative:** the market's pre-election prior beats a 2020-baseline prior. That says nothing yet about processing the count.
+  2. **During the count:** in the one race where ballot type was observable, a public model using it **leads** the market. The 2026 races' lead for Kalshi may likewise be partly ballot-type order that civicAPI's county totals don't show.
+
+**Caveats.**
+- One race. PA 2024 is the textbook mail-first state, so the ballot-type signal there is unusually strong.
+- Pennsylvania's results site happened to publish vote type. Most 2026 sources (civicAPI) don't, so the same model can't simply be rerun on the 7-race panel.
+- Wayback capture times trail the real release times, so the model's lead, if anything, is understated.
+
+**Next.** Give the ballot-type model the pre-election prior Kalshi had: Kalshi's own price at poll close (or a polling average), as a statewide swing on the 2020 baseline. If, with that prior plus public ballot-type counts, the model matches or leads Kalshi all night in PA, then market confidence in PA is fully explained by public information, which is the hypothesis's strong form. For 2026, look for county or state sources that publish vote type (several states' SOS feeds do) to extend this beyond one race.
+
+Outputs: `plots/ballot_type_pa.png`, `probe2/ballot_type_pa_by_update.csv`, `probe2/ballot_type_pa_summary.csv`, `probe2/ballot_type_pa_allcaptures.csv`, `probe2/ballot_type_pa_checks_log.txt`. The mail file cache is `kalshi/pa2024/mail/` (gitignored).
