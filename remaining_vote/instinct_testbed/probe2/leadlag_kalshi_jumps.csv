@@ -1,0 +1,10 @@
+jump_mid_et,move_pts,min_since_last_update,last_update_news,min_to_next_update,next_update_news,kind,same_direction_as_last_update
+11-03 21:56:45,11.1,0.6,-0.3,0.4,1.8,count update within 2 min before (follows),False
+11-03 22:07:15,-16.8,1.0,0.5,0.9,10.6,count update within 2 min before (follows),False
+11-03 22:12:30,-10.4,0.3,-1.7,0.2,-5.0,count update within 2 min before (follows),True
+11-03 23:22:15,14.7,1.2,4.2,4.5,1.3,count update within 2 min before (follows),True
+11-04 00:31:45,12.4,1.6,19.8,4.6,-0.3,count update within 2 min before (follows),True
+11-04 00:42:00,-16.2,5.7,-0.3,7.4,-0.6,no count update within 2 min before or 5 min after,True
+11-04 00:53:45,31.9,2.2,4.9,2.9,1.3,no update in prior 2 min; one within 5 min after (Kalshi first),True
+11-04 01:03:30,13.0,6.9,1.3,,,no count update within 2 min before or 5 min after,True
+11-04 01:10:00,-14.5,13.4,1.3,,,no count update within 2 min before or 5 min after,False

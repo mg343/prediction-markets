@@ -1,0 +1,11 @@
+race,title,winner,final_margin_dem_pct,counties,count_updates_before_close,kalshi_close_et,night_trades,night_contracts,kalshi_p_winner_first_update,kalshi_t95_et,m1_mean_abs_gap_pts,m1_logit_slope,m1_brier,m1_t95_minus_kalshi_min,m1_max_p_loser,m1_wrong_side_when_kalshi_ge80,m2_mean_abs_gap_pts,m2_logit_slope,m2_brier,m2_t95_minus_kalshi_min,m2_max_p_loser,m2_wrong_side_when_kalshi_ge80,m3_mean_abs_gap_pts,m3_logit_slope,m3_brier,m3_t95_minus_kalshi_min,m3_max_p_loser,m3_wrong_side_when_kalshi_ge80,kalshi_max_p_loser,kalshi_brier
+FL-G,Florida Governor,Donalds (R),-1.28,67,84,9:12 PM Nov 3,22339,9855703,0.7050000000000001,8:25 PM,34.5,0.63,0.22,49,0.813,32,36.0,0.19,0.339,-10,1.0,33,,,,405.0,,0,0.245,0.004
+FL-S,Florida Senate (special),Moody (R),-2.86,67,65,8:40 PM Nov 3,16809,3829158,0.895,7:58 PM,25.4,0.48,0.15,21,0.699,19,27.4,0.17,0.261,-12,1.0,18,,,,179.0,,0,0.125,0.004
+IA-S,Iowa Senate,Turek (D),4.21,99,84,11:38 PM Nov 3,13712,3143269,0.755,10:46 PM,5.9,0.35,0.013,27,0.225,0,5.2,0.34,0.0,-91,0.0,0,12.5,0.29,0.05,-4.0,0.455,0,0.245,0.004
+SC-S,South Carolina Senate,Andrews (D),4.49,46,110,10:41 PM Nov 3,17541,3913477,0.355,8:56 PM,13.1,1.78,0.0,-34,0.079,0,13.7,0.74,0.004,-79,0.619,0,6.8,0.12,0.043,2.0,0.875,3,0.615,0.05
+OH-S,Ohio Senate (special),Brown (D),4.85,88,115,11:14 PM Nov 3,6125,2199077,0.875,8:25 PM,3.4,0.94,0.0,-46,0.058,0,4.1,0.32,0.003,-44,0.583,1,,,,178.0,,0,0.125,0.002
+KS-S,Kansas Senate,Hamilton (D),5.05,105,96,11:28 PM Nov 3,7275,1436160,0.835,9:04 PM,2.4,0.83,0.001,-29,0.135,0,4.6,0.48,0.012,-39,0.643,3,11.8,0.13,0.06,72.0,0.679,6,0.165,0.003
+NE-S,Nebraska Senate,Ricketts (R),-5.69,93,69,3:38 AM Nov 4,14007,3647142,0.61,11:35 PM,42.2,0.54,0.302,182,0.876,40,50.9,0.27,0.523,87,1.0,38,16.7,0.39,0.109,153.0,0.754,14,0.38,0.006
+ME-S,Maine Senate,Jackson (D),6.1,16,119,1:04 AM Nov 4,14229,3924529,0.9025000000000001,11:28 PM,35.7,0.64,0.209,76,0.637,45,36.0,0.13,0.325,23,1.0,44,,,,129.0,,0,0.125,0.005
+MI-S,Michigan Senate,El-Sayed (D),7.01,83,92,2:34 AM Nov 4,27477,9753436,0.9055,11:30 PM,13.6,0.23,0.038,100,0.346,0,2.2,0.55,0.002,-125,0.146,0,11.8,0.12,0.084,46.0,1.0,3,0.103,0.001
+TX-G,Texas Governor,Hinojosa (D),7.17,254,96,11:20 PM Nov 3,20770,13254058,0.775,9:38 PM,2.2,0.66,0.01,-11,0.305,0,5.8,0.53,0.001,-82,0.313,0,,,,,,0,0.205,0.007

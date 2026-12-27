@@ -1,0 +1,16 @@
+window,updates,tail_k,kalshi_mean,model_mean,mean_logit_gap(kalshi+5min - model),share_|p_gap|<10pts
+before Colom leads (9:52pm-12:55am),79,0%,0.143,0.465,-1.73,0.03
+before Colom leads (9:52pm-12:55am),79,1%,0.143,0.497,-1.88,0.03
+before Colom leads (9:52pm-12:55am),79,2%,0.143,0.529,-2.01,0.0
+before Colom leads (9:52pm-12:55am),79,3%,0.143,0.557,-2.13,0.01
+before Colom leads (9:52pm-12:55am),79,5%,0.143,0.603,-2.34,0.01
+Colom +28 to +65 (12:56am-12:42pm),2,0%,0.69,0.206,2.29,0.0
+Colom +28 to +65 (12:56am-12:42pm),2,1%,0.69,0.644,0.35,0.5
+Colom +28 to +65 (12:56am-12:42pm),2,2%,0.69,0.857,-0.85,0.5
+Colom +28 to +65 (12:56am-12:42pm),2,3%,0.69,0.92,-1.51,0.0
+Colom +28 to +65 (12:56am-12:42pm),2,5%,0.69,0.955,-2.11,0.0
+after +65 (12:42pm Nov 4 - midnight),3,0%,0.924,0.529,2.5,0.0
+after +65 (12:42pm Nov 4 - midnight),3,1%,0.924,0.839,0.62,0.67
+after +65 (12:42pm Nov 4 - midnight),3,2%,0.924,0.935,-0.39,1.0
+after +65 (12:42pm Nov 4 - midnight),3,3%,0.924,0.961,-0.83,1.0
+after +65 (12:42pm Nov 4 - midnight),3,5%,0.924,0.974,-1.15,1.0

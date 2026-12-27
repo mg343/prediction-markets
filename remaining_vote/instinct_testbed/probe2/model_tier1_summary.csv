@@ -1,0 +1,7 @@
+window,model,rows,mean_kalshi,mean_model_p,mean_logit_gap,share_kalshi_above_model_hi_envelope,corr_logit_changes
+election night 9:50pm-3:00am ET,rt,30,0.382,0.314,0.07,0.47,0.38
+election night 9:50pm-3:00am ET,oracle_turnout,30,0.382,0.622,-1.29,0.13,0.45
+127-min gap + morning to +65 (3am-1pm ET),rt,60,0.838,0.207,3.04,1.0,0.13
+127-min gap + morning to +65 (3am-1pm ET),oracle_turnout,60,0.838,0.663,1.02,0.92,0.09
+Nov 4 1pm ET -> close,rt,1039,0.981,0.528,3.83,0.95,0.04
+Nov 4 1pm ET -> close,oracle_turnout,1039,0.981,0.903,1.61,0.22,0.07

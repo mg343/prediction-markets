@@ -1,0 +1,16 @@
+checkpoint,races,expected_upsets,actual_upsets,p_at_most_actual,year
+8am ET election day,44,6.18,3,0.0984,2024
+poll close,74,7.7,2,0.0089,2024
++1 h,43,5.82,2,0.046,2024
++2 h,28,3.78,2,0.2394,2024
++3 h,22,2.79,1,0.1928,2024
+8am ET election day,67,7.04,3,0.0523,2026
+poll close,67,5.71,3,0.1457,2026
++1 h,45,2.55,1,0.2528,2026
++2 h,39,1.61,1,0.5053,2026
++3 h,32,0.7,1,0.8501,2026
+8am ET election day,111,13.22,6,0.0114,pooled
+poll close,141,13.41,5,0.0035,pooled
++1 h,88,8.37,3,0.0201,pooled
++2 h,67,5.39,3,0.183,pooled
++3 h,54,3.49,2,0.2908,pooled
