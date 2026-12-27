@@ -13,3 +13,17 @@ probe2/*/
 !probe2/plots/
 # 4.8 MB, rebuilt by build_ms_grid.py
 probe2/ms_grid_10min.csv
+
+# per-update / intermediate tables (regenerate with the script named in FINDINGS.md); kept locally, not committed
+probe2/xclose_by_update.csv
+probe2/leadlag_panel_by_update.csv
+probe2/model_tier1_vs_kalshi.csv
+probe2/kalshi_10min_extended.csv
+probe2/partial_pool_by_update.csv
+probe2/conformal_fix_by_update.csv
+probe2/calib2020_points.csv
+probe2/xbacktest_trades.csv
+probe2/nyt_ap_anchors_county.csv
+probe2/diffyear_PA-P-2024_by_update.csv
+probe2/aligned_ms_civicapi_kalshi.csv
+probe2/hypothesis_test_by_update.csv

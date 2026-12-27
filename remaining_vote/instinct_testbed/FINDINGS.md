@@ -1,5 +1,12 @@
 # Data feasibility testbed (2026-11-23)
 
+> **Housekeeping (2026-12-27).** To keep the repository small:
+> - Per-race plots and superseded model-version plots were removed (`xclose_<race>`, early `ms_*` versions, `diffyear`, `pa2024_robust`, `conformal_fix`, `partial_pool`).
+> - Per-update tables are kept locally but no longer committed (listed in `.gitignore`).
+> - Remaining charts were re-saved as 256-colour PNGs.
+>
+> Every script is still here, and each section names the script that regenerates its outputs. References below to removed files point to that script's output.
+
 No auth, no keys, no sign-ups. Everything below was measured from this machine.
 
 ## 1. WaPo `elex-live-model`: usable
