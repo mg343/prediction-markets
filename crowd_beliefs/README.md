@@ -77,9 +77,47 @@ Groups are assigned by a fixed keyword rule on the market title, written before 
 
 **Result.** H1 is not supported. US general elections are more timid than primaries, but foreign elections are about as timid. The direct check for one national surprise shows the miscalibration follows each cycle's national swing: it favoured Republicans in 2024 and Democrats in 2026. That points to under-reaction to the shared national environment, not partisan identity. Within-party primaries are close to calibrated. Details are in [`instinct_testbed/FINDINGS.md`](instinct_testbed/FINDINGS.md).
 
+### Question 2: do crowds price races as if they were independent? *(next)*
+
+**Why this question.** Question 1 found that general-election miscalibration follows each year's national swing: races that share a national environment moved together, and the market underpriced that. The natural question about people is whether traders *see* that races are linked. In the lab, people neglect correlation between information sources (Enke & Zimmermann, 2019, *Review of Economic Studies*). Nobody appears to have tested it with real money on linked outcomes. A literature search found inconsistent pricing of logically related contracts (Rothschild & Pennock, 2014; a PredictIt conjunction-fallacy poster) and commentary that markets missed 2026's correlated upsets, but no test of correlation neglect.
+
+**A first-principles point that shapes the design.** Correlation does not change the price of any *single* race: P(Democrat wins NY-3) is the same whether or not races are linked. So correlation neglect can't be seen in single-race prices (Question 1's under-reaction is about levels, not correlation). It shows up only in contracts about *many races at once*: seat counts. If ten races are each a coin flip and independent, "Democrats win 5 of 10" is very likely and "win all 10" almost impossible. If they share a national swing, the extremes become far more likely.
+
+**The comparison.** Kalshi lists both kinds of contract for the 2026 House:
+- **District markets** ("Will a Democrat win the House race for PA-07?"), from which we compute how spread out a state's (or the country's) Democratic seat total would be *if races were independent*.
+- **Seat-count markets**, priced directly by traders: 18 states ("Will Democrats win exactly 4 seats in Nevada?") and one national ladder ("at least 254 seats").
+
+Measure: **R = variance of the seat total implied by the seat-count market ÷ variance implied by district prices assuming independence**, on the same day. Districts without a market are safe seats; they shift the total but add almost no variance.
+
+| | |
+|---|---|
+| **H0: traders price the link** | R is well above 1, near what a shared national swing implies. |
+| **H1: correlation neglect** | R is close to 1: the seat-count market is about as narrow as if races were independent. |
+
+**What each outcome would mean.**
+- **H1:** a documented lab bias survives real money and arbitrage. Seat-count markets would systematically overprice the middle and underprice landslides in either direction, and the crowd's sense of risk would be too narrow exactly where it matters (chamber control).
+- **H0:** traders do understand that races are linked, so the single-race under-reaction in Question 1 is not a failure to see the link. It is a failure to know *which way* the shared swing will go, which points to under-reaction to the national signal itself.
+- **In between (R above 1 but well below the benchmark):** partial neglect, the most common lab result.
+
+**Benchmark for "what a shared swing implies".** Treat each district price as a normal forecast of the Democratic margin with total uncertainty σ = 8 points, split into a shared national part σ_nat and an independent local part. Pre-specified σ_nat = 3 points (a typical national House polling error), with 2 and 4 as sensitivity. This gives R_benchmark for each state and day.
+
+**What could fake the result, and the check for each.**
+1. **Thin, stale seat-count markets.** *Check:* use only the bid/ask midpoint when both are quoted; repeat on buckets with ≥ 1,000 contracts traded; report the share of the bucket distribution that comes from stale quotes.
+2. **Open-ended buckets** ("more than 7") hide the tails. *Check:* place tail mass at the boundary (a lower bound on variance, so it biases *toward* H1) and at boundary ± 2 seats.
+3. **Bucket prices don't sum to $1** (spread, fees). *Check:* rescale to 1 and report the raw sum.
+4. **Small states have little room for correlation** (Utah: 4 seats). *Check:* the main test uses states with ≥ 3 contested districts (district price 10–90¢); report all.
+5. **Timing:** election night rewrites everything. *Check:* use prices 1 week and 1 month before Election Day (Nov 3, 2026), not before close.
+
+**Decision rule.**
+- **Primary:** median log R across eligible states, 1 week before Election Day, with a 95% bootstrap interval over states.
+- **H1 (neglect)** if the interval includes log R = 0 *and* lies below log R_benchmark.
+- **H0 (priced)** if the interval excludes 0 and includes log R_benchmark.
+- **Partial neglect** if it lies strictly between.
+- The national ladder is reported alongside as one large case; it can't be bootstrapped.
+- The 1-month horizon must agree in direction; checks 1–3 must not reverse the verdict.
+
 ### Candidates for the next questions
 
-- **Do crowds neglect correlation?** *(leading candidate, follows from Question 1)* Do traders price each race as if it were independent of the shared national signal? This is a known lab bias (Enke & Zimmermann, 2019), testable here with real money across hundreds of linked contracts.
 
 - **Do prices obey the rules of probability on Kalshi, and who fixes them when they don't?** "At least X" ladders must be monotone, and outcome buckets must sum to $1. Measure violations net of fees and spread, and how long they last. This has been documented on Polymarket (Saguillo et al., 2025), not on Kalshi.
 - **Do people pay for the word "YES"?** Same payoff, different label. Partly documented on Kalshi (a Stanford Law analysis, 2026), but whether it is framing or the long-shot effect is unsettled.
