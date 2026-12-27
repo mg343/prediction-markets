@@ -18,8 +18,4 @@ The plan is to build a set of public benchmark models of the remaining vote, fro
 
 What do prediction-market prices actually measure: what a crowd honestly believes about the world, or those beliefs bent by human psychology and by the market's own plumbing? A price of 62¢ is usually read as "a 62% chance". That reading assumes people bet what they think rather than what they hope, judge small chances correctly, and that fees and locked-up capital don't distort the price. Political markets make this unusually testable. Every contract resolves, so beliefs can be scored against outcomes. The same races trade on venues with different crowds (Kalshi and Polymarket). Every trade is public.
 
-The project asks four questions across the whole universe of political markets, each with one fixed, simple measure:
-1. Are longshots overpriced and favourites underpriced, and is that psychology or the cost of tying up money?
-2. Does who is in the crowd change the price of the same event?
-3. Do large trades carry information while small trades revert?
-4. How fast and how fully do prices react to news?
+Existing work already shows that political markets are miscalibrated in a specific way: they are *timid*, pricing favourites too low and long shots too high, on both Kalshi and Polymarket. Nobody has shown why. The first question tests the most natural explanation about people: **is partisanship what makes political crowds timid?** It compares US general elections (Democrat vs Republican) with US primaries and foreign elections, which are the same kind of contract but without a two-party identity at stake. If prices are timid only where people have a side, identity is bending beliefs. If they are timid everywhere, the cause lies elsewhere, in elections themselves or in market structure.

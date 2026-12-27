@@ -32,78 +32,54 @@ Each question below is written as a test, before any analysis, using the same te
 
 The lesson from `remaining_vote`: it ended with "the market and our model disagree", and nobody could say whether that meant something about markets or something about our model. Every question here is designed so both answers are interpretable.
 
-### Question 1: do people with money on the line misjudge long shots? *(in progress)*
+### What's already known, and the open question
 
-**Question.** When a political market says 10%, does the event happen 10% of the time?
+A contrarian review (in [`instinct_testbed/REVIEW.md`](instinct_testbed/REVIEW.md)) found that the first version of these questions was largely answered already:
+- **Prices are miscalibrated in a known way.** Kalshi has a long-shot bias (Bürgi, Deng & Whelan, 2025). Political markets are the most persistently *timid* domain, with prices too close to 50%, on both Kalshi and Polymarket (Le, 2026).
+- **Which trades are informative** has been studied with Polymarket wallet IDs: about 3% of accounts carry the skill (Gómez-Cram et al., 2026).
+- **Reactions to news** have been studied on Polymarket in 2024 (Tsang & Yang, 2026).
 
-**Measure.** Take every settled Kalshi politics and elections market and compare its price with what happened, at 1 day, 1 week, 1 month and 3 months before close. One number summarises the result: the calibration slope b.
-- b = 1: prices are right.
-- b > 1: long shots are overpriced and favourites underpriced.
-- b < 1: prices are too extreme.
+What is *not* known is **why political crowds are timid**. That is the question below.
+
+### Question 1: is partisanship what makes political crowds timid? *(next)*
+
+**Question.** Political markets price favourites too low and long shots too high. Is that because people have a side?
+
+**The comparison.** Three groups of contracts of the same kind ("who wins this election?"), differing in how much US partisan identity is at stake:
+
+| Group | Example | Partisan identity at stake |
+|---|---|---|
+| **US general elections** (Democrat vs Republican) | "Will a Republican win the House race for NY-3?" | High: two camps, each with a side |
+| **US primaries** (within one party) | "Will Jimmy Patronis be the Republican nominee for FL-01?" | Low: same country and year, no D-vs-R identity |
+| **Foreign elections** | "Who will win the Bolivian presidential election?" | Low for Kalshi's US traders, and many independent outcomes |
+
+Groups are assigned by a fixed keyword rule on the market title, written before looking at outcomes. Contracts about vote shares, margins and turnout ladders are excluded.
 
 | | |
 |---|---|
-| **H0: calibrated** | Events priced at p happen p of the time (b = 1). |
-| **H1: long-shot bias** | Cheap contracts win less often than their price says, and expensive ones more often (b > 1). |
-
-**If H1 holds, why?** Two explanations leave different fingerprints:
-
-| Explanation | Fingerprint |
-|---|---|
-| **People:** humans overweight small chances (prospect theory). | The bias is about the same at every horizon and in big and small markets. |
-| **Plumbing, cost of money:** a 95¢ contract that pays $1 in three months ties up money for little return. | The bias grows with time to resolution and almost vanishes a day before. |
-| **Plumbing, thin markets:** nobody bothers to correct small mispricings. | The bias is concentrated in low-volume markets. |
+| **H0: no partisanship effect** | The calibration slope b is the same in general elections as in primaries and foreign elections. |
+| **H1: partisanship makes prices timid** | b is larger (prices more compressed toward 50%) in general elections than in both comparison groups. |
 
 **What each outcome would mean.**
-- **H0 (calibrated):** political market prices can be read literally as probabilities, even for long shots. The favourite underpricing we found on election night was a quirk of that night. This would be notable in itself, because long-shot bias is one of the most reliable findings in horse-race and sports betting.
-- **H1 with the people fingerprint:** real-money crowds misjudge small chances the way psychology predicts, and depth doesn't fix it. A headline like "markets give X a 10% chance" overstates X's chances.
-- **H1 with a plumbing fingerprint:** the bias is a price for tying up capital or for thin trading, not a mistake. Better market design, such as paying interest on positions or attracting more liquidity, would remove it.
+- **H1:** identity measurably distorts real-money beliefs. When a crowd has two camps, the price gets pulled toward 50% and understates the favourite. Market odds on partisan races should be read as too cautious. A follow-up then asks whether one camp drives it (one-sided wishful thinking) or both do (disagreement).
+- **H0:** political timidity is not about partisanship. It's about elections in general, or about market structure. That rules out the most natural explanation about people and points the next question at plumbing.
 
 **What could fake the result, and the check for each.**
-1. **Decided markets still trading at 99¢.** Many contracts sit at 99¢ for weeks after the outcome is known. *Check:* fit b only on prices between 3¢ and 97¢ (done).
-2. **One shared surprise.** A single national wave can make many favourites lose together and look like a bias. *Check:* cluster errors by event, and repeat the fit year by year and for each party separately.
-3. **Bucket markets that add to more than 100%.** In multi-outcome events the prices summed across outcomes can exceed $1, which makes long shots look overpriced mechanically. *Check:* rescale prices within each event to sum to 100%, then refit.
-4. **Wide spreads on cheap contracts.** The midpoint of a 0¢–4¢ quote is 2¢ whatever anyone believes. *Check:* refit using the last trade price.
-5. **Selecting popular markets.** The 1,000-contract volume filter keeps markets that drew attention. *Check:* refit with a 100-contract filter.
+1. **One national surprise.** US general elections are mostly from the single 2026 midterm, so one wave could make many favourites lose together. *Check:* compare races where the Democrat was favoured with races where the Republican was favoured. A shared wave hurts one side's favourites only; timidity from partisanship hurts both.
+2. **Attention and liquidity.** General elections draw more money. *Check:* compare within volume terciles.
+3. **Timing.** Horizons measured from close time are wrong for elections, which often close weeks after the result. *Check:* measure horizons back from the day each outcome became clear, defined the same way for every group: the first day the price leaves 3–97¢ for good.
+4. **Double counting.** A race listed as both "Democrat wins" and "Republican wins" would count twice. *Check:* keep one contract per race.
+5. **Stale prices.** *Check:* use the bid/ask midpoint only when both are quoted, with no fallback to old trades.
 
 **Decision rule.**
-- **Calibrated**, unless the 95% confidence interval for b excludes 1.
-- **A horizon effect** if the interval for b(3 months) − b(1 day) excludes 0. **A volume effect** likewise for high vs. low volume.
-- **A finding counts as robust** only if it survives checks 2–5.
-- *For transparency:* I took a partial look (4,483 markets, an alphabetical subset) before writing this design. The rules above are standard ones and were not tuned to that look.
+- **Primary test:** b(general) − b(primary) and b(general) − b(foreign), each at 1 week before the outcome became clear. Each needs a 95% event-cluster bootstrap interval above 0.
+- **H1 is accepted** only if both differences pass, the 1-month horizon has the same sign, and checks 1 and 2 hold.
 
-### Question 2: does who is in the crowd change the price? *(planned)*
+### Candidates for the next questions
 
-- **Question.** Do Kalshi (US-regulated) and Polymarket (crypto, offshore, with a reputedly more right-leaning user base) price the same race the same?
-- **H0:** the gaps between venues are small and point in no particular direction.
-- **H1:** Polymarket prices Republicans systematically higher.
-- **If H1:** beliefs carry identity, and money doesn't wash it out because arbitrage between venues is costly. "The market's probability" then depends on which market you ask. A follow-up asks which venue was right.
-- **If H0:** real money aligns crowds with different identities on a single price, which is evidence that markets aggregate rather than reflect their users.
-- **What could fake it:** contracts with different wording or resolution rules (*check:* match only identical events); deposit and fee frictions, which widen gaps but in no particular direction (*check:* test the gaps' direction by party, not just their size); prices taken at slightly different times (*check:* align on the same minute).
-- **Decision rule:** the average gap, signed by party, has a 95% interval that excludes 0.
+- **Do prices obey the rules of probability on Kalshi, and who fixes them when they don't?** "At least X" ladders must be monotone, and outcome buckets must sum to $1. Measure violations net of fees and spread, and how long they last. This has been documented on Polymarket (Saguillo et al., 2025), not on Kalshi.
+- **Do people pay for the word "YES"?** Same payoff, different label. Partly documented on Kalshi (a Stanford Law analysis, 2026), but whether it is framing or the long-shot effect is unsettled.
 
-### Question 3: whose trades carry information? *(planned)*
-
-- **Question.** When a trade moves the price, does the move last?
-- **H0:** price moves from trades of every size last equally.
-- **H1:** moves from large trades last, while moves from small trades partly reverse.
-- **If H1:** informed money is concentrated among a few large traders, and small traders mostly add noise. That is the classic informed-vs-noise trader split, observable here trade by trade.
-- **If H0:** size doesn't identify informed traders, so information is spread across the crowd.
-- **What could fake it:** large trades clustering at news times, so the news moves the price, not the trade (*check:* compare trades within the same hour); large orders split into many small ones (*check:* group consecutive same-side trades).
-- **Decision rule:** the share of the price move that reverses within 1 hour and within 1 day, by trade-size bin. The large-vs-small difference must have a 95% interval excluding 0.
-
-### Question 4: do crowds over- or under-react to news? *(planned)*
-
-- **Question.** After a scheduled political event (a debate, a big poll release), is the first price move the whole move?
-- **H0:** after the first jump there is no predictable drift.
-- **H1a, under-reaction:** prices keep drifting in the same direction. Crowds are slow to absorb news.
-- **H1b, over-reaction:** prices partly reverse. Crowds overshoot.
-- **If H0:** prices absorb public news at once, which is strong evidence that these markets are efficient.
-- **If H1a or H1b:** a measurable, predictable error in how crowds digest political news, and its direction says which kind.
-- **What could fake it:** other news arriving in the same window (*check:* compare with placebo times on days with no event); choosing only memorable events (*check:* use a complete calendar of scheduled events).
-- **Decision rule:** the drift over 1–24 hours after the event, regressed on the first jump, compared with placebo times.
-
-Together, the four answers say how far a political prediction-market price can be read as "the crowd's probability", and where it can't, whether the cause is the people or the plumbing.
 
 ## Where this comes from
 
