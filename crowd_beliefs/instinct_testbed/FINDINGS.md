@@ -34,3 +34,51 @@ The two accounts make different predictions, so the data can separate them.
 - So the calibration slope uses only prices of 3–97¢, where the outcome is still open.
 - Prices outside that range are shown in the plots but excluded from the slope.
 - This uses only the price at the time (no look-ahead). Every observation it drops is beyond 3¢ or 97¢.
+
+
+---
+
+## Result: is partisanship what makes political crowds timid? (`partisan.py`; design in `../README.md`)
+
+*Context: the original Question 1 above was found to be already answered (see `REVIEW.md`). This is the redesigned test. Its rules were committed (890f2d4) before the results were computed.*
+
+**Data.** Kalshi election "who wins" contracts with ≥ 1,000 contracts traded, one contract per mirror pair, priced from the bid/ask midpoint only when both sides were quoted. Horizons count back from the day each outcome became clear.
+
+| Group | Contracts (1 week) | Events | b at 1 week | b at 1 month |
+|---|---|---|---|---|
+| US general elections (D vs R) | 675 | 533 | **1.64** ± 0.26 | 1.53 ± 0.22 |
+| US primaries | 1,520 | 600 | **1.11** ± 0.12 | 1.11 ± 0.14 |
+| Foreign elections | 336 | 119 | **1.46** ± 0.33 | 1.14 ± 0.34 |
+
+(b = 1 is calibrated; b > 1 is timid. Intervals are ±1.96 event-clustered standard errors.)
+
+**Verdict under the pre-registered rule: H1 is not supported.**
+- b(general) − b(primary) = +0.53 [+0.27, +0.89]: passes.
+- b(general) − b(foreign) = +0.18 [−0.31, +0.61]: fails. Foreign elections are about as timid as US general elections.
+- The 1-month results agree: +0.43 [+0.19, +0.74] passes, +0.39 [−0.02, +0.79] fails.
+- Check 2 (volume) holds: general > primary in every volume tercile.
+- **Check 1 (one national surprise) fails when done directly.** The slope-based version (b > 1 in both Democrat-favoured and Republican-favoured races) was misleading. A slope fit on a mix of D-side and R-side contracts blurs a one-sided shift into apparent timidity. The direct version asks whether favourites beat their price in both kinds of race:
+
+| Cycle (1 week before the outcome was clear) | D-favoured: favourite won − price | R-favoured: favourite won − price | Democrats won − average D price |
+|---|---|---|---|
+| 2024 races (33) | −0.02 [−0.18, +0.13] | **+0.11** [−0.01, +0.21] | **−0.06** |
+| 2026 races (430) | **+0.09** [+0.07, +0.11] | −0.03 [−0.07, +0.00] | **+0.06** |
+
+Each cycle, the favourites of the party the national swing carried beat their prices; the other party's favourites did not. The direction flips between 2024 (a Republican year) and 2026 (a Democratic year). That is the fingerprint of a shared swing, not of timidity from partisanship. It also rules out a fixed partisan lean in the crowd, which would point the same way both years.
+
+**What we learned.**
+1. **Partisan identity is not what makes political crowds timid.** Where both parties face off, the miscalibration follows the year's national swing and changes direction with it.
+2. **Political crowds are not inherently timid.** Within-party primaries are close to calibrated (b ≈ 1.1). Exploratory: this holds both for head-to-head primaries (b = 0.96) and for multi-candidate fields (1.12). Meanwhile general elections are timid in both formats (1.66 / 1.65), so contest format is not the cause.
+3. **The miscalibration in general elections is an under-reaction to the shared national environment.** The market underpriced the seats of whichever party the swing favoured: in 2026, safe Democratic seats priced at ~90% won ~100%. This matches `remaining_vote` (Rounds 11–12), where election-night prices moved only ~40–45% of the way toward the year's swing.
+   - Exploratory: a single shift per cycle in the regression does not absorb it (b stays at ~2.3). The shortfall is concentrated in the swing party's safe seats, not spread evenly.
+4. **A caution for the literature.** Pooled calibration slopes for "political markets" (e.g. Le 2026) mix hundreds of races that share one national swing per cycle. The effective sample is a handful of cycles, so "political markets are timid" may largely be "markets under-react to national swings".
+
+**Caveats.**
+- Only two US cycles (2024 with 33 races, 2026 with 430). The 2024 half is thin.
+- Foreign elections have wide intervals, and their mild timidity is unexplained.
+- Groups are assigned by a keyword rule; a sample is in `results/partisan_groups_sample.csv`.
+- Items marked exploratory were not in the pre-registered design.
+
+**The open question this raises, about people:** do crowds neglect correlation? That is, do they price each race as if it were independent of the shared national signal? Correlation neglect is a documented bias in the lab (Enke & Zimmermann, 2019). Prediction markets would test it with real money and hundreds of linked contracts.
+
+Outputs: `results/partisan.png`, `results/partisan_slopes.csv`, `results/partisan_decision.csv`, `results/partisan_groups_sample.csv`.

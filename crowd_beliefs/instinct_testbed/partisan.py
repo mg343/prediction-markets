@@ -142,7 +142,7 @@ def main():
     C.MIN_VOL = 1000
     M = drop_mirrors(classify(C.load()))
     print(M.groupby("group").agg(markets=("ticker", "size"), events=("event_ticker", "nunique")).to_string(), flush=True)
-    M.groupby("group").apply(lambda g: g.sample(min(25, len(g)), random_state=1))[["group", "title"]].to_csv(
+    pd.concat([g.sample(min(25, len(g)), random_state=1) for _, g in M.groupby("group")])[["group", "title"]].to_csv(
         "results/partisan_groups_sample.csv", index=False)                # for the spot check of the rule
     D = panel(M)
     D.to_pickle("data/partisan_panel.pkl")

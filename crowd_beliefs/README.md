@@ -41,7 +41,7 @@ A contrarian review (in [`instinct_testbed/REVIEW.md`](instinct_testbed/REVIEW.m
 
 What is *not* known is **why political crowds are timid**. That is the question below.
 
-### Question 1: is partisanship what makes political crowds timid? *(next)*
+### Question 1: is partisanship what makes political crowds timid? *(done: no; see result below)*
 
 **Question.** Political markets price favourites too low and long shots too high. Is that because people have a side?
 
@@ -75,7 +75,11 @@ Groups are assigned by a fixed keyword rule on the market title, written before 
 - **Primary test:** b(general) − b(primary) and b(general) − b(foreign), each at 1 week before the outcome became clear. Each needs a 95% event-cluster bootstrap interval above 0.
 - **H1 is accepted** only if both differences pass, the 1-month horizon has the same sign, and checks 1 and 2 hold.
 
+**Result.** H1 is not supported. US general elections are more timid than primaries, but foreign elections are about as timid. The direct check for one national surprise shows the miscalibration follows each cycle's national swing: it favoured Republicans in 2024 and Democrats in 2026. That points to under-reaction to the shared national environment, not partisan identity. Within-party primaries are close to calibrated. Details are in [`instinct_testbed/FINDINGS.md`](instinct_testbed/FINDINGS.md).
+
 ### Candidates for the next questions
+
+- **Do crowds neglect correlation?** *(leading candidate, follows from Question 1)* Do traders price each race as if it were independent of the shared national signal? This is a known lab bias (Enke & Zimmermann, 2019), testable here with real money across hundreds of linked contracts.
 
 - **Do prices obey the rules of probability on Kalshi, and who fixes them when they don't?** "At least X" ladders must be monotone, and outcome buckets must sum to $1. Measure violations net of fees and spread, and how long they last. This has been documented on Polymarket (Saguillo et al., 2025), not on Kalshi.
 - **Do people pay for the word "YES"?** Same payoff, different label. Partly documented on Kalshi (a Stanford Law analysis, 2026), but whether it is framing or the long-shot effect is unsettled.
