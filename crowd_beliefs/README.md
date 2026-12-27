@@ -53,7 +53,7 @@ What is *not* known is **why political crowds are timid**. That is the question 
 | **US primaries** (within one party) | "Will Jimmy Patronis be the Republican nominee for FL-01?" | Low: same country and year, no D-vs-R identity |
 | **Foreign elections** | "Who will win the Bolivian presidential election?" | Low for Kalshi's US traders, and many independent outcomes |
 
-Groups are assigned by a fixed keyword rule on the market title, written before looking at outcomes. Contracts about vote shares, margins and turnout ladders are excluded.
+Groups are assigned by a fixed keyword rule on the market title, written before looking at outcomes. Contracts about vote shares, margins and turnout ladders are excluded. *Amendment, from a spot check of titles before any outcome was examined:* contracts that aren't "who wins" (endorsements, "combo" and "X AND Y" contracts, "will X leave office before...") are excluded too.
 
 | | |
 |---|---|
