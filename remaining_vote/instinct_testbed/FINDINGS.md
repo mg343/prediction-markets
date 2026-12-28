@@ -1294,3 +1294,28 @@ Outputs: `plots/leadlag_panel.png`, `probe2/leadlag_panel_fits.csv`, `probe2/lea
 **Next.** Give the ballot-type model the pre-election prior Kalshi had: Kalshi's own price at poll close (or a polling average), as a statewide swing on the 2020 baseline. If, with that prior plus public ballot-type counts, the model matches or leads Kalshi all night in PA, then market confidence in PA is fully explained by public information, which is the hypothesis's strong form. For 2026, look for county or state sources that publish vote type (several states' SOS feeds do) to extend this beyond one race.
 
 Outputs: `plots/ballot_type_pa.png`, `probe2/ballot_type_pa_by_update.csv`, `probe2/ballot_type_pa_summary.csv`, `probe2/ballot_type_pa_allcaptures.csv`, `probe2/ballot_type_pa_checks_log.txt`. The mail file cache is `kalshi/pa2024/mail/` (gitignored).
+
+
+---
+
+## Write-up and diagnosis (2026-12-27)
+
+**Report.** A short paper is in [`../report/report.pdf`](../report/report.pdf), built from `report.tex` with tectonic. Its headline: *election-night markets are fast but timid.*
+
+**Independent diagnosis: closed pending one check.** The main points:
+- **The PA ballot-type result is one race.** The model was the fourth built on that race, after its outcome was known. Over all 48 captures Kalshi beat it (Brier 0.069 vs 0.185).
+- **The encompassing test structurally favours the model,** so it shouldn't be cited as evidence.
+- **Race-level p-values overstate the evidence,** because races within a year share one national draw.
+
+**The check: was PA's lag specific to Kalshi?** Polymarket PA 2024 (Data API v2 trades, 1,334 election-night trades, 5-minute medians):
+
+| Forecast | P(Harris) below 5% |
+|---|---|
+| Ballot-type model | 10:12pm |
+| Polymarket | first at 11:40pm, for good from ~12:35am |
+| NYT live model | last at or above 5% at 1:09am |
+| Kalshi | 1:20am |
+
+The lag was market-wide, and professionals shared it, though Kalshi's was the longest. The report presents PA as an illustration, not a measured market failure. We can't separate under-reaction from rational distrust of a new model.
+
+Caveat: the trade pull may be incomplete (8,457 trades over the market's lifetime).
