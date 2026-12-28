@@ -208,3 +208,20 @@ Q2's numbers now come from a script in the repo:
 - The placebo and tradeable versions blow up for the same reason: spread costs divided by near-zero news.
 
 **So what.** Off-cycle elections in 2025–26 were mostly not surprises, consistent with Kalshi's special-election markets pricing them close to the result. They therefore can't show how surprises are absorbed. Q3 stops here rather than being stretched; a valid test would need a period with more genuine surprises. The project's robust result remains the election-night partial pass-through, which held in 2022, 2024 and 2026.
+
+
+---
+
+## Design (written before running): is the general-election mispricing just one unpriced national swing? (`unify.py`)
+
+**Why this step.** Two results are significant. On election night, late states absorb only about a third of the national swing (remaining_vote, pooled over three years). Before election day, only US general elections are mispriced (b = 1.74 against 0.92 for primaries), and the 2026 miss ran toward the swing party. If these are one habit, the pre-election mispricing should be *nothing but* a shared swing the market didn't price.
+
+**Real-world grounding.** A week before the 2026 election, Democratic favourites won 12 points more often than their prices said, and Republican favourites fell 6 points short. That is what one unpriced Democratic swing looks like.
+
+**Test.** For general-election contracts a week before election day (Democrat side; corrected panel), regress whether the Democrat won on the Democrat's price, on the probit scale, **with one shift per election year** (the national swing the market missed):
+P(D wins) = Φ(c_year + b · Φ⁻¹(price)).
+- **H0 (one habit):** once each year's shift is allowed, b = 1. Prices were right except for a single shared swing. The pre-election miss and the election-night under-reaction are the same thing.
+- **H1 (two things):** b > 1 even after the shift. On top of the swing, general-election prices are squeezed toward 50/50. That is a second, separate habit, the "underconfidence" the literature reports.
+- **Decision rule:** H0 if the 95% event-cluster bootstrap interval for b includes 1. H1 if it lies above 1. The 1-month horizon must agree.
+- **Simulated null first:** generate prices that are right except for a shared yearly shift. The fit must return b ≈ 1.
+- **Caveat:** 2024 contributes only ~27 races. The test is effectively about 2026.
