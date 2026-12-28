@@ -202,6 +202,12 @@ This is one event, and it has confounds (Maine had race-specific news), so it is
 - **The real analysis therefore uses only printed prices, never forward-filled ones.**
 - **The motivating puzzle survives this correction.** On 4 November 2025, the clean measurement gives the same post-news drift for the linked markets as the quick one (+0.026 vs +0.027 probit). The moves are small (about 1¢) and in thin markets, so it is still only a puzzle.
 
+**Event list and power (checked before any real analysis).** Kalshi's own settled markets give about **10–12 election-night events** with linked markets open, listed in [`events.csv`](instinct_testbed/events.csv): special House elections, the 2025 off-year elections, and Wisconsin Supreme Court races. That is fewer than the 20–30 the design assumed. Re-running the simulation with 10 events:
+- If half of each move really arrives late, the test detects it about 95% of the time; if a third does, about 70%.
+- If markets really are up to date, the test confirms it cleanly less than half the time, and otherwise comes back inconclusive. False alarms run at 7–10% with simple clustered errors, which is why the real analysis uses the wild cluster bootstrap.
+
+So **a "yes, news arrives late" would be convincing; a "no" will probably read as "not detectable with this many events"**. Adding state-legislative special elections is the main way to get more events.
+
 **Feasibility (checked).**
 - Hourly candles for settled Kalshi markets are available (`/historical/markets/{ticker}/candlesticks?period_interval=60`).
 - Statewide Senate and governor markets have been open since Dec 2024 – Jan 2025, and 708 House district markets since Jan–Mar 2026.
