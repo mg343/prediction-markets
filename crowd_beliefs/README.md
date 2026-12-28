@@ -1,5 +1,13 @@
 # crowd_beliefs
 
+![Kalshi election markets: how often contracts won at each price, by group](instinct_testbed/results/partisan.png)
+
+*Kalshi election "who wins" contracts, priced one week before election day.*
+- *Left: how often contracts at each price actually won. The dotted diagonal means prices matched reality: a 70¢ contract won 70% of the time.*
+- *Right: one number per group for how far prices sat from reality (1 = accurate; above 1 = favourites underpriced).*
+
+*US primaries and foreign elections sit on the diagonal. Only US general elections (Democrat vs Republican) are off: favourites were underpriced, and the 2026 miss followed that year's national swing. The difference from primaries is +0.82 (95% interval +0.55 to +1.18). The plain-language story is in [`STORY.md`](../STORY.md).*
+
 What prediction markets reveal about how people form and price beliefs, with politics as the setting.
 
 This project is separate from `remaining_vote`, which was about election-night counting and is now closed (`remaining_vote/instinct_testbed/POSTMORTEM.md` explains why).
