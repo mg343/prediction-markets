@@ -1,3 +1,4 @@
+# Step: Partial-count pooling for counties still counting. Status: current; output feeds encompass, leadlag_panel, ballot_type_pa.  Index: SCRIPTS.md
 """Which counties finish first: correcting the conformal model's projection with the partial counts of the rest.
 
 Problem (conformal_fix.py): after the shared-error fix the conformal county model is roughly calibrated, but in PA 2024,

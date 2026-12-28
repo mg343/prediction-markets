@@ -1,3 +1,4 @@
+# Step: Round 12: replicate Rounds 10-11 on 2024. Status: current, in report.  Index: SCRIPTS.md
 """Out-of-sample replication: do Rounds 10-11's market patterns hold in 2024, a second national draw?
 
 2026 is one national shock (a Democratic year), so its 67 races are not 67 independent tests. 2024 swung the

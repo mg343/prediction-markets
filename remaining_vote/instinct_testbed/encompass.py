@@ -1,3 +1,4 @@
+# Step: Encompassing test on the final margin. Status: current but not cited (favours the model by design).  Index: SCRIPTS.md
 """Encompassing test: does Kalshi know something about the final margin that the best public county model doesn't?
 
 The project's core claim: if smart money trades on public information, then at each count update Kalshi's price should

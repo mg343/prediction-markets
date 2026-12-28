@@ -1,3 +1,4 @@
+# Step: Round 4: first look at the MS count vs the price. Status: superseded by ../data.py and leadlag.py.  Index: SCRIPTS.md
 """MS Senate election night: civicAPI count (margin, % reporting) vs Kalshi Colom price, ET axis.
 Also runs a simple event study: Kalshi mid moves around each civicAPI count update.
 Usage: .venv/bin/python plot_ms_night.py"""

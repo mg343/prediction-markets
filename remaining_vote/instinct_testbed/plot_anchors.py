@@ -1,3 +1,4 @@
+# Step: Round 6: compares anchors, civicAPI and Kalshi. Result: civicAPI can be trusted. Status: current.  Index: SCRIPTS.md
 """Anchors vs civicAPI vs Kalshi, MS Senate 2026, Nov 4 -> Nov 17.
 Writes probe2/anchor_vs_civicapi_vs_kalshi.csv (one row per anchor) and probe2/plots/ms_anchors_civicapi_kalshi.png.
 'Nearest' civicAPI / Kalshi values are taken AS OF the anchor's capture time (latest value at or before capture),

@@ -1,3 +1,4 @@
+# Step: Round 5: one as-of table on a 10-minute grid, the input for the MS models. Status: data.  Index: SCRIPTS.md
 """Aligned per-timestamp table for MS Senate 2026 on a 10-minute grid (model-ensemble input layer).
 
 One row per grid time t (UTC), 2026-11-04 01:00 UTC (8pm ET, polls close) .. 2026-11-17 05:00 UTC (Nov 17 00:00 ET).

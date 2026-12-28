@@ -1,3 +1,4 @@
+# Step: PA 2024 loaders and models (testbed copy of ../pa2024_trump_graph.py). Status: tool.  Index: SCRIPTS.md
 """Testbed copy of ../pa2024_trump_graph.py (same code; cache in kalshi/pa2024/, plot in plots/), so testbed scripts
 run from the instinct branch alone.
 

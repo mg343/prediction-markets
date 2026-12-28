@@ -1,3 +1,4 @@
+# Step: Round 13: is favourite underpricing profitable after costs? Status: current.  Index: SCRIPTS.md
 """Is the election-night favourite-longshot bias free money, or a limit to arbitrage? (historical backtest, no orders)
 
 Round 12: across 141 races (Kalshi 2024 + 2026), favourites lost ~5 times where mid prices implied ~13. If that is a

@@ -1,3 +1,4 @@
+# Step: Rounds 2-3: price data for any closed Kalshi market. Status: data.  Index: SCRIPTS.md
 """Pull Kalshi trades (paginated, 429-backoff) and candlesticks for a closed market. No auth.
 usage: python3 pull_kalshi_generic.py SERIES TICKER [TICKER...]"""
 import json,time,sys,urllib.request,urllib.error,os

@@ -1,8 +1,19 @@
 # crowd_beliefs testbed: findings
 
-Working notes and results. Scripts are in this folder. Raw API caches go in `data/`, which is gitignored. Run with `../../remaining_vote/instinct_testbed/.venv/bin/python <script>`.
+Working notes and results. Scripts are in this folder. Raw API caches go in `data/`, which is gitignored. Run with `../../remaining_vote/instinct_testbed/.venv/bin/python <script>`. Which script does what: [`SCRIPTS.md`](SCRIPTS.md).
 
-## Question 1: how do real-money crowds price political probabilities?
+## How to read this file
+
+Sections are in the order they were written. Two of them are superseded and kept for the record. In order:
+
+1. **Original Question 1: calibration of all political markets** (`calibration.py`; checks in `robustness.py`). *Why:* election night showed favourites underpriced; is that general? → *Abandoned before write-up:* a contrarian review ([`REVIEW.md`](REVIEW.md)) found the question already answered (Le 2026; Bürgi, Deng & Whelan 2025) and the horizon test unable to separate psychology from plumbing.
+2. **Redesigned Question 1: is partisanship the cause?** (`partisan.py`). *Superseded by 3.* It said foreign elections were as timid as US general elections, so partisanship looked ruled out.
+3. **Correction: the timing anchor was biased.** A second review showed the anchor made even a perfectly calibrated simulated market look timid. → **Corrected: primaries and foreign elections are calibrated; only US general elections are timid, and the 2026 miss follows the national swing.** Partisanship and the shared swing can't be separated in this design.
+4. **Question 2: do traders neglect that races are linked?** *Why:* the miss follows a shared swing. → **No: the national seat ladder is about 3 times wider than independent races would give.** The crowd got *where* the swing landed wrong, not the fact that races are linked. → Leads to Question 3 (does national news reach linked markets late?), designed in [`../README.md`](../README.md) and not yet run.
+
+## ~~Question 1 (original): how do real-money crowds price political probabilities?~~ ABANDONED: already answered in the literature (see `REVIEW.md`)
+
+*`calibration.py` was run on this design, but its output was never written up as a result: a review found the question already answered and the test unable to separate its two explanations. The pre-registered checks (`robustness.py`) were not reported. The design is kept because the redesigned Question 1 below reuses its market universe and 3–97¢ rule.*
 
 On election night we found favourites underpriced: they won more often than their price implied. Is that a general feature of how people price chances, or an election-night quirk? Prediction markets are an unusual place to test it:
 - thousands of real-money probability statements on politics;
@@ -116,7 +127,11 @@ Outputs: `results/partisan.png`, `results/partisan_slopes.csv`, `results/partisa
 - The direct check points to the shared swing: in 2026 the market underpriced the swing party's favourites.
 - **With effectively two cycles, this can't separate behavioural under-reaction from an unlucky draw**, since a calibrated forecast can also land in the tail. An answer about people needs a test that uses information available at the time (see README, next question).
 
+**So what.** "Political crowds are timid" is too broad: the timidity is confined to the one group whose races share a national swing. The next question asks whether traders see that link (Question 2).
+
 ## Question 2 (correlation neglect): answered by one number, so not run as designed
+
+**Why this step.** The corrected Question 1 found that general-election miscalibration follows a swing shared by all races. A natural explanation about people is that traders price each race as if it were independent (correlation neglect, a documented lab bias). That can only be seen in contracts about many races at once, such as seat counts.
 
 On 27 Oct 2026, a week before Election Day:
 - The national seat ladder (KXDHOUSEWON) priced P(D ≥ 218) ≈ 0.91, P(≥ 242) ≈ 0.42 and P(≥ 254) ≈ 0.12. That implies a seat-count SD of about **14 seats**.
@@ -132,4 +147,39 @@ The state-level design was also unworkable:
 
 **Takeaway:** the 2026 miss was not a failure to see that races move together. It was a failure on *where* the shared swing would land.
 
+**So what.** Together with Question 1, this narrows the timidity to how big the shared swing turns out to be. Question 3 asks whether that is because national news reaches linked markets slowly (design in `../README.md`).
+
 **Process lesson.** Before pre-registering, run a simulated calibrated market through the whole pipeline (it must return b ≈ 1), and check whether one existing number already answers the question.
+
+
+---
+
+## Q3 step 0: simulated null for the news-diffusion test (`diffusion_sim.py`)
+
+**Why this step.** Q1's first timing rule made a calibrated fake market look timid. So before touching real data for Q3, we ran the planned measurement on synthetic markets where the true answer is known.
+
+**Setup.** 300 simulated studies, each with 25 events and 20 linked markets. In each:
+- a national swing moves as an hourly random walk, with a jump at each event;
+- linked and headline prices are exact win probabilities, so they are up to date by construction;
+- prices move in 1¢ ticks, and thin markets print a candle in only 15% of hours.
+
+| Scenario | Quick measure (forward-filled prices) | Clean measure (printed prices only) |
+|---|---|---|
+| A: up to date, perfect data | γ = −0.00 | γ = −0.00; false alarms 2% |
+| B: up to date, thin markets | **γ = 0.61** (false alarms 100%) | **γ = −0.00**; false alarms 5% |
+| C: half the news arrives late (true 0.5) | γ = 0.78 | **γ = 0.46**; detected 100% |
+
+**So what.**
+- Without this check, Q3 would almost certainly have "found" slow diffusion that was purely an artefact of thin markets not trading every hour.
+- The clean measure has the right false-alarm rate and enough power with about 25 events.
+- The H0 threshold was loosened from 0.15 to 0.20 before any real data, because 0.15 left a truly up-to-date market inconclusive about 40% of the time.
+- The 4 Nov 2025 puzzle survives the clean measure: post-news drift of +0.026 probit, against +0.027 with the quick measure, across 9 linked markets with at least two traded hours.
+
+**Next.** Build the timestamped event list, then pull hourly candles around each event.
+
+## Q2 reproducibility (`q2_ladder.py`)
+
+Q2's numbers now come from a script in the repo:
+- The ladder implies a mean of 238 seats with an SD of 14.2.
+- The 334 priced districts, treated as independent, imply an SD of 4.3.
+- The variance ratio R is **11** with a fitted normal, consistent with the ≈10 reported above.

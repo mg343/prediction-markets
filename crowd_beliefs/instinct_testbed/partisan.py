@@ -1,3 +1,4 @@
+# Step: Q1 (redesigned, anchor corrected 2026-12-27). Status: current; makes the README figure.  Index: SCRIPTS.md
 """Question 1 (redesigned): is partisanship what makes political crowds timid?  Design: crowd_beliefs/README.md.
 
 Groups (fixed keyword rule on the market title, written before looking at outcomes; vote-share/margin/turnout

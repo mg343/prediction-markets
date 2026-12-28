@@ -1,3 +1,4 @@
+# Step: Round 16: Kalshi vs Polymarket. Status: current.  Index: SCRIPTS.md
 """Two venues, one event: do Kalshi and Polymarket agree on election night, and which one discovers the news first?
 
 Every result so far comes from one exchange. A basic claim about prediction markets is the law of one price: two

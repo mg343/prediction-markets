@@ -6,9 +6,9 @@
 
 ## 1. The puzzle that started it (remaining_vote)
 
-Election night 2026, Mississippi Senate. With 95.6% of votes counted, Colom led by **65 votes out of 925,000**, and about 40,000 votes were still uncounted. The news called it too close to call. The prediction market Kalshi had Colom at **92%**. Colom won.
+Mississippi Senate 2026, the day after the election, as counting dragged on. Around midday, with 95.6% of votes counted, Colom led by **65 votes out of 925,000**, and about 40,000 votes were still uncounted. The news called it too close to call. The prediction market Kalshi had Colom at about **90%**. Colom won.
 
-How could anyone be 92% sure about a 65-vote lead? Our guess: the uncounted votes aren't random. They come from known places and known kinds of ballots (mail, early, same-day), and a sharp trader can work out which way they'll break.
+How could anyone be 90% sure about a 65-vote lead? Our guess: the uncounted votes aren't random. They come from known places and known kinds of ballots (mail, early, same-day), and a sharp trader can work out which way they'll break.
 
 **Question:** is the market's confidence just fast arithmetic on public information, or does it know something the public count doesn't?
 

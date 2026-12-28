@@ -1,3 +1,72 @@
+# remaining_vote testbed: findings
+
+## How to read this file
+
+This is a lab notebook, written in order as each step finished. It keeps every number. Other files tell the story more briefly:
+- [`../../STORY.md`](../../STORY.md): the plain-language arc in five minutes.
+- [`../report/report.pdf`](../report/report.pdf): the short paper ("fast but timid").
+- [`POSTMORTEM.md`](POSTMORTEM.md): why the later sections drifted into model building.
+- [`SCRIPTS.md`](SCRIPTS.md): which script makes which section's numbers.
+
+The work falls into three phases. **Phase 2 holds most of the findings about markets.** Phase 3 is mostly a detour, but its last two results (the 7-race lead-lag and the Pennsylvania ballot-type model) are the ones in the report.
+
+### Arc map
+
+Each line gives the reason for the step, then the result, then what happened next. **Bold** = a result that survives into the report or STORY. *Superseded* = replaced by a later section; read that one instead.
+
+**Phase 1: data hunting, one race (Mississippi Senate 2026)**
+1. **Round 1, data feasibility.** Can we get prices, counts and a live model for free? → Kalshi prices yes; the WaPo model runs; no timestamped county counts yet. → Keep looking for counts.
+2. **Rounds 2–3, count series.** We need county counts over the night. → civicAPI has 175 MS snapshots. The "65 votes, 92%" moment was midday Nov 4, not election night. → Build the MS dataset.
+3. **Round 4, first plot.** Look before modelling. → Kalshi priced the uncounted vote, not the current margin. Who moved first can't be resolved inside the feed's 0–5 minute lag. → Align the data.
+4. **Round 5, 10-minute grid.** Infrastructure: one table on one clock.
+5. **Round 6, cross-checks.** Is civicAPI trustworthy? → It matches NYT/AP captures. NYT's live model froze at 3:08am.
+6. **Round 7, first county model (Tier 1) vs Kalshi.** → Before Colom took the lead the market lagged county arithmetic; after it, the market ran far ahead. **Late ballots counted after "100% reporting" explain the gap, and Kalshi priced only about a fifth of their shift.** → Find a public prior for late ballots.
+   - *Between Rounds 7 and 8:* the 2020 late-ballot prior and the three public models (`../models.py`) are written up only in [`../README.md`](../README.md), parts 6–9.
+7. **Round 8, lead/lag per count update.** → On average Kalshi follows the count by a few minutes. Its only clear lead is the flip, by about 3 minutes.
+8. **Round 9, calibrating the county model on 2020.** The models' error sizes were hand-set. → They were badly overconfident. Calibrated, the public model justifies most of Kalshi's overnight confidence. → One race is an anecdote, so go broad.
+
+**Phase 2: broad questions, 67–143 races (the main findings)**
+
+9. **Round 10, do markets resolve before the AP call?** → Yes, a median ~2 hours early in 2026. **Favourites were underpriced.** Deeper markets did not resolve faster.
+10. **Round 11, do markets learn from other states?** → Yes, in the right direction, but **only ~45% of the way toward the national swing.**
+11. **Round 12, replicate on 2024 (a Republican year).** → **Favourite underpricing and the ~40–45% swing under-reaction both replicate.** Early resolution is weaker in thin 2024 markets.
+12. **Round 13, is favourite underpricing free money?** → About 3.6¢ per contract survives fees (p ≈ 0.06). Above 95¢ it is a limit to arbitrage: too small to be worth correcting.
+13. **Round 14, momentum inside each market?** → None. Each market absorbs its own news; the errors are *across* markets.
+14. **Round 15, can a public swing rule beat the market?** → The under-reaction coefficient is stable across years, but the forecast gain is small and not significant.
+15. **Round 16, Kalshi vs Polymarket.** → They agree within ~0.35 points with no leader; both underprice favourites.
+16. **Round 17, margin-of-victory markets.** → Coherent with winner markets; width calibrated; centre off by the national swing.
+17. **Round 18, turnout markets.** → The MS turnout market underestimated the remaining vote by about a quarter, while AP's public figure was right.
+18. **Summary of Rounds 9–18.** The five takeaways. *This is where the project should have broadened; see POSTMORTEM.md.*
+
+**Phase 3: model engineering, 1–12 races**
+
+19. **Close-race comparison (10 races).** Does the MS model-vs-market gap generalise? → Two regimes: public models beat Kalshi in 6 races and were confidently wrong in 4, where reporting order is structured by ballot type. Also corrects the NYT stars in the MS plot.
+20. **Ticker strip.** Plotting infrastructure only.
+21. **PA 2024, state level (`diffyear.py`).** *Superseded by 22.* A different year. → Naive state models were fooled by mail-first counting; Kalshi was best.
+22. **PA 2024, county models (`pa2024_robust.py`).** *Superseded by 23.* → The conformal model "beat Kalshi", but by overconfidence that happened to point the right way.
+23. **Fixing conformal overconfidence (12 races).** → With honest uncertainty, the "model beat Kalshi" headline in PA disappears; Kalshi is at least as good everywhere except MS.
+24. **Partial pooling.** Fixes the projection bias. → Narrows the gap to Kalshi but doesn't close it.
+25. **Encompassing test (final margin).** → The public model carries the margin information. *Later judged to favour the model by design; not cited as evidence.*
+26. **Two-way lead-lag, 7 races.** Who catches up to whom? → **The public model closes 40% of its gap to Kalshi within 15 minutes and 86% within 2 hours. Kalshi does not move toward the model.** → Is the market's edge a better reading of public data, or private feeds?
+27. **Ballot type, PA 2024.** The main public input the county models ignore. → **A ballot-aware public model fell below 5% Harris at 10:12pm; Kalshi got there at 1:20am.** Before 9:40pm the model was badly wrong. One race.
+28. **Write-up and diagnosis.** → The PA lag was market-wide (Polymarket and NYT lagged too). PA is presented as an illustration, not a measured market failure. **Stop: remaining_vote is finished** (POSTMORTEM.md). The thread continues in [`../../crowd_beliefs/`](../../crowd_beliefs/).
+
+### Recurring terms
+
+- **Tier 1 / simple county model:** each county's uncounted votes lean like its counted votes.
+- **Hierarchical (Bayesian swing) model:** shrinks a county's noisy partial count toward what similar counties and past results predict (partial pooling).
+- **Conformal regression (WaPo-style):** learns from fully counted counties and predicts the rest. Its error bands come from how wrong it was on counties it left out.
+- **Brier score / log loss:** the error of a probability forecast against what happened; lower is better.
+- **Logit / log-odds:** log(p / (1 − p)). It stretches probabilities near 0 and 1 so that changes there count fairly.
+- **Lead-lag:** who moves first, the price or the model.
+- **Wild cluster bootstrap:** a way to get honest p-values when there are only a few independent groups (here, 7 races).
+- **PIT:** where the actual result fell in the market's own forecast distribution. Calibrated forecasts spread these evenly.
+- **Martingale:** a price whose past moves don't predict its next move.
+- **AP expected vote:** AP's live estimate of the final total vote, i.e. the denominator of the remaining vote.
+- **"The flip":** 12:56am ET, when Colom first led in the MS count.
+
+---
+
 # Data feasibility testbed (2026-11-23)
 
 > **Housekeeping (2026-12-27).** To keep the repository small:
@@ -6,6 +75,8 @@
 > - Remaining charts were re-saved as 256-colour PNGs.
 >
 > Every script is still here, and each section names the script that regenerates its outputs. References below to removed files point to that script's output.
+
+**Why this step.** The project needs three series on one clock: the count, a public forecast and the market price. Before any analysis, check which of them can be had for free.
 
 No auth, no keys, no sign-ups. Everything below was measured from this machine.
 
@@ -56,6 +127,8 @@ Files: `kalshi/` (29 MB raw JSON), `wayback/` (CDX listings + snapshots), `ddhq/
 ---
 
 # Rounds 2–3: election-night county count series for MS and AK Senate 2026 (2026-11-23)
+
+**Why this step.** Round 1 found prices but no timestamped county counts, and without counts there is nothing to compare the price with.
 
 Same rules: no auth/keys/sign-ups, no git. All times are UTC unless marked ET (ET = UTC−5; AKST = UTC−9). MS polls closed 01:00 UTC. Raw pulls are in `probe2/` and `kalshi/`. Scripts: `pull_civicapi.py`, `pull_kalshi_generic.py`, `pull_kalshi_historical.py`.
 
@@ -159,6 +232,8 @@ The live Division of Elections site has **only the current files** ("page last u
 
 # Round 4: first MS election-night plot (2026-11-23)
 
+**Why this step.** With counts and prices in hand, look at the night before modelling anything.
+
 **File:** `plots/ms_count_vs_kalshi.png`, made by `plot_ms_night.py` (matplotlib 3.11.2, installed into the existing `.venv` from PyPI with no key). Event-study output is in `plots/ms_event_study.csv`.
 
 **Layout:** three stacked panels sharing an ET axis, 8 pm to 4 am:
@@ -185,6 +260,8 @@ The request was two panels, but margin and % reporting have different scales, so
 
 ## Round 5: aligned 10-minute table for MS (model-ensemble input)
 
+*Why this step: Round 4 compared series with different clocks by eye. Models need one table where every row holds only what was public at that time.*
+
 - **File:** `probe2/ms_grid_10min.csv`, built by `build_ms_grid.py` from data already on disk (no network calls).
 - **Size:** 385 rows × 346 columns, every 10 min from 2026-11-04 01:00 UTC (8pm ET) to 2026-11-06 17:00 UTC.
 - **Join rule:** each row takes the latest civicAPI snapshot first seen at or before *t*, and the Kalshi SENATEMS-26-D 1-min candle ending at or before *t*.
@@ -203,6 +280,8 @@ The request was two panels, but margin and % reporting have different scales, so
 
 ## Round 6: NYT/AP Wayback anchors, Kalshi through close, anchor comparison
 
+*Why this step: every result rests on civicAPI's counts and timestamps, so check them against an independent source (NYT/AP captures) first.*
+
 - **Anchors:** all 12 Wayback captures fetched with HTTP 200 and parsed (raw JSON in `probe2/wayback/anchors/`). Every sanity value matches.
 - **Exact matches with civicAPI:** 5 of 12 anchors equal civicAPI vote-for-vote: Nov 4 22:28 ET, 22:50 ET and 14:16 ET; Nov 13; and the Nov 16 final.
   - Nov 3 10:28pm ET capture: civicAPI first saw the same values 58 s before NYT's internal `updated_at`.
@@ -219,7 +298,11 @@ The request was two panels, but margin and % reporting have different scales, so
   - `probe2/anchor_vs_civicapi_vs_kalshi.csv`;
   - `probe2/plots/ms_anchors_civicapi_kalshi.png`.
 
+**So what.** civicAPI can be trusted as the count series, so the next step is the first model comparison.
+
 ## Round 7: Tier 1 county model vs Kalshi, the first end-to-end comparison
+
+**Why this step.** The data are aligned. The first real test is the project's core question: does a simple public model of the remaining vote reach the market's price?
 
 **Setup:**
 - Script: `model_tier1.py`. Outputs: `probe2/model_tier1_vs_kalshi.csv` (one row per 10-min grid time), `probe2/model_tier1_summary.csv` and `probe2/plots/ms_tier1_vs_kalshi.png`.
@@ -262,6 +345,8 @@ The request was two panels, but margin and % reporting have different scales, so
 - Count times still have the 0–5 min first-seen lag.
 
 ## Round 8: lead/lag, Kalshi vs each count update (`leadlag.py`)
+
+**Why this step.** Round 7 and the README's parts 7–9 compare price *levels*. The core hypothesis also says the market should react to each count a few minutes later, not before it, so test the timing.
 
 **Question:** for each civicAPI count update on election night (9:45pm–1:30am ET, 80 updates), did Kalshi move before or after it, and by how many minutes?
 - **"News" in an update:** how much it moved the public models' P(Colom). This is the change in the average of the three models in `../models.py` since the previous update. Raw margin change is the robustness check.
@@ -347,6 +432,7 @@ The request was two panels, but margin and % reporting have different scales, so
 
 - **The 2020 bias does most of the work after the flip.** Without it, Tier 1 assumes the outstanding ballots lean like the counted county shares, slightly Republican overall, so it projects roughly a tie. With the bias it reaches 70%, against Kalshi's 81%. A trader who knew how late ballots behaved in 2020 could have justified most of Kalshi's overnight confidence from public information.
 - **Before the flip the calibrated rule moves further from Kalshi** (73% vs 16%). Now three independent public views say Kalshi was too pessimistic before the flip: this calibrated rule, NYT's live model (~77%) and the WaPo-style conformal model (~80%). That's no longer "our model is miscalibrated".
+  - *Later correction (close-race section below): the ~77% NYT figure is the Hyde-Smith side. NYT's own P(Colom) was about 21–25% at those times, so NYT was not one of the three. The other two views stand.*
 - **Still not one-to-one.** Even calibrated, Tier 1 stays below Kalshi from Nov 5 on (78% vs 99%). The 2020 spread is wide, and much of it is COVID-era mail.
 
 **Caveats.**
@@ -355,7 +441,9 @@ The request was two panels, but margin and % reporting have different scales, so
 - The final count is the latest capture that parses (Nov 24 for AL, AR, TN and KY, which may predate certification).
 - Edison's expected vote in 2020 and AP's in 2026 are similar but not the same product.
 
-**Next.**
+**So what.** Calibrated, a public model explains much of Kalshi's confidence after the flip, but the comparison still rests on one race. The next step therefore goes broad (Round 10) instead of refining the model.
+
+**Next** (as written at the time; not done).
 - Repeat the calibration on a non-COVID cycle (2022 midterms or 2018, if NYT captures exist) to separate a normal late-ballot lean from 2020's mail effect.
 - Then rerun the hierarchical and conformal models with calibrated errors.
 
@@ -819,6 +907,8 @@ By the favourite's price, pooled, poll close:
    - The turnout market implied ~150k remaining votes where AP's public number implied ~199k (actual 207k). That's an underestimate of the denominator of about a quarter, enough to turn a ~15-point needed margin into a ~20-point one.
    - The market's error looks like underuse of public information, not a lack of it.
 
+*What happened next (2026-12-27 note): the sections below followed the model-rebuilding items in this list rather than broadening the five takeaways above. POSTMORTEM.md explains why that was a drift. Of what follows, only the 7-race lead-lag and the PA ballot-type results reach the report.*
+
 **With more cycles I would:**
 - **Rebuild the MS winner-market test as a two-input model.** Write P(Colom) as f(turnout belief, remaining lean), and estimate what turnout figure the winner price *implied* at each update. Then check whether it matched the turnout market or AP. That directly tests "the market priced in a low denominator".
 - **Extend turnout and margin calibration to the 2024 and 2022 Polymarket markets**, separating microstructure (overround, stale quotes) from belief with order-book snapshots where available.
@@ -826,6 +916,8 @@ By the favourite's price, pooled, poll close:
 - **Test the 2020-calibrated Tier 1 on a non-COVID cycle (2022)**, to separate a normal late-ballot lean from the 2020 mail effect (Round 9's open caveat).
 
 ## Close-race comparison: the Mississippi methodology on the 10 closest contested races (`xclose.py`, historical)
+
+**Why this step.** Rounds 9–18 tested market behaviour broadly. The project's original question, whether the market leads a public county model, still rested on Mississippi alone. This section runs the same three MS models, unchanged, on the 10 closest 2026 races.
 
 ### Step 1. Shortlist and swaps
 
@@ -940,6 +1032,8 @@ Differences, fixed in advance:
    - MS (Election Day first, late absentee tail) is a state where the county-lean assumption roughly holds. That makes its model–market gap more informative than the gaps in FL, NE or ME.
 4. **Data latency.** In TX, Kalshi moved from 40% to 77% about 10 minutes *before* civicAPI's first count. civicAPI lags AP's feed, so these comparisons slightly flatter the market.
 
+**So what.** A gap between model and market is not evidence by itself, because the models fail where counting order is structured by ballot type. That points to a race where ballot type is visible, and to a year other than 2026.
+
 ### Information-update ticker strip (`ticker.py`, `ms_ticker.py`, `xclose.py`)
 
 Every models-vs-Kalshi plot now has a thin strip under each probability panel. It marks each time new public information entered the models (or was published alongside them), one row per source:
@@ -966,6 +1060,10 @@ The strip replaces the small update ticks that sat at the bottom of each panel. 
   - redrew the MS figures in the testbed from the saved model output (`../data/ms_models_by_update.csv`, read only) with the fix and the ticker: `probe2/plots/ms_models_vs_kalshi_ticker.png` and `probe2/plots/ms_model_simple_vs_kalshi_ticker.png`.
 
 ## A different year: Pennsylvania president 2024, models vs Kalshi (`diffyear.py`, historical, state-level only)
+
+*Superseded by the next two sections, which use county counts. Kept because it first showed the mail-first failure in PA.*
+
+**Why this step.** All 10 close races are from 2026, one national draw, and the failures point to ballot-type order. Pennsylvania 2024 is a different year and the textbook mail-first state.
 
 **Is an honest non-2026 version possible?** Yes, at **state level**. No public 2024 *county* time series exists (see the close-race shortlist above), but a timestamped state count feed does.
 - **Correction (2026-12-03):** a 2024 county time series does exist for PA: Wayback captured the PA Dept. of State results API (`GetCountyBreak`, President) 51 times on election night. The county-model test using it is in the next section.
@@ -1009,6 +1107,10 @@ The two state-level models:
 
 
 ## PA 2024 with the county models: is the conformal edge over Kalshi real? (`pa2024_robust.py`, historical)
+
+*Superseded: the next section shows the conformal edge here was overconfidence.*
+
+**Why this step.** The state-level PA test couldn't run the county models. A county time series then turned up on Wayback, so the county models could be tested in a different year.
 
 **Data.** The PA Dept. of State results site was archived by the Wayback Machine 51 times on election night, from 7:45pm to 3:47am ET. That gives 47 captures with new numbers, each with every county's votes per candidate. The site gives **no % reporting** and no update time. So:
 - a county's expected total is its 2020 turnout scaled to AP's expected statewide vote at that time;
@@ -1068,6 +1170,8 @@ This is consistent with the core hypothesis in a weak form. In PA 2024 the marke
 
 
 ## Fixing the conformal model's overconfidence, tested on 12 races (`conformal_fix.py`, historical)
+
+**Why this step.** In PA the conformal model's 90% intervals missed the truth for most of the night. Before reading anything into "model beat Kalshi", its uncertainty had to be made honest.
 
 **Diagnosis.** Conformal regression's sd had two parts:
 1. county-level noise, from conformal leave-one-out residual quantiles;
@@ -1181,7 +1285,9 @@ The 2020 archive starts late in the night, so nearly all its partial readings ar
 
 ## Encompassing test: does Kalshi know the final margin better than the public county model? (`encompass.py`, historical)
 
-This is the README's planned encompassing test, run on the **final margin**: 341 updates in 7 races with Kalshi trading. A margin test is used because win/lose gives only 7 independent outcomes.
+**Why this step.** The README planned this test from the start. An *encompassing test* asks whether, given the model's forecast, the market's forecast adds anything (and vice versa): regress the outcome on both and see which keeps weight.
+
+It is run here on the **final margin**: 341 updates in 7 races with Kalshi trading. A margin test is used because win/lose gives only 7 independent outcomes.
 
 At each update: truth z = final margin / model sd; model z = projection / sd; Kalshi z = Φ⁻¹(price). Regress truth = a + b·model + c·Kalshi. Errors are clustered by race, and p-values come from a wild cluster bootstrap over all 128 sign patterns of the 7 races (so the smallest possible p is 2/128 = 0.016).
 
@@ -1197,6 +1303,8 @@ At each update: truth z = final margin / model sd; model z = projection / sd; Ka
 - Kalshi prices only *who wins*, not the margin. Once a race is effectively decided, the price sits near 0 or 1 (capped here at z = ±2.6) and carries no margin information. So a margin test structurally favours the model.
 - On *who wins* (Brier / log loss, previous sections), Kalshi was more confident and right in IA, SC, KS, NE and MI.
 - Together: **the market knows the winner earlier and more confidently, but has no detectable extra information about the size of the margin beyond the public count.** That is what the core hypothesis predicts if traders process public information fast, rather than trading on private information.
+
+**Later status.** The diagnosis at the end of this file judged that a margin test structurally favours the model, so this result is not cited as evidence.
 
 Outputs: `plots/encompass.png`, `probe2/encompass_fits.csv`.
 
@@ -1319,3 +1427,5 @@ Outputs: `plots/ballot_type_pa.png`, `probe2/ballot_type_pa_by_update.csv`, `pro
 The lag was market-wide, and professionals shared it, though Kalshi's was the longest. The report presents PA as an illustration, not a measured market failure. We can't separate under-reaction from rational distrust of a new model.
 
 Caveat: the trade pull may be incomplete (8,457 trades over the market's lifetime).
+
+**So what.** remaining_vote stops here. Its conclusion: election-night markets are *fast but timid*. They are quick on the visible count, slow on structural information (ballot type, late ballots), and they move only about halfway toward the national swing. The question of whether that timidity is a general trait of political crowds moved to [`../../crowd_beliefs/`](../../crowd_beliefs/).

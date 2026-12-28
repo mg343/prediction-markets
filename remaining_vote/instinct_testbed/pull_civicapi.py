@@ -1,3 +1,4 @@
+# Step: Rounds 2-3: county count snapshots, the series every later comparison is built on. Writes probe2/civicapi/snap_<id>/ and series_<id>.csv. Status: data.  Index: SCRIPTS.md
 """Download every civicAPI history snapshot for a race id; write raw JSON + tidy county CSV."""
 import json,sys,time,os,csv,urllib.request,urllib.parse,urllib.error
 B="https://civicapi.org/api/v2/race"

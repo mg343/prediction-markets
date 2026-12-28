@@ -1,3 +1,4 @@
+# Step: Two-way lead-lag on 7 races: the model catches up to Kalshi. Status: current, in report.  Index: SCRIPTS.md
 """Two-way lead-lag on 7 races: does Kalshi chase the best public county model, or does the model catch up to Kalshi?
 
 The README's core hypothesis allows "a short lag for traders to react". The encompassing test (encompass.py) found

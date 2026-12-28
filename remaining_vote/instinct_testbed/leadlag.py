@@ -1,3 +1,4 @@
+# Step: Round 8: did Kalshi move before or after each MS count update? Status: current for MS; panel version is leadlag_panel.py.  Index: SCRIPTS.md
 """Lead/lag: does Kalshi move before or after each civicAPI count update?
 
 "News" in a count update = how much it moved the public models' P(Colom wins): the change in the average of the three

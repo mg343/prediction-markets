@@ -1,3 +1,4 @@
+# Step: Rounds 2-3: Kalshi serves old trades from a separate endpoint; this merges them so trade files are complete. Status: data.  Index: SCRIPTS.md
 """Merge Kalshi /historical/trades (pre-cutoff) with live /markets/trades file; dedupe by trade_id."""
 import json,sys,time,urllib.request,urllib.error
 B="https://api.elections.kalshi.com/trade-api/v2"

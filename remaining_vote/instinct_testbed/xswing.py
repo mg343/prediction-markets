@@ -1,3 +1,4 @@
+# Step: Round 15: out-of-sample cross-market swing rule. Status: current.  Index: SCRIPTS.md
 """Can a public cross-market rule beat the market at a state's poll close? (historical, out of sample across years)
 
 The one market inefficiency that replicated in both 2024 and 2026 (Rounds 11-12): before their own count starts,

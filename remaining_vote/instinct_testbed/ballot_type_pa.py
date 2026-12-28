@@ -1,3 +1,4 @@
+# Step: Ballot-type model, PA 2024: led markets by 1.5-3 h after 9:40pm. Status: current, in report.  Index: SCRIPTS.md
 """A ballot-type-aware public model for Pennsylvania 2024, and whether it removes Kalshi's lead.
 
 The 7-race lead-lag (leadlag_panel.py) found that the best public county model catches up to Kalshi, not the reverse.

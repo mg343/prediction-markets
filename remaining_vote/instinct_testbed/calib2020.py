@@ -1,3 +1,4 @@
+# Step: Round 9: calibrate the county model's error sizes on 2020 replays. Status: current.  Index: SCRIPTS.md
 """Calibrate the Tier 1 baseline on a past election night (2020), then apply it to MS 2026.
 
 Why: every error size in our public models is hand-set (Tier 1: 0.10 statewide, 0.15 per county), and the models

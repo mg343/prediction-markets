@@ -1,3 +1,4 @@
+# Step: Round 18: turnout markets vs AP expected vote. Status: current.  Index: SCRIPTS.md
 """Does the market know the denominator? Polymarket turnout markets vs AP's expected vote (2026, historical)
 
 The whole remaining-vote question rests on one number: how many votes will there be in total. AP publishes an

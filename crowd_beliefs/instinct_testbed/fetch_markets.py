@@ -1,3 +1,4 @@
+# Step: All questions: the market universe. Status: data, current.  Index: SCRIPTS.md
 """List every settled Kalshi market in the Politics and Elections categories (one row per market).
 
 Kalshi splits settled markets between /historical/markets (settled before the cutoff, mid-Nov 2026) and /markets

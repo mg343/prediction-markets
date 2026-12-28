@@ -1,3 +1,4 @@
+# Step: Round 1 (data feasibility): first pull of MS Senate trades and 1/60/1440-min candles from Kalshi's public API, to see what price data exists. Writes trades_<ticker>.json and candles_<ticker>_<p>m.json. Status: data.  Index: SCRIPTS.md
 import json,time,urllib.request,urllib.error,sys
 B="https://api.elections.kalshi.com/trade-api/v2"
 def get(path):

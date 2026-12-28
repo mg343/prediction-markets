@@ -1,3 +1,4 @@
+# Step: Close-race comparison (Phase 3): the MS models on the 10 closest 2026 races. Status: current.  Index: SCRIPTS.md
 """The Mississippi methodology on the 10 closest contested 2026 Senate/governor races with Kalshi markets (historical).
 
 For each race, the three public models from ../models.py (simple county model, hierarchical Bayesian swing model,

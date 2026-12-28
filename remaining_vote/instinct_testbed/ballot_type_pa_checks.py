@@ -1,3 +1,4 @@
+# Step: Sensitivity and crossing times for ballot_type_pa.py. Status: current, in report.  Index: SCRIPTS.md
 """Checks for ballot_type_pa.py: all 48 captures to the AP call, sensitivity to the hand-set settings, the split at
 9:40pm ET (about 20% of Election Day votes in), and first time each of model / Kalshi fell below 10% and 5% Harris.
 Writes probe2/ballot_type_pa_allcaptures.csv.  Usage: .venv/bin/python ballot_type_pa_checks.py

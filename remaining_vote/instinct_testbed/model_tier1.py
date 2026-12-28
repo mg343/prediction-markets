@@ -1,3 +1,4 @@
+# Step: Round 7: first public county model vs Kalshi (late ballots explain the gap). Status: superseded by ../models.py.  Index: SCRIPTS.md
 """Tier 1 (first-principles, county-by-county) remaining-vote model for MS Senate 2026, run on every row of
 probe2/ms_grid_10min.csv up to the Kalshi close, and compared with the Kalshi price.
 

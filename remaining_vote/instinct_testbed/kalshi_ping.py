@@ -1,3 +1,4 @@
+# Step: Round 1 (data feasibility): one-off API connectivity check. Status: tool.  Index: SCRIPTS.md
 """One read-only, unauthenticated GET to the public Kalshi API (connectivity test).
 Fetches 1-minute candles for SENATEMS-26-D around the 12:56am ET count flip (05:50-05:58 UTC Nov 4 2026).
 Usage: python3 kalshi_ping.py   (writes nothing; prints endpoint, status, latency, sample rows)"""

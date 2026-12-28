@@ -1,3 +1,4 @@
+# Step: PA 2024 at state level. Status: superseded by pa2024_robust.py and conformal_fix.py.  Index: SCRIPTS.md
 """A different year: Pennsylvania president 2024 (Trump +1.7), public models vs Kalshi, STATE-LEVEL ONLY (historical).
 
 Why this race: the tipping-point state; the most-traded Kalshi 2024 state market on the night (PRESPARTYPA-24, ~$1.7M

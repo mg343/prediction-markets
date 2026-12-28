@@ -1,3 +1,4 @@
+# Step: Ticker strip: MS figure redrawn with corrected NYT stars. Status: tool.  Index: SCRIPTS.md
 """Mississippi models-vs-Kalshi plot with the information-update ticker strip and corrected NYT stars (testbed copy).
 
 The main-folder plot (../plots/ms_models_vs_kalshi.png) is left as is. This redraws the same figure from the saved model

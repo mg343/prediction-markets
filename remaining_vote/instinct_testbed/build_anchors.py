@@ -1,3 +1,4 @@
+# Step: Round 6: NYT/AP captures as an independent check on civicAPI. Status: data.  Index: SCRIPTS.md
 """Parse the 12 archived NYT/AP Wayback captures of the MS Senate race into a cross-check ANCHOR layer.
 
 Three clocks kept separate for every anchor:

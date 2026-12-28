@@ -1,3 +1,4 @@
+# Step: Round 11: do markets learn the national swing from other states? Status: current, in report.  Index: SCRIPTS.md
 """Cross-market learning: do election markets resolve on OTHER states' votes before their own count starts?
 
 Polls close in waves (7pm ET to midnight). A market for a late-closing state sees hours of results from other

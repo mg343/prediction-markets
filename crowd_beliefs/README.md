@@ -4,11 +4,19 @@
 
 *Kalshi election "who wins" contracts, priced one week before election day.*
 - *Left: how often contracts at each price actually resolved YES. The dotted diagonal is perfect calibration.*
-- *Right: the calibration slope b (1 = calibrated, above 1 = timid: favourites underpriced, long shots overpriced), with 95% event-cluster intervals.*
+- *Right: the calibration slope b, one number for how well prices match outcomes. b = 1: a 70¢ contract wins about 70% of the time. Above 1 = timid: prices are squeezed toward 50¢, so favourites are underpriced and long shots overpriced. Bars are 95% intervals that treat contracts from the same election event as one unit ("event-cluster").*
 
 *US primaries and foreign elections sit on the diagonal. Only US general elections (Democrat vs Republican) are timid, and their 2026 miss followed that year's national swing. Made by [`partisan.py`](instinct_testbed/partisan.py) (Question 1 below).*
 
 What do prediction-market prices actually measure: what a crowd honestly believes about the world, or those beliefs bent by human psychology and by the market's own plumbing?
+
+## The arc so far
+
+This project grew out of [`remaining_vote`](../remaining_vote/), which found election-night markets *fast but timid*: favourites underpriced, and only about half of the national swing priced in. Published work says political markets are timid in general, but not why. We test explanations one at a time. Full designs are below; numbers are in [`instinct_testbed/FINDINGS.md`](instinct_testbed/FINDINGS.md); the plain-language version is in [`../STORY.md`](../STORY.md).
+
+1. **Q1: is it partisanship?** *Why:* the most natural explanation about people is that they bet with their hearts. *How:* compare calibration (the slope b) in US general elections (Democrat vs Republican) with US primaries and foreign elections, where no two-party identity is at stake. *Result:* primaries (b = 0.92) and foreign elections (0.95) are calibrated; only US general elections are timid (1.74). A first run said otherwise, but a review found a timing bug that made even a simulated, perfectly calibrated market look timid. *Meaning:* partisanship can't be separated from the one shared national swing, because only general elections have both. The 2026 miss was one-sided toward the swing party. That raised Q2.
+2. **Q2: do traders miss that races are linked?** *Why:* if the miss follows a shared swing, maybe traders price each race as if it were independent (a bias known from the lab). *How:* compare the spread of the national House seat-count market with the spread implied by the district markets if races were independent. *Result:* the seat market was about 3 times wider (variance about 10 times larger). Traders do price the link. *Meaning:* the crowd sees that races move together but underestimates *how far* the shared swing goes. That raised Q3.
+3. **Q3 (designed, not yet run): does national news reach every linked market at once?** *Why:* if the crowd underestimates the swing, perhaps national news is priced where attention is (the big headline markets) and seeps slowly into thin linked ones. One event (4 Nov 2025) looks like this. *How:* across 20–30 dated news events, measure how much of each linked market's move arrives after the news window. A fully up-to-date market says zero. *Meaning either way:* a positive answer is limited attention, shown with real money; zero says the timidity is about price levels, not slow news.
 
 ## Background
 
@@ -49,9 +57,11 @@ A contrarian review (in [`instinct_testbed/REVIEW.md`](instinct_testbed/REVIEW.m
 
 What is *not* known is **why political crowds are timid**. That is the question below.
 
-### Question 1: is partisanship what makes political crowds timid? *(done: no; see result below)*
+### Question 1: is partisanship what makes political crowds timid? *(done: H1 not accepted; only US general elections are timid, see result below)*
 
 **Question.** Political markets price favourites too low and long shots too high. Is that because people have a side?
+
+*The measure.* The calibration slope b comes from regressing whether each contract won on its price, both on the log-odds scale. b = 1 means prices match outcomes; b > 1 means prices sit too close to 50¢ (timid); b < 1 means too extreme.
 
 **The comparison.** Three groups of contracts of the same kind ("who wins this election?"), differing in how much US partisan identity is at stake:
 
@@ -80,7 +90,7 @@ Groups are assigned by a fixed keyword rule on the market title, written before 
 5. **Stale prices.** *Check:* use the bid/ask midpoint only when both are quoted, with no fallback to old trades.
 
 **Decision rule.**
-- **Primary test:** b(general) − b(primary) and b(general) − b(foreign), each at 1 week before the outcome became clear. Each needs a 95% event-cluster bootstrap interval above 0.
+- **Primary test:** b(general) − b(primary) and b(general) − b(foreign), each at 1 week before the outcome became clear. Each needs a 95% event-cluster bootstrap interval above 0 (resampling whole election events, so contracts on the same event don't count as independent evidence).
 - **H1 is accepted** only if both differences pass, the 1-month horizon has the same sign, and checks 1 and 2 hold.
 
 **Result (corrected 2026-12-27).** The first run's timing anchor was biased: it made even a simulated, perfectly calibrated market look timid. With an outcome-blind anchor:
@@ -142,7 +152,7 @@ Measure: **R = variance of the seat total implied by the seat-count market ÷ va
 
 This is one event, and it has confounds (Maine had race-specific news), so it is a puzzle, not a finding.
 
-**Key observation (why prediction markets are the right tool).** One national shock hits hundreds of contracts whose exposure is known in advance: a pro-Democratic surprise should raise every Democratic contract's probability, on a probit scale, by about the same amount, at once.
+**Key observation (why prediction markets are the right tool).** One national shock hits hundreds of contracts whose exposure is known in advance: a pro-Democratic surprise should raise every Democratic contract's probability by about the same amount, at once, on a probit scale (probabilities converted to standard-normal units, so that a move from 50¢ to 60¢ and one from 90¢ to 95¢ can be compared as shifts in the underlying vote margin).
 - Each news event can be measured in the market's own units. Kalshi's special-election margin markets give the expected result just before polls close.
 - Contracts settle within months, and Kalshi pays interest on open positions, so neither risk premia nor carrying costs can explain drift.
 - In stock markets, news about linked firms is known to arrive late (Cohen & Frazzini, 2008), but there the links are inferred and risk muddies everything. Here the links are explicit.
@@ -176,15 +186,21 @@ This is one event, and it has confounds (Maine had race-specific news), so it is
 4. **Structural events** (Prop 50 changes House seats, not Senate seats). *Check:* the primary sample is events with no structural content. Pair House control with district markets and Senate control with Senate races.
 
 **Decision rule.**
-- **Primary test:** γ at +7 days, with a wild cluster bootstrap over events.
+- **Primary test:** γ at +7 days, with a wild cluster bootstrap over events (a resampling method that gives honest intervals when there are only a few dozen independent events).
 - **H1** if the 95% interval is above 0, the placebo interval covers 0, *and* the tradeable-price version has the same sign.
-- **H0** if the interval covers 0 *and* its upper bound is below 0.15, which rules out more than about a seventh of the move arriving late.
+- **H0** if the interval covers 0 *and* its upper bound is below 0.20, which rules out more than about a fifth of the move arriving late. *(Amended from 0.15 after the simulated null below, before any real data: with 25 events, 0.15 left a truly up-to-date market "inconclusive" about 40% of the time.)*
 - **Otherwise, inconclusive.**
 - 1-day and 14-day windows are reported as sensitivity checks.
 
 **Simulated null (run before any real analysis).** Build a synthetic market that is up to date by construction: a national random walk with jumps on the real event dates, race margins equal to their own mean plus national swing plus local noise, and prices equal to the exact win probabilities. Add 1¢ ticks, spreads and sparse trading matched to the real zero-volume rate. Then run the full pipeline:
 - The tradeable-price γ must come out ≈ 0. The midpoint γ shows how much staleness alone produces.
 - Inject 50% delayed diffusion and confirm the pipeline recovers about 0.5 with ~20 events. That gives the test's power.
+
+**Simulated null: done** ([`diffusion_sim.py`](instinct_testbed/diffusion_sim.py), 300 synthetic studies of 25 events × 20 linked markets each).
+- **The quick measurement is badly biased.** On a market that is up to date by construction, forward-filling thin markets' hourly prices produces γ ≈ 0.61: it "finds" that 60% of the news arrives late when none does. Thin markets simply don't print a price every hour.
+- **The clean measurement works.** Using only hours with a real printed price, it gives γ ≈ 0.00 when markets are up to date (false alarm rate 5%), and γ ≈ 0.46 when half the news truly arrives late (true value 0.5; detected in essentially every study).
+- **The real analysis therefore uses only printed prices, never forward-filled ones.**
+- **The motivating puzzle survives this correction.** On 4 November 2025, the clean measurement gives the same post-news drift for the linked markets as the quick one (+0.026 vs +0.027 probit). The moves are small (about 1¢) and in thin markets, so it is still only a puzzle.
 
 **Feasibility (checked).**
 - Hourly candles for settled Kalshi markets are available (`/historical/markets/{ticker}/candlesticks?period_interval=60`).
@@ -208,6 +224,8 @@ This is one event, and it has confounds (Maine had race-specific news), so it is
 
 
 ## Where this comes from
+
+*(Also summarised in "The arc so far" above.)*
 
 This project grew out of [`remaining_vote`](../remaining_vote/), which asked whether election-night prices were explained by the public vote count. Its most general findings were about behaviour, not counting:
 - favourites lost about a third as often as their prices implied, in both 2024 and 2026;

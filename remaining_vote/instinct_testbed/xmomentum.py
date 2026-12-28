@@ -1,3 +1,4 @@
+# Step: Round 14: momentum vs reversal within each market. Status: current.  Index: SCRIPTS.md
 """Do election-night prices under-react (momentum) or over-react (reversal) to news? (historical, no orders)
 
 Rounds 11 and 13 point to under-reaction: markets moved only ~45% of the way on the national swing, and favourites

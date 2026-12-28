@@ -1,3 +1,4 @@
+# Step: Ticker strip: plotting helper imported by the models-vs-Kalshi plots. Status: tool.  Index: SCRIPTS.md
 """Information-update ticker strip for the models-vs-Kalshi plots.
 
 A thin strip under each probability panel marks every timestamp at which new public information entered the models

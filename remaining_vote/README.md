@@ -2,15 +2,31 @@
 
 ![Mississippi Senate 2026, election night: public models vs Kalshi at each count update](plots/ms_models_vs_kalshi.png)
 
-*Mississippi Senate 2026, election night. Green: Kalshi's chance that Colom wins. Other lines: three public models' P(Colom wins), recomputed at every count update (ticks) from what was public then; stars: NYT's live model as published. Background bars: each candidate's share of votes counted. Made by [`models.py`](models.py) (see part 9 below). The raw data view is [`plots/ms_data_overview_night.png`](plots/ms_data_overview_night.png), made by [`data.py`](data.py).*
+*Mississippi Senate 2026, election night. Green: Kalshi's chance that Colom wins. Other lines: three public models' P(Colom wins), recomputed at every count update (ticks) from what was public then; stars: NYT's live model as published (*these two stars show the Hyde-Smith side by mistake; NYT's own P(Colom) was about 25% and 38%, see the close-race section of [`instinct_testbed/FINDINGS.md`](instinct_testbed/FINDINGS.md)*). Background bars: each candidate's share of votes counted. Made by [`models.py`](models.py) (see part 9 below). The raw data view is [`plots/ms_data_overview_night.png`](plots/ms_data_overview_night.png), made by [`data.py`](data.py).*
 
 How much of a single market's election-night confidence comes from public information (the structure of the uncounted vote), and how much comes from information beyond it?
 
 *A project in the Sethi lab. Thanks to Andrew Gelman for early discussion of the idea.*
 
+## Where this ended up (status: finished)
+
+This README is the original design plus the first Mississippi steps. The project then went broad (143 races, two years) and finished. In brief:
+
+- **Why:** a 65-vote lead priced at 92% looks like either clairvoyance or overconfidence. Prediction markets let us test which, because on election night the outcome is already fixed, prices are timestamped to the minute, and what the public count implied can be computed at every update.
+- **What we found:** election-night markets are **fast but timid**.
+  - *Fast:* a public county model catches up to the market (40% of the gap closes within 15 minutes, 86% within 2 hours), not the other way round. In liquid 2026 markets, prices settle a median of about 2 hours before the AP call.
+  - *Timid:* favourites win more often than their prices say, in both 2024 and 2026. Before their own count, markets move only about 40–45% of the way toward the national swing. In Pennsylvania 2024, a simple model that knew which ballots were left (mail vs. Election Day) called the race 1.5–3 hours before the markets.
+- **What we did not show:** any private information. Nothing observed requires it.
+- **Not done:** the hypotheses and decision rules were not written down before the data were examined, and no simulated "no-effect" check was run. That is why the later work drifted into model building ([`instinct_testbed/POSTMORTEM.md`](instinct_testbed/POSTMORTEM.md)).
+- **What it led to:** is timidity a general trait of political crowds, beyond election night? That is [`../crowd_beliefs/`](../crowd_beliefs/).
+
+**Where to read:** [`../STORY.md`](../STORY.md) (plain-language arc), [`report/report.pdf`](report/report.pdf) (short paper), [`instinct_testbed/FINDINGS.md`](instinct_testbed/FINDINGS.md) (every step, with an arc map at the top), [`instinct_testbed/SCRIPTS.md`](instinct_testbed/SCRIPTS.md) (which script does what).
+
+**What already exists.** Most tests of prediction-market accuracy compare prices with outcomes weeks or months later (Wolfers & Zitzewitz 2004; Snowberg & Wolfers 2010; Page & Clemen 2013). Election night is different: the state of the world already exists, and the benchmark can be computed at every count update.
+
 ## Background
 
-On election night this year, the Mississippi Senate race was as close as a race gets. With 95.6% of the vote counted, Scott Colom had 462,857 votes and Cindy Hyde-Smith had 462,792, a gap of 65 votes out of more than 925,000. Roughly 40,000 votes were still uncounted, hundreds of times the margin. News trackers called it too close to call. Kalshi had Colom at 92%.
+The day after the election this year, the Mississippi Senate race was still as close as a race gets. With 95.6% of the vote counted, Scott Colom had 462,857 votes and Cindy Hyde-Smith had 462,792, a gap of 65 votes out of more than 925,000. Roughly 40,000 votes were still uncounted, hundreds of times the margin. News trackers called it too close to call. Kalshi had Colom at about 90% (89% at the 12:42pm ET update; it had reached 92% that morning).
 
 At first glance, those two views contradict each other. If you treat the remaining 40,000 votes as a random handful from the state, they should split almost exactly like the votes already counted, and a 65-vote lead is a coin flip. So why would anyone pay 92 cents for a Colom win?
 
@@ -127,7 +143,7 @@ Metrics:
 - **Lead/lag.** Two ways of asking who moved first:
   - an *event study* around each count update: did the price move *before* the update (anticipation, suggesting the market knew what was coming) or *after* it (fast processing of public news)?
   - *cross-correlation* of the two series, finding the time shift at which they agree best.
-- **Accuracy.** Once outcomes are known, compute Brier score and log loss for the market and each model as a function of time before the race is called. This shows who was right and when.
+- **Accuracy.** Once outcomes are known, compute Brier score and log loss (two standard error scores for probability forecasts; lower is better) for the market and each model as a function of time before the race is called. This shows who was right and when.
 
 Before any of this, clean the price. Fees, the bid-ask spread, the favorite-longshot bias (long shots tend to be overpriced, favorites underpriced) and thin late-night liquidity all push the price away from a pure probability. Use the mid-price and carry the spread as an uncertainty band.
 
@@ -145,7 +161,7 @@ This is the second half of the picture. Suppose the county model says 70% and Ka
 The job is to separate these. Ways to quantify private information:
 
 - **Public envelope.** Shade the range spanned by the reasonable public models. If the market sits inside it, there's no evidence of private information: the market just picked a point within the public range.
-- **Encompassing test.** Regress the outcome on logit(model) and logit(market) together, pooled over races and timestamps with errors clustered by race (in the style of Fair–Shiller). If the market gets weight beyond the model, it contains information the public models don't. If all the weight goes to the model, the market's deviations were noise.
+- **Encompassing test** (does one forecast add anything once you know the other?). Regress the outcome on logit(model) and logit(market) together, pooled over races and timestamps with errors clustered by race (in the style of Fair–Shiller). If the market gets weight beyond the model, it contains information the public models don't. If all the weight goes to the model, the market's deviations were noise.
 - **Information in bits.** Compute the market's log score minus that of the best public model, averaged over races. This turns "how much private information" into a number: bits of extra information per race. It's a natural unit for comparing races and markets.
 - **Does the gap predict the next batch?** If the market − model gap at time *t* predicts which way the next count update leans, the market knew something about the ballots before they were published. If it doesn't, the gap is noise.
 - **Information vs. overconfidence.** When the market is more confident than the model, does the favorite win at the *market's* implied rate or at the *model's*? Pooled across races, this is a calibration test on Δ = market − model. Winning at the market's rate means the extra confidence was earned; winning at the model's rate means it was overconfidence.
@@ -185,6 +201,8 @@ One race can't settle any of this. With dozens of close races across several ele
 7. **Cross-race scatter.** Gap size or bits of extra information vs. market volume or trader count. This answers the market-structure question.
 
 ## Progress so far (Mississippi)
+
+*These are the first steps, on one race. Everything after part 9 is in [`instinct_testbed/FINDINGS.md`](instinct_testbed/FINDINGS.md).*
 
 **1. Finding the data.**
 - **Counts:** [civicAPI](https://civicapi.org) has 175 county-level snapshots from 9:52pm Nov 3 to Nov 16. Each time is when civicAPI first saw a change, 0–5 min after the source.
@@ -233,7 +251,7 @@ One race can't settle any of this. With dozens of close races across several ele
 The actual result was Colom +8,031.
 
 - **How to read the cells.** Each is the model's **P(Colom wins)**, in the same units as Kalshi: the contract pays $1 if Colom wins, so 60¢ means about a 60% chance. Kalshi's price says nothing about the size of the win.
-  - The model first projects a final margin M (in parentheses), with an uncertainty sd. Then P = Φ(M/sd).
+  - The model first projects a final margin M (in parentheses), with an uncertainty sd. Then P = Φ(M/sd), the chance that a normal error of that size leaves the margin above zero.
   - With no late ballots, the votes still out in partly counted counties lean Republican, so the model projects a narrow Colom loss.
   - Even 1% of late ballots at the 2020 lean flips the projection.
 - **After Colom leads:** matching Kalshi needs late ballots of only 0.9–2.3% of the count. The real figure was 2.9%, so the market was, if anything, cautious.
@@ -262,8 +280,8 @@ At every count update (and whenever AP's expected total vote changes), each mode
   - Late ballots lean 2020-style (+0.17 bluer than the county's count).
 - **The three models:**
   1. **Simple county model:** what is left in a county leans like what has been counted there.
-  2. **Hierarchical Bayesian swing model:** multilevel, with partial pooling. A county's partial count is a noisy reading of its final share, so it is shrunk toward a regression on 2024 and 2020 results. The noise size is fixed from 2020; the county spread is fit by empirical Bayes at each update.
-  3. **Conformal regression, the Washington Post live model's approach:** it learns from fully counted counties, predicts the rest as whole counties, and sizes its errors from leave-one-out residuals.
+  2. **Hierarchical Bayesian swing model:** multilevel, with partial pooling. A county's partial count is a noisy reading of its final share, so it is shrunk toward a regression on 2024 and 2020 results. The noise size is fixed from 2020; the county spread is estimated from the data at each update (empirical Bayes).
+  3. **Conformal regression, the Washington Post live model's approach:** it learns from fully counted counties, predicts the rest as whole counties, and sizes its errors from how wrong it is on each counted county when that county is left out of the fit.
 
 Average P(Colom wins) at each update, against Kalshi five minutes later:
 
@@ -273,7 +291,9 @@ Average P(Colom wins) at each update, against Kalshi five minutes later:
 | Simple | 47% (gap 32 pts) | 70% (gap 14) |
 | Hierarchical | 25% (gap 14) | 70% (gap 13) |
 | Conformal (WaPo-style) | 80% (gap 65) | 76% (gap 8) |
-| NYT live model, as published | 79% and 75% (10:28pm, 10:50pm) | 62% (last run, 3am) |
+| NYT live model, as published | 79% and 75% (10:28pm, 10:50pm)† | 62% (last run, 3am)† |
+
+† *Later correction: these NYT figures are the Hyde-Smith side. NYT's own P(Colom) was about 21–25% before the flip and 38% at 3am (FINDINGS, close-race section). The NYT comparisons in the bullets below should be read with that in mind; the three models and Kalshi are unaffected.*
 
 - **There is no single "public model".** On the same counts, the models differ by up to 60 points before the flip, far more than the resampling bands. So a one-to-one test depends on which model smart money is assumed to use.
 - **Before the flip, Kalshi sat near the most cautious model (hierarchical) and far below the NYT's live model,** which had Colom around 77% while Kalshi had him around 10%.
@@ -298,6 +318,8 @@ Average P(Colom wins) at each update, against Kalshi five minutes later:
 Testbed code and full notes are in [`instinct_testbed/`](instinct_testbed/) (`FINDINGS.md`; earlier models are `model_tier1.py` and `hypothesis_test.py`).
 
 ## Open questions / to do
+
+*The original to-do list, kept for the record. Most items were done or dropped; see the arc map in [`instinct_testbed/FINDINGS.md`](instinct_testbed/FINDINGS.md).*
 
 - [ ] Survey live election-night models and confirm which publish code or archived outputs (Needle, WaPo, DDHQ).
 - [ ] Find timestamped county × vote-type results for Mississippi 2026, and check whether any archive has precinct-level data.

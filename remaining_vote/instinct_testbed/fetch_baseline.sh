@@ -1,4 +1,5 @@
 #!/bin/sh
+# Step: Round 7: pre-election county baseline. Status: data.  Index: SCRIPTS.md
 # Public 2024 county presidential results (no key), used as the Tier 1 pre-election baseline.
 # Source: https://github.com/tonmcg/US_County_Level_Election_Results_08-24
 mkdir -p probe2/baseline

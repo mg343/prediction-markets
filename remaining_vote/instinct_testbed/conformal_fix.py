@@ -1,3 +1,4 @@
+# Step: Honest uncertainty for the conformal model, 12 races. Status: current.  Index: SCRIPTS.md
 """Fix the conformal county model's overconfidence, and test the fix on every race we have (historical only).
 
 Problem (PA 2024, pa2024_robust.py): Conformal regression projected Trump +200-224k with sd ~35k for most of the night;

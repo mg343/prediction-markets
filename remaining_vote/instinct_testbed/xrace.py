@@ -1,3 +1,4 @@
+# Step: Round 10 (Phase 2): early resolution and favourite underpricing across 67 races. Status: current, in report.  Index: SCRIPTS.md
 """Across all 68 Kalshi 2026 Senate + governor markets: do election markets resolve before the official call, and is
 their election-night certainty reliable?
 

@@ -1,3 +1,4 @@
+# Step: Original Q1, abandoned (already answered, see REVIEW.md). partisan.py imports its fetch/fit functions, so keep it.  Index: SCRIPTS.md
 """Question 1: how do real-money crowds price political probabilities? (measure fixed in README.md)
 
 Universe: settled binary Kalshi markets, Politics + Elections, >= 1,000 contracts traded (data/markets.pkl).

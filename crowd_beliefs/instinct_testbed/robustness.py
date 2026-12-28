@@ -1,3 +1,4 @@
+# Step: Original Q1 checks, abandoned; results not reported.  Index: SCRIPTS.md
 """Question 1 decision rules and confound checks, exactly as written in crowd_beliefs/README.md (Experimental design).
 
 Reads the cached markets and daily candles (run calibration.py first). For each horizon:

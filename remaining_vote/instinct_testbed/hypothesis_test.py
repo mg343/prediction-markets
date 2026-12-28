@@ -1,3 +1,4 @@
+# Step: README part 7: county model plus a swept late-ballot size vs Kalshi. Status: superseded by ../models.py (README part 9).  Index: SCRIPTS.md
 """The core test: if smart money trades on public information, Kalshi's price should track a public model's P(win)
 at every discrete count update (allowing a small lag).
 

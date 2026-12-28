@@ -1,3 +1,4 @@
+# Step: Round 17: margin-of-victory markets. Status: current.  Index: SCRIPTS.md
 """Beyond who wins: are election markets coherent across contract types, and do they price the whole margin
 distribution well? (Polymarket 2026, historical)
 

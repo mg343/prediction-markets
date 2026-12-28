@@ -1,3 +1,4 @@
+# Step: Round 6: MS prices through market close (Nov 11). Status: data.  Index: SCRIPTS.md
 """Public Kalshi API (no auth): 1-min candles for SENATEMS-26-D from Nov 4 00:00 ET through Nov 17 00:00 ET
 (the market closed 2026-11-11 23:04:39 UTC, so data stops there). Chunks of 4000 minutes per request.
 Writes kalshi/candles_SENATEMS-26-D_ext_1m.json and kalshi/ext_pull_log.json (requests, status codes, gaps).

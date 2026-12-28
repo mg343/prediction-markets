@@ -1,3 +1,4 @@
+# Step: PA 2024 with county models. Its conformal edge turned out to be overconfidence. Status: superseded by conformal_fix.py.  Index: SCRIPTS.md
 """PA 2024: is "the conformal county model beat Kalshi" robust, and did Kalshi follow the public county models?
 
 Uses pa2024_core.py (testbed copy of ../pa2024_trump_graph.py: same loaders and models) and its cache kalshi/pa2024/. Everything here is historical.
