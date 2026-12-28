@@ -2,6 +2,8 @@
 
 *A running, plain-language account of what we asked, what we found, and why each step led to the next. It gets a new entry after each result. Details live in each project's README and FINDINGS.*
 
+**The question running through everything:** when people bet real money on elections, does the price use all the public information available, and if not, what kind of information does it miss?
+
 ---
 
 ## 1. The puzzle that started it (remaining_vote)
@@ -30,33 +32,38 @@ We rebuilt the model using the state's public file of returned mail ballots.
 
 *Honest caveats:* one race; the model was built after we knew the result; and early in the night (before 9:40pm) it was badly wrong while the market was right. Traders may reasonably have distrusted it. So this shows what public information *could* have done. It doesn't prove the market failed.
 
-## 4. Stepping back: why would markets be slow here?
+## 4. Widening out: what else do these markets get wrong?
 
-Across all the races, one pattern kept showing up. Markets are **quick on what's on the scoreboard** (the visible count) and **slow on what isn't** (the structure behind it):
-- They under-weighted which ballots were left (Pennsylvania), and how many late ballots would be added and how they'd lean (Mississippi: the market priced about a fifth of the late shift).
-- **Favourites were underpriced**: they won more often than their prices said, in both 2024 and 2026.
-- Markets moved only **about 40–45% of the way toward the year's national swing** before their own state's count began.
+Close races with minute-by-minute county data are rare, so these comparisons cover only a handful of races. To see what holds generally, we also took every Senate, governor and presidential-state market on Kalshi in 2024 and 2026, 143 races, and asked simple questions of all of them. Two patterns came back in both years, even though 2024 swung toward Republicans and 2026 toward Democrats:
+- **Favourites won more often than their prices said.** At poll close, prices implied that favourites would lose 13 times in 141 races. They lost 5 times. Fees and the cost of tying up money explain the gap above 95¢, but not between 50¢ and 95¢.
+- **News from other states got only halfway through.** Polls close in waves, so by the time a 9pm state starts counting, the early states have already shown which way the year is going. In 2026 every competitive late-closing market moved toward the Democrat before its own count, as it should, but only about 45% of the way the results would justify (42% in 2024, toward Republicans). Mississippi barely moved: Colom went from 14% to 16%.
 
-**Conclusion of remaining_vote: election-night markets are fast but *timid*.** They react quickly, but they hold prices too close to 50/50 when the information is structural.
+We summed up election night as **fast but timid**. Both words need care.
+- *Fast* means ahead of the AP call (a median of about 2 hours in liquid 2026 markets) and ahead of a county-level model. It does not mean ahead of the best public information: in Pennsylvania, a model that knew which ballots were left was faster.
+- *Timid* covers three observations that are not the same thing: slow use of information that takes work to process (ballot type in Pennsylvania, late ballots in Mississippi); a national swing only half passed on to later states; and underpriced favourites. Each rests on two cases: two races, or two election years. The first two races were also studied after the result was known.
 
-## 5. The pivot (crowd_beliefs): is timidity a general trait of crowds?
+*For someone reading the price on election night:* a 70–90% favourite is a little safer than it looks, and a late-closing state's price has probably not caught up with what the early states are showing.
 
-Election night is a few hours. Is the same timidity there in the months *before* an election? Published research says political prediction markets are timid in general. Nobody has shown why. We tested explanations one at a time.
+## 5. The pivot (crowd_beliefs): do political prices understate favourites all the time?
+
+Election night lasts a few hours. Most people meet prediction markets months earlier, in headlines like "Democrats 63% to win the House" (Kalshi's price at noon on 4 November 2025). Published research says political markets are timid in the calibration sense: prices sit too close to 50¢, so favourites are understated. If that is true all the time, every such headline is off. Nobody has shown why it happens, so we tested explanations one at a time.
 
 **Q1: is it partisanship (people betting with their hearts)?** We compared US general elections (Democrat vs Republican) with US primaries and foreign elections, where no two-party identity is at stake.
 - First run: foreign elections looked timid too, so partisanship seemed ruled out.
 - **A second review caught a measurement bug** that made even a perfectly calibrated simulated market look timid.
-- **Corrected:** primaries and foreign elections are **well calibrated**. Only US general elections are timid, and their 2026 miss lined up with that year's national swing toward Democrats.
+- **Corrected:** primaries and foreign elections are **well calibrated**: their prices matched how often contracts actually won. Only US general elections are off. A week before the 2026 election, Democratic favourites won 12 points more often than their prices said, while Republican favourites fell 6 points short.
 
-**Q2: do traders fail to see that races are linked?** No. The market for "how many House seats will Democrats win?" was about 3 times wider than it would be if races were independent. Traders knew races move together.
+So the answer to the pivot question is **no: political crowds are not timid in general.** The miss is confined to the one group whose races all ride the same national swing, and in 2026 it ran one way, toward the swing party. That looks less like prices squeezed toward 50¢ and more like **one national swing the market didn't fully price, spread across hundreds of races**, the same thing election night showed in miniature. Partisanship can't be told apart from the shared swing here, because only general elections have both. With about two election years, a crowd mistake also can't be told apart from an unlucky year.
 
-**Where that leaves us:** the crowd sees that races share a national swing. What it underestimates is **how big that swing will be**. That's the same thing election night showed.
+**Q2: did traders treat each race as if it stood alone?** If they had, the swing would surprise them race by race. On 27 October 2026 Kalshi's House seat market gave Democrats a 91% chance of a majority (218+) and 12% of 254 or more. Treating the 334 district markets as independent gives a seat count with a spread of about 4 seats; the seat market's spread was about 14. **Traders knew races move together.** Democrats won 258, beyond about the 90th percentile of the market's own range. That is a 1-in-10 outcome: consistent with a crowd that underestimated the swing, and also with a sensible crowd having a bad year. One outcome can't tell them apart.
+
+**Where that leaves us:** every test that scores prices against outcomes hits the same wall. There have been only about two national election draws, so wins and losses alone can't tell whether the crowd under-prices national swings or was unlucky. What we can do instead is watch how prices move when national news arrives, on dated days, many times. Election night already showed one case: news from early states got about halfway into later markets.
 
 ## 6. Where we're going
 
-**The thread:** prediction-market crowds are fast and sophisticated about visible, local information, and timid about big shared information (the national swing, ballot structure).
+**The thread so far:** prediction-market prices absorb local, visible information quickly. They seem to under-use information that is shared across many markets (a national swing) or that takes work to process (ballot structure). So far each claim rests on a handful of independent cases. The next question is the first one designed to get many.
 
-**Next question, made precise:** does national news reach every linked market at once? On 4 November 2025, Democrats won the NJ and Virginia governor races. Kalshi's House-control market jumped from 63.5¢ to 71.5¢ that night, but the 13 statewide 2026 Senate and governor markets barely moved, and about 60% of their eventual move came over the *next three days*. If that pattern holds across 20–30 dated events, the crowd prices news where attention is (the big headline market) and lets it seep slowly into the thin linked markets. That would be limited attention, shown with real money. The measure is how much of each move arrives after the news window (a fully up-to-date market says zero). The design is written and pre-registered in [`crowd_beliefs/README.md`](crowd_beliefs/README.md). Before touching real data, we tested the method on fake markets that are up to date by construction, and it caught a trap. Thin markets don't trade every hour, so the quick approach of carrying the last price forward "found" that 60% of the news arrived late in a fake market where none did. The clean approach, which uses only hours with a real trade, comes out at zero when it should and finds a real delay when one is planted. The 4 November puzzle still holds under the clean approach, so it is worth testing properly.
+**Next question, made precise:** does national news reach every linked market at once? On 4 November 2025, Democrats won the NJ and Virginia governor races. Kalshi's House-control market jumped from 63.5¢ to 71.5¢ that night, but the 13 statewide 2026 Senate and governor markets barely moved, and about 60% of their eventual move came over the *next three days*. If that pattern holds across 20–30 dated events, the crowd prices news where attention is (the big headline market) and lets it seep slowly into the thin linked markets. That would be limited attention, shown with real money. It would also mean something practical: after big national news, the House-control price on the evening news is current, but the price for your state's Senate race may still be days behind. If instead every market updates within hours, the election-night "halfway" pattern doesn't carry over to the months before, and the 2026 miss is more likely bad luck than slow crowds. The measure is how much of each move arrives after the news window (a fully up-to-date market says zero). The design is written and pre-registered in [`crowd_beliefs/README.md`](crowd_beliefs/README.md). Before touching real data, we tested the method on fake markets that are up to date by construction, and it caught a trap. Thin markets don't trade every hour, so the quick approach of carrying the last price forward "found" that 60% of the news arrived late in a fake market where none did. The clean approach, which uses only hours with a real trade, comes out at zero when it should and finds a real delay when one is planted. The 4 November puzzle still holds under the clean approach, so it is worth testing properly.
 
 ---
 
