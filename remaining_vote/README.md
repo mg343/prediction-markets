@@ -13,9 +13,9 @@ How much of a single market's election-night confidence comes from public inform
 This README is the original design plus the first Mississippi steps. The project then went broad (143 races, two years) and finished. In brief:
 
 - **Why:** a 65-vote lead priced at about 90% looks like either clairvoyance or overconfidence. Prediction markets let us test which, because on election night the outcome is already fixed, prices are timestamped to the minute, and what the public count implied can be computed at every update.
-- **What we found:** election-night markets are **fast but timid**.
-  - *Fast, relative to the AP call and to a county-level model:* a public county model catches up to the market (40% of the gap closes within 15 minutes, 86% within 2 hours), not the other way round. In liquid 2026 markets, prices settle a median of about 2 hours before the AP call.
-  - *Timid* is shorthand for three separate observations, each resting on about two independent cases:
+- **What we found:** election-night markets **beat the official call by hours, but were slow to use information that isn't on the scoreboard, and underpriced favourites.**
+  - *Beating the call (and a county-level model):* a public county model catches up to the market (40% of the gap closes within 15 minutes, 86% within 2 hours), not the other way round. In liquid 2026 markets, prices settle a median of about 2 hours before the AP call.
+  - *Slow and underpriced* covers three separate observations, each resting on about two independent cases:
     1. Favourites win more often than their prices say (2024 and 2026).
     2. Before their own count, markets move only about 40–45% of the way toward the national swing that earlier states show (2024 and 2026).
     3. Information that takes work to use is priced late. In Pennsylvania 2024, a simple model that knew which ballots were left (mail vs. Election Day) called the race 1.5–3 hours before the markets. In Mississippi, the market priced about a fifth of the late-ballot shift. Both races were studied after the result was known.

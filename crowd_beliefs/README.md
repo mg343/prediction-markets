@@ -1,20 +1,20 @@
 # crowd_beliefs
 
-![Kalshi election markets: calibration by group, and timidity in US general elections vs primaries and foreign elections](instinct_testbed/results/partisan.png)
+![Kalshi election markets: calibration by group: favourites underpriced in US general elections vs primaries and foreign elections](instinct_testbed/results/partisan.png)
 
 *Kalshi election "who wins" contracts, priced one week before election day.*
 - *Left: how often contracts at each price actually resolved YES. The dotted diagonal is perfect calibration.*
-- *Right: the calibration slope b, one number for how well prices match outcomes. b = 1: a 70¢ contract wins about 70% of the time. Above 1 = timid: prices are squeezed toward 50¢, so favourites are underpriced and long shots overpriced. Bars are 95% intervals that treat contracts from the same election event as one unit ("event-cluster").*
+- *Right: the calibration slope b, one number for how well prices match outcomes. b = 1: a 70¢ contract wins about 70% of the time. Above 1: prices are squeezed toward 50¢, so favourites are underpriced and long shots overpriced. Bars are 95% intervals that treat contracts from the same election event as one unit ("event-cluster").*
 
-*US primaries and foreign elections sit on the diagonal. Only US general elections (Democrat vs Republican) are timid, and their 2026 miss followed that year's national swing. Made by [`partisan.py`](instinct_testbed/partisan.py) (Question 1 below).*
+*US primaries and foreign elections sit on the diagonal. Only US general elections (Democrat vs Republican) are off (favourites underpriced), and their 2026 miss followed that year's national swing. Made by [`partisan.py`](instinct_testbed/partisan.py) (Question 1 below).*
 
 What do prediction-market prices actually measure: what a crowd honestly believes about the world, or those beliefs bent by human psychology and by the market's own plumbing?
 
 ## The arc so far
 
-This project grew out of [`remaining_vote`](../remaining_vote/), which found election-night markets *fast but timid*: favourites underpriced, and only about half of the national swing passed on from early-counting states to later ones. Most people meet these prices months before an election, in headlines such as Kalshi's 63.5¢ for Democrats winning the House (noon, 4 November 2025). Published work says political markets are timid in the calibration sense, with prices too close to 50¢, but not why. We test explanations one at a time. Full designs are below; numbers are in [`instinct_testbed/FINDINGS.md`](instinct_testbed/FINDINGS.md); the plain-language version is in [`../STORY.md`](../STORY.md).
+This project grew out of [`remaining_vote`](../remaining_vote/), which found that election-night markets beat the official call by hours but underpriced favourites and only about half of the national swing passed on from early-counting states to later ones. Most people meet these prices months before an election, in headlines such as Kalshi's 63.5¢ for Democrats winning the House (noon, 4 November 2025). Published work says political markets' prices sit too close to 50/50 (favourites underpriced), but not why. We test explanations one at a time. Full designs are below; numbers are in [`instinct_testbed/FINDINGS.md`](instinct_testbed/FINDINGS.md); the plain-language version is in [`../STORY.md`](../STORY.md).
 
-1. **Q1: is it partisanship?** *Why:* the most natural explanation about people is that they bet with their hearts. *How:* compare calibration (the slope b) in US general elections (Democrat vs Republican) with US primaries and foreign elections, where no two-party identity is at stake. *Result:* primaries (b = 0.92) and foreign elections (0.95) are calibrated; only US general elections are timid (1.74). A first run said otherwise, but a review found a timing bug that made even a simulated, perfectly calibrated market look timid. *Meaning:* political crowds are **not** timid in general. The miss is confined to the one group whose races share a national swing, and in 2026 it was one-sided: Democratic favourites beat their prices by 12 points, Republican favourites fell 6 short. That looks less like prices squeezed toward 50¢ and more like one swing the market didn't fully price, spread over hundreds of races. Partisanship can't be separated from the shared swing, because only general elections have both. That raised Q2.
+1. **Q1: is it partisanship?** *Why:* the most natural explanation about people is that they bet with their hearts. *How:* compare calibration (the slope b) in US general elections (Democrat vs Republican) with US primaries and foreign elections, where no two-party identity is at stake. *Result:* primaries (b = 0.92) and foreign elections (0.95) are calibrated; only US general elections are off (1.74). A first run said otherwise, but a review found a timing bug that made even a simulated, perfectly accurate market look off. *Meaning:* political crowds are **not** off in general. The miss is confined to the one group whose races share a national swing, and in 2026 it was one-sided: Democratic favourites beat their prices by 12 points, Republican favourites fell 6 short. That looks less like prices squeezed toward 50¢ and more like one swing the market didn't fully price, spread over hundreds of races. Partisanship can't be separated from the shared swing, because only general elections have both. That raised Q2.
 2. **Q2: do traders miss that races are linked?** *Why:* if the miss follows a shared swing, maybe traders price each race as if it were independent (a bias known from the lab). *How:* compare the spread of the national House seat-count market with the spread implied by the district markets if races were independent. *Result:* the seat market was about 3 times wider (variance about 10 times larger). Traders do price the link. *Meaning:* traders know races move together. Democrats' 258 seats landed beyond about the 90th percentile of the ladder (27 Oct 2026), a 1-in-10 outcome. That fits a crowd that underestimated the swing, and also a sensible crowd with a bad year; one outcome can't tell them apart. With only about two election years, scoring prices against outcomes can't get further. That raised Q3, which watches price moves after dated news instead.
 3. **Q3 (designed, not yet run): does national news reach every linked market at once?** *Why:* it can separate a slow crowd from an unlucky year, because it uses many dated news events rather than two election outcomes. It also extends election night's "halfway" pattern to the months before. One event looks like it: on 4 Nov 2025 the House-control market jumped the night Democrats won NJ and Virginia, while 13 statewide markets took about three more days to make most of their move. *How:* across 20–30 dated news events, measure how much of each linked market's move arrives after the news window. A fully up-to-date market says zero. *Meaning either way:* a positive answer is limited attention, shown with real money, and a practical warning: after big national news, a thin state-race price may be days stale. Zero says even thin markets are current, and the 2026 miss is more likely an unlucky year than a slow crowd.
 
@@ -51,17 +51,17 @@ The lesson from `remaining_vote`: it ended with "the market and our model disagr
 ### What's already known, and the open question
 
 A contrarian review (in [`instinct_testbed/REVIEW.md`](instinct_testbed/REVIEW.md)) found that the first version of these questions was largely answered already:
-- **Prices are miscalibrated in a known way.** Kalshi has a long-shot bias (Bürgi, Deng & Whelan, 2025). Political markets are the most persistently *timid* domain, with prices too close to 50%, on both Kalshi and Polymarket (Le, 2026).
+- **Prices are miscalibrated in a known way.** Kalshi has a long-shot bias (Bürgi, Deng & Whelan, 2025). Political markets are the domain where prices are most persistently too close to 50/50, with prices too close to 50%, on both Kalshi and Polymarket (Le, 2026).
 - **Which trades are informative** has been studied with Polymarket wallet IDs: about 3% of accounts carry the skill (Gómez-Cram et al., 2026).
 - **Reactions to news** have been studied on Polymarket in 2024 (Tsang & Yang, 2026).
 
-What is *not* known is **why political crowds are timid**. That is the question below. *(Its answer, in short: they mostly aren't. Only US general elections are off; see the result.)*
+What is *not* known is **why political prices sit too close to 50/50**. That is the question below. *(Its answer, in short: they mostly aren't. Only US general elections are off; see the result.)*
 
-### Question 1: is partisanship what makes political crowds timid? *(done: H1 not accepted; only US general elections are timid, see result below)*
+### Question 1: is partisanship why political prices sit too close to 50/50? *(done: H1 not accepted; only US general elections are off, see result below)*
 
 **Question.** Political markets price favourites too low and long shots too high. Is that because people have a side?
 
-*The measure.* The calibration slope b comes from regressing whether each contract won on its price, both on the log-odds scale. b = 1 means prices match outcomes; b > 1 means prices sit too close to 50¢ (timid); b < 1 means too extreme.
+*The measure.* The calibration slope b comes from regressing whether each contract won on its price, both on the log-odds scale. b = 1 means prices match outcomes; b > 1 means prices sit too close to 50¢ (off); b < 1 means too extreme.
 
 **The comparison.** Three groups of contracts of the same kind ("who wins this election?"), differing in how much US partisan identity is at stake:
 
@@ -76,14 +76,14 @@ Groups are assigned by a fixed keyword rule on the market title, written before 
 | | |
 |---|---|
 | **H0: no partisanship effect** | The calibration slope b is the same in general elections as in primaries and foreign elections. |
-| **H1: partisanship makes prices timid** | b is larger (prices more compressed toward 50%) in general elections than in both comparison groups. |
+| **H1: partisanship squeezes prices toward 50/50** | b is larger (prices more compressed toward 50%) in general elections than in both comparison groups. |
 
 **What each outcome would mean.**
 - **H1:** identity measurably distorts real-money beliefs. When a crowd has two camps, the price gets pulled toward 50% and understates the favourite. Market odds on partisan races should be read as too cautious. A follow-up then asks whether one camp drives it (one-sided wishful thinking) or both do (disagreement).
-- **H0:** political timidity is not about partisanship. It's about elections in general, or about market structure. That rules out the most natural explanation about people and points the next question at plumbing.
+- **H0:** the squeeze toward 50/50 is not about partisanship. It's about elections in general, or about market structure. That rules out the most natural explanation about people and points the next question at plumbing.
 
 **What could fake the result, and the check for each.**
-1. **One national surprise.** US general elections are mostly from the single 2026 midterm, so one wave could make many favourites lose together. *Check:* compare races where the Democrat was favoured with races where the Republican was favoured. A shared wave hurts one side's favourites only; timidity from partisanship hurts both.
+1. **One national surprise.** US general elections are mostly from the single 2026 midterm, so one wave could make many favourites lose together. *Check:* compare races where the Democrat was favoured with races where the Republican was favoured. A shared wave hurts one side's favourites only; mispricing from partisanship hurts both.
 2. **Attention and liquidity.** General elections draw more money. *Check:* compare within volume terciles.
 3. **Timing.** Horizons measured from close time are wrong for elections, which often close weeks after the result. *Check:* measure horizons back from the day each outcome became clear, defined the same way for every group: the first day the price leaves 3–97¢ for good.
 4. **Double counting.** A race listed as both "Democrat wins" and "Republican wins" would count twice. *Check:* keep one contract per race.
@@ -93,9 +93,9 @@ Groups are assigned by a fixed keyword rule on the market title, written before 
 - **Primary test:** b(general) − b(primary) and b(general) − b(foreign), each at 1 week before the outcome became clear. Each needs a 95% event-cluster bootstrap interval above 0 (resampling whole election events, so contracts on the same event don't count as independent evidence).
 - **H1 is accepted** only if both differences pass, the 1-month horizon has the same sign, and checks 1 and 2 hold.
 
-**Result (corrected 2026-12-27).** The first run's timing anchor was biased: it made even a simulated, perfectly calibrated market look timid. With an outcome-blind anchor:
+**Result (corrected 2026-12-27).** The first run's timing anchor was biased: it made even a simulated, perfectly accurate market look off. With an outcome-blind anchor:
 - Primaries (b = 0.92) and foreign elections (0.95) are **calibrated**.
-- **Only US general elections are timid** (1.74).
+- **Only US general elections are off** (1.74: favourites underpriced).
 - H1 is still not accepted. In this design partisanship can't be separated from the one shared national swing, and the 2026 miss is one-sided toward the swing party. With about two cycles, behavioural under-reaction can't be told apart from an unlucky draw.
 
 Details are in [`instinct_testbed/FINDINGS.md`](instinct_testbed/FINDINGS.md).
@@ -174,7 +174,7 @@ This is one event, and it has confounds (Maine had race-specific news), so it is
 
 **What each outcome would mean.**
 - **H1:** limited attention, shown with real money and links known in advance. It also gives a mechanism for Question 1's underpriced favourites: national news that never fully reached safe seats, piling up over the cycle. Read headline prices as the crowd's real belief and thin linked prices as stale copies.
-- **H0:** even thin markets are current. The timidity in Question 1 and on election night is then about price *levels* (a bias, frictions, or one unlucky draw), not slow processing of news. The next question should be about levels.
+- **H0:** even thin markets are current. The underpriced favourites in Question 1 and on election night is then about price *levels* (a bias, frictions, or one unlucky draw), not slow processing of news. The next question should be about levels.
 - **γ < 0 (over-reaction, then reversal):** the headline market overshoots, as Tsang & Yang (2026) found for the 2024 debate.
 
 **Why this escapes the "two national draws" problem.** The test is about price *changes*, not outcomes. If prices are up to date, changes in non-overlapping windows are uncorrelated even though all races share one national swing. Each event is then its own draw, and how 2026 ended never enters. The surprises also have mixed signs: TN-7 and NJ-11 both came in slightly Republican relative to the market.
