@@ -132,14 +132,73 @@ Measure: **R = variance of the seat total implied by the seat-count market ÷ va
 - The national ladder is reported alongside as one large case; it can't be bootstrapped.
 - The 1-month horizon must agree in direction; checks 1–3 must not reverse the verdict.
 
-### Question 3 (next): do prices fully absorb national news when it arrives?
+### Question 3 (next): does national news reach every linked market at once?
 
-The ex-ante version of Question 1. Instead of asking whether one cycle's final prices were right (one draw of the world), ask what happens *after dated public signals*: generic-ballot polls, special-election results and major national events.
-- **Under-reaction:** prices keep drifting in the same direction afterwards.
-- **Over-reaction:** they reverse.
-- **Efficiency:** neither.
+**The puzzle.** On 4 November 2025, Democrats won the New Jersey and Virginia governor races and California passed Prop 50.
+- Kalshi's **House-control** market went from **63.5¢ at noon to 71.5¢ by 2am**, on about 55,000 contracts.
+- The 13 **statewide 2026 Senate and governor** markets barely moved that night; 9 of them traded fewer than 20 contracts in that window.
+- Over the next three days, those 13 kept moving the same way: Maine Senate 55¢ → 61¢, Texas 17.5¢ → 20¢. About **60% of their move came after the news night**, while the headline control markets gave a little back.
+- If prices were fully up to date, the move after the night should average zero.
 
-Each cycle has many such events, so this is a statement about how people process information. The design will be written, with a calibrated-market simulation run through the pipeline, before any analysis.
+This is one event, and it has confounds (Maine had race-specific news), so it is a puzzle, not a finding.
+
+**Key observation (why prediction markets are the right tool).** One national shock hits hundreds of contracts whose exposure is known in advance: a pro-Democratic surprise should raise every Democratic contract's probability, on a probit scale, by about the same amount, at once.
+- Each news event can be measured in the market's own units. Kalshi's special-election margin markets give the expected result just before polls close.
+- Contracts settle within months, and Kalshi pays interest on open positions, so neither risk premia nor carrying costs can explain drift.
+- In stock markets, news about linked firms is known to arrive late (Cohen & Frazzini, 2008), but there the links are inferred and risk muddies everything. Here the links are explicit.
+
+**The question.** When dated national news arrives (special elections, off-year elections, court rulings), does it reach all linked contracts within hours? Or does it hit the deep headline market first and seep into thin state and district markets over days?
+
+**Core hypothesis (slow diffusion).** After each dated national signal, linked markets keep moving in the headline's direction while the headline itself stays flat.
+
+| | |
+|---|---|
+| **Measured quantity** | γ: the slope of a linked market's probit change from +2 hours to +7 days, on the headline market's probit change in the event window (−6 hours to +2 hours). Equivalently, D, the share of the total move that arrives after the window. |
+| **Unit** | One (event, linked market) pair, clustered by event. About 20–30 events between Nov 2024 and Oct 2026, at least 7 days apart. |
+| **Rational benchmark** | γ = 0 (D = 0). Election night's analogue was D ≈ 0.5. |
+
+| | |
+|---|---|
+| **H0: up to date** | γ = 0. Linked markets absorb national news within hours. |
+| **H1: slow diffusion** | γ > 0. News is priced where attention is, and reaches linked contracts late. |
+
+**What each outcome would mean.**
+- **H1:** limited attention, shown with real money and links known in advance. It also gives a mechanism for Question 1's underpriced favourites: national news that never fully reached safe seats, piling up over the cycle. Read headline prices as the crowd's real belief and thin linked prices as stale copies.
+- **H0:** even thin markets are current. The timidity in Question 1 and on election night is then about price *levels* (a bias, frictions, or one unlucky draw), not slow processing of news. The next question should be about levels.
+- **γ < 0 (over-reaction, then reversal):** the headline market overshoots, as Tsang & Yang (2026) found for the 2024 debate.
+
+**Why this escapes the "two national draws" problem.** The test is about price *changes*, not outcomes. If prices are up to date, changes in non-overlapping windows are uncorrelated even though all races share one national swing. Each event is then its own draw, and how 2026 ended never enters. The surprises also have mixed signs: TN-7 and NJ-11 both came in slightly Republican relative to the market.
+
+**What could fake the result, and the check for each.**
+1. **Stale quotes make the midpoint lag mechanically.** *Check:* re-measure on tradeable prices (buy at the ask at +2 hours, sell at the bid at +7 days). Drift that doesn't survive the spread is a quote lag, not a mistake.
+2. **Other news inside the 7 days, or pre-existing trends.** *Check:* require the headline to be flat after the window. Run the same regression on random non-event days and on pre-event windows as placebos.
+3. **Race-specific news.** *Check:* use the median market per event; drop markets with their own dated news.
+4. **Structural events** (Prop 50 changes House seats, not Senate seats). *Check:* the primary sample is events with no structural content. Pair House control with district markets and Senate control with Senate races.
+
+**Decision rule.**
+- **Primary test:** γ at +7 days, with a wild cluster bootstrap over events.
+- **H1** if the 95% interval is above 0, the placebo interval covers 0, *and* the tradeable-price version has the same sign.
+- **H0** if the interval covers 0 *and* its upper bound is below 0.15, which rules out more than about a seventh of the move arriving late.
+- **Otherwise, inconclusive.**
+- 1-day and 14-day windows are reported as sensitivity checks.
+
+**Simulated null (run before any real analysis).** Build a synthetic market that is up to date by construction: a national random walk with jumps on the real event dates, race margins equal to their own mean plus national swing plus local noise, and prices equal to the exact win probabilities. Add 1¢ ticks, spreads and sparse trading matched to the real zero-volume rate. Then run the full pipeline:
+- The tradeable-price γ must come out ≈ 0. The midpoint γ shows how much staleness alone produces.
+- Inject 50% delayed diffusion and confirm the pipeline recovers about 0.5 with ~20 events. That gives the test's power.
+
+**Feasibility (checked).**
+- Hourly candles for settled Kalshi markets are available (`/historical/markets/{ticker}/candlesticks?period_interval=60`).
+- Statewide Senate and governor markets have been open since Dec 2024 – Jan 2025, and 708 House district markets since Jan–Mar 2026.
+- Special-election winner and margin markets exist for AZ-7, TN-7, TX-18, GA-14, NJ-11 and CA-14.
+- Still needed: a timestamped event list (Ballotpedia).
+- Daily data is too coarse (a 5-day lag slope comes with an interval of ±0.2), so hourly windows are required.
+
+**Literature and the gap.**
+- Betting prices update quickly and fully after goals (Croxson & Reade, 2014).
+- Intrade kept trending for 10–15 minutes after goals (Gil & Levitt, 2007).
+- Bettors under-react to ordinary news and over-react to surprising news (Choi & Hui, 2014).
+- A single Polymarket market reversed after the 2024 debate (Tsang & Yang, 2026).
+- All of this studies reaction *within one contract*. None tests diffusion *across contracts with known links*, which is what prediction markets uniquely allow.
 
 ### Candidates for the next questions
 
