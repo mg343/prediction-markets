@@ -80,7 +80,21 @@ So the answer to the pivot question is **no: political prices are not too close 
 
 **The thread so far:** prediction-market prices absorb local, visible information quickly. They seem to under-use information that is shared across many markets (a national swing) or that takes work to process (ballot structure). So far each claim rests on a handful of independent cases. The next question is the first one designed to get many.
 
-**Next:** step back. Write down what the whole project has shown about the guiding question, and decide whether there is one more question worth asking, rather than pushing a test the data can't support.
+## 7. Putting the two solid results together: one habit or two?
+
+**Why:** two results are statistically solid. On election night, late states absorb only about a third of the national swing that early states reveal. That holds in each of 2022, 2024 and 2026 (pooled share 0.32, interval 0.21–0.50; full absorption rejected at p < 0.05 every year). Before election day, only US general elections are mispriced. If both are the same habit, the pre-election mispricing should be nothing but one national swing the market missed.
+
+**How:** fit general-election prices against outcomes, allowing each election year its own swing. If prices were right apart from that swing, the remaining measure b would come out at 1. We checked on fake data built exactly that way, and it came out at 1.02.
+
+**What we found: two habits, not one.** Even after allowing for the swing, b is about 2 (interval 1.55–3.22). A week before the 2026 election, Democratic favourites priced around 87% won 99%. But Republican favourites priced around 86% also won 80%, far more than a Democratic wave big enough to explain the first number would allow. So on top of the missed swing, safe seats on *both* sides were safer than their prices said.
+
+**What it means:** in general elections, prices do two things wrong:
+1. They miss part of the shared national swing, the same thing election night shows.
+2. They also price favourites too close to 50/50.
+
+Primaries and foreign races do neither. Why general elections alone? We can't yet separate partisanship from the shared swing, because both exist only there.
+
+**Next:** step back, and decide whether that "why" is worth one more question or whether this is the place to write up the conclusion.
 ---
 
 *Process notes:*

@@ -225,3 +225,28 @@ P(D wins) = Φ(c_year + b · Φ⁻¹(price)).
 - **Decision rule:** H0 if the 95% event-cluster bootstrap interval for b includes 1. H1 if it lies above 1. The 1-month horizon must agree.
 - **Simulated null first:** generate prices that are right except for a shared yearly shift. The fit must return b ≈ 1.
 - **Caveat:** 2024 contributes only ~27 races. The test is effectively about 2026.
+
+
+### Result: not one habit; there are two (`unify.py`)
+
+| Horizon | b without a year shift | b with one shift per year | 95% interval (with shifts) |
+|---|---|---|---|
+| Simulated null (truth b = 1) | | 1.02 | 0.86–1.18 |
+| 1 week before election day | 1.77 | **1.99** | 1.55–3.22 |
+| 1 month before | 2.12 | **2.94** | 2.46–3.83 |
+
+**Verdict: H1.** The interval lies above 1 at both horizons.
+
+**What the numbers mean, grounded.** A week before the 2026 election:
+- Republican favourites were priced at about 86% and won 80%.
+- Democratic favourites were priced at about 87% and won 99%.
+
+A single Democratic swing big enough to explain the Democratic side (shift ≈ +1.1 on the probit scale) would have made a Republican favourite priced at 86% roughly a coin flip. Yet 80% of them still won. So the swing hit the competitive races, while safe seats on *both* sides were safer than their prices said.
+
+**So what.** Two separate things are happening in general-election prices:
+1. **One unpriced national swing**, the same as the election-night finding that markets absorb only about a third of it.
+2. **On top of that, prices squeezed toward 50/50**: favourites of both parties were more secure than priced. This is the "underconfidence" the literature reports, and here it appears in general elections but not in primaries or foreign races.
+
+**Open question.** *Why* general elections alone are squeezed. Partisanship can't be separated from the shared swing here; both are present only in general elections. One reading that fits both habits: traders treat the national swing as a big, uncertain risk to every seat beforehand (so safe seats look less safe), then under-react when the swing actually arrives. That is an interpretation, not a test.
+
+**Caveat.** 2024 contributes about 27 races, so the year shifts are effectively one 2026 shift plus a small 2024 one.
