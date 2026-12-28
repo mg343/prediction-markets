@@ -30,6 +30,7 @@ os.makedirs("results", exist_ok=True)
 ET = ZoneInfo("America/New_York")
 PRE_H, POST_H, DRIFT_H, PLACEBO_D = 6, 2, 24 * 7, 10
 LO, HI = 0.03, 0.97
+DERIVE_DATES = False   # amendment before results: peak-volume dates for CA-01/CA-14/GA-13 could be a day off
 _last = [0.0]
 
 
@@ -86,6 +87,8 @@ def event_times():
     for r in E.itertuples():
         if isinstance(r.date, str):
             day = pd.Timestamp(r.date)
+        elif not DERIVE_DATES:
+            continue                                    # amendment (before results): derived dates too imprecise, see README
         else:                                           # derive: peak-volume day of the winner market (outcome-blind)
             tk = M[M.series == r.kalshi_series].ticker.tolist()
             vols = {}

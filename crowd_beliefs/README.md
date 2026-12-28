@@ -206,6 +206,8 @@ This is one event, and it has confounds (Maine had race-specific news), so it is
 - If half of each move really arrives late, the test detects it about 95% of the time; if a third does, about 70%.
 - If markets really are up to date, the test confirms it cleanly less than half the time, and otherwise comes back inconclusive. False alarms run at 7–10% with simple clustered errors, which is why the real analysis uses the wild cluster bootstrap.
 
+*Amendment (made before any result was seen):* the three events whose dates had to be inferred from trading volume (CA-01, CA-14, GA-13) are dropped, because the inferred dates did not match plausible election days and the test needs the poll-close hour. That leaves 9 events, 8 in the primary sample.
+
 So **a "yes, news arrives late" would be convincing; a "no" will probably read as "not detectable with this many events"**. Adding state-legislative special elections is the main way to get more events.
 
 **Feasibility (checked).**
