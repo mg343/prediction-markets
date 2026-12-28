@@ -1429,3 +1429,21 @@ The lag was market-wide, and professionals shared it, though Kalshi's was the lo
 Caveat: the trade pull may be incomplete (8,457 trades over the market's lifetime).
 
 **So what.** remaining_vote stops here. Its conclusion: election-night markets are *fast but timid*. They are quick on the visible count, slow on structural information (ballot type, late ballots), and they move only about halfway toward the national swing. The question of whether that timidity is a general trait of political crowds moved to [`../../crowd_beliefs/`](../../crowd_beliefs/).
+
+
+---
+
+## A third national draw: 2022 on Polymarket (`third_cycle/`)
+
+**Why this step.** Underpriced favourites and the "halfway" national swing each rested on two election years (2024 and 2026). A third year, on a different venue with a different crowd, tests whether they are regularities or coincidences. The design (`third_cycle/DESIGN.md`) was written before the run.
+
+**Data.** 2020 had only 6 Polymarket state markets, too few. 2022 had 30 Senate and governor markets. They ran on Polymarket's older automated market maker, so their trades were rebuilt from on-chain logs (4,914 trades, 7–10 Nov). Georgia Senate went to a runoff and is dropped, leaving 29 races. Markets were thin: a median of about $2.5k traded before poll close. The price at a checkpoint is the last printed trade within 60 minutes; 6 hours is the robustness check.
+
+**Results.**
+- **The halfway swing replicates, more weakly.** In 12 competitive late-closing races, 11 moved toward the overperforming party before their own count. They closed **22%** of the gap to the result (90% interval 12–39%), against 44% in 2026 and 42% in 2024; the 6-hour rule gives 25% over 19 races.
+  - Example: Fetterman went from 40% at 5:55pm to 49% at Pennsylvania's 8pm poll close.
+- **Underpriced favourites do not replicate.** Favourites lost 4 races where prices implied 4.0 (p = 0.63; 21 races with a fresh price, below the pre-set bar of 30, so not a formal test). All four upsets were Republicans in a year that broke toward Democrats.
+
+**So what.** The pattern that survives a new year, venue and crowd is the partial pass-through of the national swing. Underpriced favourites may be a by-product of it, showing up when favourites sit on the side the swing favours, as in 2024 and 2026. This is an interpretation, not yet tested.
+
+**Caveats.** Thin markets, a non-US crowd, and still only one more national draw. AP call times were unavailable; neither test needs them.

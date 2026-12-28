@@ -1,0 +1,8 @@
+test,staleness,checkpoint,races,expected_upsets,actual_upsets,p_at_most_actual,competitive_races,D_expected_6pm,D_expected_own_close,D_won,moved_toward_overperformer,moved_against,gap_closed,gap_closed_lo90,gap_closed_hi90,races_list
+P1,<=60 min (primary),8am ET,13.0,3.61,4.0,0.726,,,,,,,,,,
+P1,<=60 min (primary),poll close,21.0,3.99,4.0,0.6341,,,,,,,,,,
+P2,<=60 min (primary),5:55pm ET -> own close,,,,,12.0,6.0,7.1,11.0,11.0,1.0,0.21933900022436376,0.11815458455008422,0.38604125527311167,"G-AZ 0.20->0.17 (D won 1), G-KS 0.41->0.44 (D won 1), G-MI 0.72->0.78 (D won 1), G-NV 0.19->0.29 (D won 0), G-NY 0.78->0.93 (D won 1), G-OR 0.54->0.87 (D won 1), G-PA 0.91->0.94 (D won 1), G-WI 0.31->0.38 (D won 1), S-AZ 0.48->0.57 (D won 1), S-CO 0.86->0.89 (D won 1), S-NV 0.21->0.33 (D won 1), S-PA 0.40->0.49 (D won 1)"
+P1,<=6 h (robustness),8am ET,25.0,5.09,5.0,0.6015,,,,,,,,,,
+P1,<=6 h (robustness),poll close,28.0,4.35,4.0,0.5559,,,,,,,,,,
+P2,<=6 h (robustness),5:55pm ET -> own close,,,,,19.0,9.67,11.0,15.0,15.0,1.0,0.24903216439691347,0.14693889620032172,0.42944766336789747,"G-AK 0.06->0.05 (D won 0), G-AZ 0.20->0.17 (D won 1), G-KS 0.41->0.44 (D won 1), G-ME 0.87->0.88 (D won 1), G-MI 0.72->0.78 (D won 1), G-MN 0.88->0.93 (D won 1), G-NM 0.77->0.81 (D won 1), G-NV 0.19->0.29 (D won 0), G-NY 0.78->0.93 (D won 1), G-OK 0.09->0.08 (D won 0), G-OR 0.54->0.87 (D won 1), G-PA 0.91->0.94 (D won 1), G-WI 0.31->0.38 (D won 1), S-AZ 0.48->0.57 (D won 1), S-CO 0.86->0.89 (D won 1), S-NV 0.21->0.33 (D won 1), S-PA 0.40->0.49 (D won 1), S-WA 0.86->0.98 (D won 1), S-WI 0.15->0.18 (D won 0)"
+P1,"last trade, any age (AMM standing price; context)",poll close,29.0,4.36,4.0,0.5504,,,,,,,,,,

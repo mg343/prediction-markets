@@ -61,3 +61,12 @@ Run from this folder with `.venv/bin/python <script>`. Raw caches (`kalshi/`, `p
 | `ballot_type_pa.py` | Ballot-type model, PA 2024 [27] | `probe2/ballot_type_pa_*.csv`, `plots/ballot_type_pa.png` | **current, report** |
 | `ballot_type_pa_checks.py` | Sensitivity and crossing times for the ballot-type model [27] | `probe2/ballot_type_pa_allcaptures.csv`, log | **current, report** |
 | `../pa2024_trump_graph.py` | Self-contained PA 2024 figure (main folder) | `../plots/pa2024_trump_models_vs_kalshi.png` | tool |
+
+
+## third_cycle/ (2022 replication on Polymarket)
+
+| Script | What it does | Output | Status |
+|---|---|---|---|
+| `third_cycle/feas_enum.py`, `feas_search.py` | Find 2020/2022 state-level Polymarket markets | printed | data |
+| `third_cycle/rpc.py`, `pull_2022.py` | Rebuild 2022 trades from Polygon on-chain logs | `third_cycle/data/` (ignored) | data |
+| `third_cycle/run_2022.py` | Favourites test and halfway-swing test on 2022 | `third_cycle/results/*.csv` | **current** |
