@@ -6,9 +6,9 @@
 
 ## 1. The puzzle that started it (remaining_vote)
 
-Election night 2026, Mississippi Senate. With 95.6% of votes counted, Colom led by **65 votes out of 925,000**, and about 40,000 votes were still uncounted. The news called it too close to call. The prediction market Kalshi had Colom at **92%**. Colom won.
+Mississippi Senate 2026, the day after the election, as counting dragged on. Around midday, with 95.6% of votes counted, Colom led by **65 votes out of 925,000**, and about 40,000 votes were still uncounted. The news called it too close to call. The prediction market Kalshi had Colom at about **90%**. Colom won.
 
-How could anyone be 92% sure about a 65-vote lead? Our guess: the uncounted votes aren't random. They come from known places and known kinds of ballots (mail, early, same-day), and a sharp trader can work out which way they'll break.
+How could anyone be 90% sure about a 65-vote lead? Our guess: the uncounted votes aren't random. They come from known places and known kinds of ballots (mail, early, same-day), and a sharp trader can work out which way they'll break.
 
 **Question:** is the market's confidence just fast arithmetic on public information, or does it know something the public count doesn't?
 
@@ -56,7 +56,7 @@ Election night is a few hours. Is the same timidity there in the months *before*
 
 **The thread:** prediction-market crowds are fast and sophisticated about visible, local information, and timid about big shared information (the national swing, ballot structure).
 
-**Next question, made precise:** does national news reach every linked market at once? On 4 November 2025, Democrats won the NJ and Virginia governor races. Kalshi's House-control market jumped from 63.5¢ to 71.5¢ that night, but the 13 statewide 2026 Senate and governor markets barely moved, and about 60% of their eventual move came over the *next three days*. If that pattern holds across 20–30 dated events, the crowd prices news where attention is (the big headline market) and lets it seep slowly into the thin linked markets. That would be limited attention, shown with real money. The measure is how much of each move arrives after the news window (a fully up-to-date market says zero). The design is written and pre-registered in [`crowd_beliefs/README.md`](crowd_beliefs/README.md). First comes a simulated check that the method returns zero on a market that is up to date by construction.
+**Next question, made precise:** does national news reach every linked market at once? On 4 November 2025, Democrats won the NJ and Virginia governor races. Kalshi's House-control market jumped from 63.5¢ to 71.5¢ that night, but the 13 statewide 2026 Senate and governor markets barely moved, and about 60% of their eventual move came over the *next three days*. If that pattern holds across 20–30 dated events, the crowd prices news where attention is (the big headline market) and lets it seep slowly into the thin linked markets. That would be limited attention, shown with real money. The measure is how much of each move arrives after the news window (a fully up-to-date market says zero). The design is written and pre-registered in [`crowd_beliefs/README.md`](crowd_beliefs/README.md). Before touching real data, we tested the method on fake markets that are up to date by construction, and it caught a trap. Thin markets don't trade every hour, so the quick approach of carrying the last price forward "found" that 60% of the news arrived late in a fake market where none did. The clean approach, which uses only hours with a real trade, comes out at zero when it should and finds a real delay when one is planted. The 4 November puzzle still holds under the clean approach, so it is worth testing properly.
 
 ---
 
