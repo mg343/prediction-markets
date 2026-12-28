@@ -183,3 +183,28 @@ Q2's numbers now come from a script in the repo:
 - The ladder implies a mean of 238 seats with an SD of 14.2.
 - The 334 priced districts, treated as independent, imply an SD of 4.3.
 - The variance ratio R is **11** with a fitted normal, consistent with the ≈10 reported above.
+
+
+---
+
+## Q3 result: news diffusion across linked markets (`q3_diffusion.py`)
+
+**Why this step.** Election night showed partial pass-through of the national swing in three years. Q3 asked whether national news in the months before an election reaches thin linked markets (68 statewide 2026 Senate and governor races) at once, or drifts in over days.
+
+**What happened.** The test ran as committed: 9 events, 8 in the primary sample, after the 3 events with inferred dates were dropped before any results were seen. But the headline markets (House and Senate control) barely moved on most nights:
+
+| Event | House control move (¢ near 50¢) | Senate control move |
+|---|---|---|
+| 4 Nov 2025 (NJ/VA governor, Prop 50, NYC) | **+12.5** | +3.5 |
+| TN-7 special (Dec 2025) | +1.3 | +3.4 |
+| GA-14 first round (Mar 2026) | 0.0 | +2.0 |
+| NJ-11 primary (Feb 2026) | 0.0 | +1.1 |
+| GA-14 runoff + WI Supreme Court (Apr 2026) | −0.6 | −0.4 |
+| WI Supreme Court + FL specials (Apr 2025), AZ-7, TX-18, NJ-11 special | 0.0 | 0.0 |
+
+**Pre-registered verdict: inconclusive.**
+- Primary γ = −0.26 [−0.50, −0.02]. It doesn't meet H1, and it doesn't meet H0's bound.
+- The negative sign comes from linked markets drifting on nights when the headline was flat (e.g. Wisconsin April 2025: the headline didn't move and linked markets rose ~0.1 probit over the week). With almost no variation in the news, the slope is not meaningful.
+- The placebo and tradeable versions blow up for the same reason: spread costs divided by near-zero news.
+
+**So what.** Off-cycle elections in 2025–26 were mostly not surprises, consistent with Kalshi's special-election markets pricing them close to the result. They therefore can't show how surprises are absorbed. Q3 stops here rather than being stretched; a valid test would need a period with more genuine surprises. The project's robust result remains the election-night partial pass-through, which held in 2022, 2024 and 2026.

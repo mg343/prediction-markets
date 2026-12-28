@@ -142,7 +142,16 @@ Measure: **R = variance of the seat total implied by the seat-count market ÷ va
 - The national ladder is reported alongside as one large case; it can't be bootstrapped.
 - The 1-month horizon must agree in direction; checks 1–3 must not reverse the verdict.
 
-### Question 3 (next): does national news reach every linked market at once?
+### Question 3: does national news reach every linked market at once? *(done: could not be answered with these events)*
+
+**Result.** The test ran as committed (`q3_diffusion.py`), but its central assumption failed: **the off-cycle election nights were mostly not news to the market.**
+- House and Senate control stayed flat at 10 of the 18 event-and-headline pairings.
+- Only the 4 November 2025 elections moved them meaningfully (House control +12.5¢). Tennessee's and Georgia's specials moved them 1–3¢.
+- That fits what Kalshi's own special-election markets showed: most specials came in close to where they were priced, so there was nothing new to pass on.
+- With almost no news to react to, the slope is noise. The pre-registered rule returns *inconclusive* (primary estimate −0.26, 95% interval −0.50 to −0.02, driven by markets drifting on nights when the headline did not move at all). The placebo and tradeable versions are unstable for the same reason.
+- **What it means:** we can't tell from 2025–26 whether national news seeps slowly into thin state markets. The single big news night (4 Nov 2025) remains a puzzle, not a pattern. The robust finding is still the election-night one, seen in all three years: late-closing markets absorb only part of the swing shown by earlier states. Pushing Q3 further would need surprises that this period did not supply.
+
+**Original design** (kept for the record):
 
 **The puzzle.** On 4 November 2025, Democrats won the New Jersey and Virginia governor races and California passed Prop 50.
 - Kalshi's **House-control** market went from **63.5¢ at noon to 71.5¢ by 2am**, on about 55,000 contracts.

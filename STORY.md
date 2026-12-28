@@ -66,12 +66,21 @@ So the answer to the pivot question is **no: political prices are not too close 
 
 **Where that leaves us:** every test that scores prices against outcomes hits the same wall. There have been only about two national election draws, so wins and losses alone can't tell whether the crowd under-prices national swings or was unlucky. What we can do instead is watch how prices move when national news arrives, on dated days, many times. Election night already showed one case: news from early states got about halfway into later markets.
 
+## 6. Testing the months before an election, and why it couldn't be answered
+
+**Why:** election night showed, in three separate years, that late markets absorb only part of the swing that earlier states reveal. The natural next question is whether the same thing happens in the months before. When national news arrives, does it reach all the linked markets at once?
+
+**How:** take each dated election night between 2025 and 2026 (special House elections, the 2025 governor races, Wisconsin's Supreme Court races). See how much the big House- and Senate-control markets jump that night, then whether the 68 statewide Senate and governor markets keep drifting the same way over the next week. We tested the method on fake markets first; it caught a trap, which we fixed.
+
+**What happened:** the big markets mostly didn't move. On most of these nights the result came in about where the markets expected (Kalshi's own special-election markets had them priced close), so there was no news to pass on. Only one night was real news: 4 November 2025, when Democrats won New Jersey and Virginia and House control jumped from 63.5¢ to 71.5¢. One night can't establish a pattern. The test is inconclusive by the rule we set in advance.
+
+**What it means for the big question:** off-cycle elections in 2025–26 were not surprises, so they can't tell us how prices absorb surprises. The one finding that has held up across three years and two venues is still the election-night one: when early states reveal the national swing, markets for later states move the right way, but only part of the way.
+
 ## 6. Where we're going
 
 **The thread so far:** prediction-market prices absorb local, visible information quickly. They seem to under-use information that is shared across many markets (a national swing) or that takes work to process (ballot structure). So far each claim rests on a handful of independent cases. The next question is the first one designed to get many.
 
-**Next question, made precise:** does national news reach every linked market at once? On 4 November 2025, Democrats won the NJ and Virginia governor races. Kalshi's House-control market jumped from 63.5¢ to 71.5¢ that night, but the 13 statewide 2026 Senate and governor markets barely moved, and about 60% of their eventual move came over the *next three days*. If that pattern holds across 20–30 dated events, the crowd prices news where attention is (the big headline market) and lets it seep slowly into the thin linked markets. That would be limited attention, shown with real money. It would also mean something practical: after big national news, the House-control price on the evening news is current, but the price for your state's Senate race may still be days behind. If instead every market updates within hours, the election-night "halfway" pattern doesn't carry over to the months before, and the 2026 miss is more likely bad luck than slow crowds. The measure is how much of each move arrives after the news window (a fully up-to-date market says zero). The design is written and pre-registered in [`crowd_beliefs/README.md`](crowd_beliefs/README.md). Before touching real data, we tested the method on fake markets that are up to date by construction, and it caught a trap. Thin markets don't trade every hour, so the quick approach of carrying the last price forward "found" that 60% of the news arrived late in a fake market where none did. The clean approach, which uses only hours with a real trade, comes out at zero when it should and finds a real delay when one is planted. The 4 November puzzle still holds under the clean approach, so it is worth testing properly.
-
+**Next:** step back. Write down what the whole project has shown about the guiding question, and decide whether there is one more question worth asking, rather than pushing a test the data can't support.
 ---
 
 *Process notes:*
