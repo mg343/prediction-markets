@@ -76,10 +76,6 @@ So the answer to the pivot question is **no: political prices are not too close 
 
 **What it means for the big question:** off-cycle elections in 2025–26 were not surprises, so they can't tell us how prices absorb surprises. The one finding that has held up across three years and two venues is still the election-night one: when early states reveal the national swing, markets for later states move the right way, but only part of the way.
 
-## 6. Where we're going
-
-**The thread so far:** prediction-market prices absorb local, visible information quickly. They seem to under-use information that is shared across many markets (a national swing) or that takes work to process (ballot structure). So far each claim rests on a handful of independent cases. The next question is the first one designed to get many.
-
 ## 7. Putting the two solid results together: one habit or two?
 
 **Why:** two results are statistically solid. On election night, late states absorb only about a third of the national swing that early states reveal. That holds in each of 2022, 2024 and 2026 (pooled share 0.32, interval 0.21–0.50; full absorption rejected at p < 0.05 every year). Before election day, only US general elections are mispriced. If both are the same habit, the pre-election mispricing should be nothing but one national swing the market missed.
@@ -94,7 +90,29 @@ So the answer to the pivot question is **no: political prices are not too close 
 
 Primaries and foreign races do neither. Why general elections alone? We can't yet separate partisanship from the shared swing, because both exist only there.
 
-**Next:** step back, and decide whether that "why" is worth one more question or whether this is the place to write up the conclusion.
+## 8. The answer
+
+**The question:** when people bet real money on elections, does the price use all the public information available, and if not, what kind of information does it miss?
+
+**The answer: it uses visible, local information fast. It under-uses information that is shared across many races.**
+
+| What we found | How sure | Where |
+|---|---|---|
+| Markets read the count faster than a public county model. The model caught up to the market (39% of the gap in 15 minutes, 86% in 2 hours), not the reverse. | p ≈ 0.02, 7 races | §2 |
+| Markets knew nothing extra about the final margin. Their edge was knowing who wins sooner, not secret numbers. | not significant (p = 0.14) | §2 |
+| On election night, late states moved toward the swing shown by earlier states, but only about a third of the way. | 48 races right vs 8 wrong; full absorption rejected in each of 2022, 2024, 2026 (p < 0.05) | §4 |
+| Before election day, only US general elections were mispriced. Primaries and foreign races were accurate. | difference +0.82 (interval +0.55 to +1.18) | §5 |
+| That general-election mispricing is two things: the missed national swing, plus favourites of both parties priced too close to 50/50. | interval 1.55–3.22, clear of 1 | §7 |
+
+**In plain terms:**
+- **Where they're good:** the Mississippi market's 90% on a 65-vote lead wasn't inside knowledge. It was traders reading public numbers faster than the trackers did.
+- **Where they fall short:** the same crowds are slow with the one piece of information every race shares, how the country as a whole is voting. Before the election they treat that shared risk as bigger and vaguer than it turns out to be, so safe seats look less safe. When the swing shows up in early results, they move only part of the way.
+- **What's left open:** why only races that share a national swing get squeezed toward 50/50. Partisanship and the shared swing can't be pulled apart with two election years, because both exist only in general elections.
+- **What couldn't be answered:** whether national news seeps slowly into state markets in the months before an election (§6). The 2025–26 off-cycle elections held almost no surprises.
+
+**For someone reading a price:**
+- On election night, a market moving early on a close race is usually reading public numbers well; it isn't a leak.
+- In a general election, a safe-looking seat is probably safer than its price, and a late-closing state probably hasn't caught up with what the early states already showed.
 ---
 
 *Process notes:*
