@@ -1447,3 +1447,21 @@ Caveat: the trade pull may be incomplete (8,457 trades over the market's lifetim
 **So what.** The pattern that survives a new year, venue and crowd is the partial pass-through of the national swing. Underpriced favourites may be a by-product of it, showing up when favourites sit on the side the swing favours, as in 2024 and 2026. This is an interpretation, not yet tested.
 
 **Caveats.** Thin markets, a non-US crowd, and still only one more national draw. AP call times were unavailable; neither test needs them.
+
+
+---
+
+## Formal test of the strongest finding, pooled over three years (`passthrough_pooled.py`)
+
+**Why this step.** The partial pass-through of the national swing is the one result that held in 2022, 2024 and 2026, so it needs a proper significance test. Two questions: did late-closing markets learn from earlier states at all, and did they learn fully?
+
+| Sample | Races | Share of the swing absorbed before own count | 95% CI | p (full absorption) | p (no learning) | Moved right / wrong |
+|---|---|---|---|---|---|---|
+| 2022 (Polymarket) | 12 | 0.21 | 0.10–0.42 | 0.0004 | < 0.0002 | 11 / 1 |
+| 2024 (Kalshi) | 35 | 0.28 | 0.09–1.11 | 0.031 | 0.006 | 15 / 7 |
+| 2026 (Kalshi) | 27 | 0.46 | 0.26–1.08 | 0.033 | 0.0004 | 22 / 0 |
+| **Pooled** | **74** | **0.32** | **0.21–0.50** | **< 0.0002** | **< 0.0002** | **48 / 8 (sign test p = 5×10⁻⁸)** |
+
+**So what.** Markets clearly learn from earlier states: direction is right 48 times out of 56, and "no learning" is rejected. They clearly learn too little: full absorption is rejected at p < 0.05 in every year separately and overwhelmingly pooled. About a third of the swing gets through.
+- Caveat: races within a year share one swing, so the per-race p-values overstate independence. The strongest form of the evidence is that each of the three years separately rejects full absorption at p < 0.05.
+- This uses a slightly broader race set than Round 12's table, so the per-year shares differ a little (0.28 vs 0.42 for 2024).
