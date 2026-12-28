@@ -56,7 +56,7 @@ Election night is a few hours. Is the same timidity there in the months *before*
 
 **The thread:** prediction-market crowds are fast and sophisticated about visible, local information, and timid about big shared information (the national swing, ballot structure).
 
-**Next question:** when national news arrives (a poll, a special election, a debate), does the price move all the way at once, or does it keep drifting afterwards? Drift would mean the crowd under-reacts, and it would test timidity directly, with many dated events instead of one outcome per year. We're writing that question up precisely before running anything.
+**Next question, made precise:** does national news reach every linked market at once? On 4 November 2025, Democrats won the NJ and Virginia governor races. Kalshi's House-control market jumped from 63.5¢ to 71.5¢ that night, but the 13 statewide 2026 Senate and governor markets barely moved, and about 60% of their eventual move came over the *next three days*. If that pattern holds across 20–30 dated events, the crowd prices news where attention is (the big headline market) and lets it seep slowly into the thin linked markets. That would be limited attention, shown with real money. The measure is how much of each move arrives after the news window (a fully up-to-date market says zero). The design is written and pre-registered in [`crowd_beliefs/README.md`](crowd_beliefs/README.md). First comes a simulated check that the method returns zero on a market that is up to date by construction.
 
 ---
 
