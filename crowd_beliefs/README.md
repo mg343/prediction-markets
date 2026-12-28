@@ -1,5 +1,13 @@
 # crowd_beliefs
 
+![Kalshi election markets: calibration by group, and timidity in US general elections vs primaries and foreign elections](instinct_testbed/results/partisan.png)
+
+*Kalshi election "who wins" contracts, priced one week before election day.*
+- *Left: how often contracts at each price actually resolved YES. The dotted diagonal is perfect calibration.*
+- *Right: the calibration slope b (1 = calibrated, above 1 = timid: favourites underpriced, long shots overpriced), with 95% event-cluster intervals.*
+
+*US primaries and foreign elections sit on the diagonal. Only US general elections (Democrat vs Republican) are timid, and their 2026 miss followed that year's national swing. Made by [`partisan.py`](instinct_testbed/partisan.py) (Question 1 below).*
+
 What do prediction-market prices actually measure: what a crowd honestly believes about the world, or those beliefs bent by human psychology and by the market's own plumbing?
 
 ## Background
