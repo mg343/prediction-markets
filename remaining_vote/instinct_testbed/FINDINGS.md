@@ -1410,7 +1410,7 @@ Outputs: `plots/ballot_type_pa.png`, `probe2/ballot_type_pa_by_update.csv`, `pro
 
 ## Write-up and diagnosis (2026-12-27)
 
-**Report.** A short paper is in [`../report/report.pdf`](../report/report.pdf), built from `report.tex` with tectonic. Its headline: *election-night markets are fast but timid.*
+**Report.** A short paper is in [`../report/report.pdf`](../report/report.pdf), built from `report.tex` with pdfLaTeX (the engine Overleaf uses; earlier drafts used tectonic). Its headline: when only county counts are public the market leads the models; when ballot types are public a simple model leads the market.
 
 **Independent diagnosis: closed pending one check.** The main points:
 - **The PA ballot-type result is one race.** The model was the fourth built on that race, after its outcome was known. Over all 48 captures Kalshi beat it (Brier 0.069 vs 0.185).
