@@ -2,8 +2,6 @@
 
 ## Mihir's research projects/ideas in prediction markets
 
-**Start with [STORY.md](STORY.md)**: a five-minute, plain-language account of what we asked, what we found and why each step led to the next. The two projects below are one arc around a single question: **when people bet real money on elections, does the price use all the public information available, and if not, what kind does it miss?** `remaining_vote` asked it on election night; `crowd_beliefs` asks it in the months before.
-
 ## Projects
 
 ### [remaining_vote](remaining_vote/)
