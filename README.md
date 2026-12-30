@@ -18,8 +18,6 @@ We compared market prices minute by minute with public models of the remaining v
 
 ![Kalshi election markets a week before election day: how often contracts won at each price, by group](crowd_beliefs/instinct_testbed/results/partisan.png)
 
-*Primaries and foreign elections sit on the diagonal (prices matched reality). Only US general elections are off: favourites won more often than priced.*
-
 *A project in the Sethi lab.*
 
 What do prediction-market prices actually measure: what a crowd honestly believes about the world, or those beliefs bent by human psychology and by the market's own plumbing? A price of 62¢ is usually read as "a 62% chance". That reading assumes people bet what they think rather than what they hope, judge small chances correctly, and that fees and locked-up capital don't distort the price. Political markets make this unusually testable. Every contract resolves, so beliefs can be scored against outcomes. The same races trade on venues with different crowds (Kalshi and Polymarket). Every trade is public.
