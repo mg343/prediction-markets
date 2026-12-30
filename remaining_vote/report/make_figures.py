@@ -103,8 +103,8 @@ def fig1():
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.4), sharey=True,
                                  gridspec_kw={"width_ratios": [1.6, 1], "wspace": 0.04})
     models = [("p1", "Simple county model", MOD, "-", 1.6),
-              ("p2", "Hierarchical swing model", "#8a8a8a", "--", 1.1),
-              ("p3", "Conformal regression model", "#8a8a8a", ":", 1.3)]
+              ("p2", "County model with statewide swing", "#8a8a8a", "--", 1.1),
+              ("p3", "Regression model on past results", "#8a8a8a", ":", 1.3)]
     for a, (x0, x1) in ((a1, zoom), (a2, rest)):
         a.axhline(50, color=INK2, lw=0.6, ls=(0, (1, 2)))
         kk = k[(k.index >= x0) & (k.index <= x1)]
@@ -176,7 +176,7 @@ def fig2():
            fontsize=8.5, color=INK2, va="bottom")
     L.text(et("2026-11-04 04:00"), 89, "Kalshi", color=INK, fontsize=9, fontweight="bold")
     L.text(et("2026-11-04 04:00"), 52, "County-count model", color=INK, fontsize=9, fontweight="bold")
-    L.text(g0 + (g1 - g0) / 2, 22, "Kalshi about 75-92%,\nmodel stuck at 59%\n(about 13 hours)", ha="center",
+    L.text(g0 + (g1 - g0) / 2, 22, "Kalshi about 75-92%,\nmodel at 59% (about 13 hours).\nOnly two small count updates\narrived 1 am-noon, so the model\nhad little new to go on.", ha="center",
            fontsize=8.5, color=INK)
 
     # Right: Pennsylvania 2024.
@@ -200,7 +200,7 @@ def fig2():
     R.text(et("2024-11-05 21:05"), 6, "Ballot-type model", color=INK, fontsize=9, fontweight="bold")
     R.text(t_model + (t_kal - t_model) / 2, 30, "Model above 95%,\nmarket not yet\n(about 3 hours)", ha="center",
            fontsize=8.5, color=INK)
-    R.text(et("2024-11-05 21:03"), 49, "Early: few\nElection Day\nvotes in yet", fontsize=7.5,
+    R.text(et("2024-11-05 21:46"), 46, "Early: few\nElection Day\nvotes in yet", fontsize=7.5,
            color=INK2, va="top")
     R.set_xlim(x0, x1)
     R.xaxis.set_major_locator(mdates.HourLocator(tz=ET))
