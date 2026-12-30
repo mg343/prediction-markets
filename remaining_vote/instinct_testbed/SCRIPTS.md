@@ -70,3 +70,10 @@ Run from this folder with `.venv/bin/python <script>`. Raw caches (`kalshi/`, `p
 | `third_cycle/feas_enum.py`, `feas_search.py` | Find 2020/2022 state-level Polymarket markets | printed | data |
 | `third_cycle/rpc.py`, `pull_2022.py` | Rebuild 2022 trades from Polygon on-chain logs | `third_cycle/data/` (ignored) | data |
 | `third_cycle/run_2022.py` | Favourites test and halfway-swing test on 2022 | `third_cycle/results/*.csv` | **current** |
+
+## Pooled over 2022, 2024 and 2026
+
+| Script | What it does | Output | Status |
+|---|---|---|---|
+| `passthrough_pooled.py` | "Share of the swing absorbed" before own count, with bootstrap p-values | `probe2/passthrough_pooled.csv` | **superseded**: wrong benchmark (FINDINGS.md correction, 29 Dec 2026); its moved-right/wrong counts still stand |
+| `swing_reaction.py` | Size of the pre-close move toward the year's swing (median/mean, points) | `probe2/swing_reaction.csv` | **current, report** |

@@ -4,6 +4,8 @@ Working notes and results. Scripts are in this folder. Raw API caches go in `dat
 
 ## How to read this file
 
+> **Correction (29 December 2026).** Several sections below cite remaining_vote's election-night result as "late states absorb only about a third (or 40–45%) of the national swing". That figure is withdrawn; see the note at the end of this file. The results of this project's own tests (Q1, Q2, Q3 and the two-habits test) are unaffected. Only the link to election night is weaker.
+
 Sections are in the order they were written. Two of them are superseded and kept for the record. In order:
 
 1. **Original Question 1: calibration of all political markets** (`calibration.py`; checks in `robustness.py`). *Why:* election night showed favourites underpriced; is that general? → *Abandoned before write-up:* a contrarian review ([`REVIEW.md`](REVIEW.md)) found the question already answered (Le 2026; Bürgi, Deng & Whelan 2025) and the horizon test unable to separate psychology from plumbing.
@@ -250,3 +252,20 @@ A single Democratic swing big enough to explain the Democratic side (shift ≈ +
 **Open question.** *Why* general elections alone are squeezed. Partisanship can't be separated from the shared swing here; both are present only in general elections. One reading that fits both habits: traders treat the national swing as a big, uncertain risk to every seat beforehand (so safe seats look less safe), then under-react when the swing actually arrives. That is an interpretation, not a test.
 
 **Caveat.** 2024 contributes about 27 races, so the year shifts are effectively one 2026 shift plus a small 2024 one.
+
+
+---
+
+## Correction (29 December 2026): the election-night "third of the swing" is withdrawn
+
+Sections above (Q1 point 3, Q3's "Why" and "So what", and the two-habits design and result) lean on remaining_vote's claim that on election night late-closing markets absorbed only about a third of the national swing, with full absorption rejected in each of 2022, 2024 and 2026. That claim is withdrawn (details in [`../../remaining_vote/instinct_testbed/FINDINGS.md`](../../remaining_vote/instinct_testbed/FINDINGS.md), correction of the same date). In short:
+- the share divided each race's pre-close move by the move to the final 0/1 result, but an efficient market at poll close should not know that result, so a share below 1 is expected even when pricing is efficient;
+- the direction of the swing was set from final outcomes;
+- late races in one year share the swing still to be revealed, so the race-level p-values overstate the evidence; there are about three observations, one per year.
+
+**What still holds from election night.** Late markets react to other states' results before their own count: they moved toward the year's swing in 48 of 56 races with a clear move, a median of about 5 points. Whether they moved far enough is open.
+
+**What this changes here.**
+- The pre-election results are unaffected: only general elections are mispriced, and b is about 2 after one shift per year (interval 1.55–3.22).
+- "Habit 1" (a shared national swing the market did not price) still describes the pre-election data, through the year shifts. It can no longer be called "the same as the election-night finding", because election night no longer shows that the swing was under-priced.
+- The reading "traders under-react when the swing arrives" is now an untested idea, not something election night shows.

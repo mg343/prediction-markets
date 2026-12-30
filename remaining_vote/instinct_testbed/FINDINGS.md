@@ -8,6 +8,8 @@ This is a lab notebook, written in order as each step finished. It keeps every n
 - [`POSTMORTEM.md`](POSTMORTEM.md): why the later sections drifted into model building.
 - [`SCRIPTS.md`](SCRIPTS.md): which script makes which section's numbers.
 
+> **Correction (29 December 2026).** The "share of the national swing absorbed" figures (about 45% in Round 11, 40–45% in Round 12, 22% for 2022, and the pooled 0.32 with its "full absorption rejected" p-values) do not measure what an efficient market should have done. The note at the end of this file explains why and gives the replacement result. What survives: markets moved toward the year's swing before their own count in 48 of 56 races with a clear move. Whether they moved far enough is an open question.
+
 The work falls into three phases. **Phase 2 holds most of the findings about markets.** Phase 3 is mostly a detour, but its last two results (the 7-race lead-lag and the Pennsylvania ballot-type model) are the ones in the report.
 
 ### Arc map
@@ -28,8 +30,8 @@ Each line gives the reason for the step, then the result, then what happened nex
 **Phase 2: broad questions, 67–143 races (the main findings)**
 
 9. **Round 10, do markets resolve before the AP call?** → Yes, a median ~2 hours early in 2026. **Favourites were underpriced.** Deeper markets did not resolve faster.
-10. **Round 11, do markets learn from other states?** → Yes, in the right direction, but **only ~45% of the way toward the national swing.**
-11. **Round 12, replicate on 2024 (a Republican year).** → **Favourite underpricing and the ~40–45% swing under-reaction both replicate.** Early resolution is weaker in thin 2024 markets.
+10. **Round 11, do markets learn from other states?** → Yes, in the right direction. *It also reported "only ~45% of the way"; that figure is withdrawn (see the 29 December 2026 correction).*
+11. **Round 12, replicate on 2024 (a Republican year).** → **Favourite underpricing replicates, and markets again move toward the swing before their own count.** *The "~40–45% under-reaction" figure is withdrawn (see the correction).* Early resolution is weaker in thin 2024 markets.
 12. **Round 13, is favourite underpricing free money?** → About 3.6¢ per contract survives fees (p ≈ 0.06). Above 95¢ it is a limit to arbitrage: too small to be worth correcting.
 13. **Round 14, momentum inside each market?** → None. Each market absorbs its own news; the errors are *across* markets.
 14. **Round 15, can a public swing rule beat the market?** → The under-reaction coefficient is stable across years, but the forecast gain is small and not significant.
@@ -1465,3 +1467,30 @@ Caveat: the trade pull may be incomplete (8,457 trades over the market's lifetim
 **So what.** Markets clearly learn from earlier states: direction is right 48 times out of 56, and "no learning" is rejected. They clearly learn too little: full absorption is rejected at p < 0.05 in every year separately and overwhelmingly pooled. About a third of the swing gets through.
 - Caveat: races within a year share one swing, so the per-race p-values overstate independence. The strongest form of the evidence is that each of the three years separately rejects full absorption at p < 0.05.
 - This uses a slightly broader race set than Round 12's table, so the per-year shares differ a little (0.28 vs 0.42 for 2024).
+
+
+---
+
+## Correction (29 December 2026): the "share absorbed" figure is not a test of under-reaction
+
+**What was claimed.** Here and in Rounds 11, 12 and the 2022 section, late-closing markets were said to absorb only part of the national swing (about a third pooled, 0.32, interval 0.21–0.50), and full absorption was "rejected at p < 0.05 in each year". That claim is withdrawn. The numbers above are left as they were computed.
+
+**Why it is wrong.**
+1. **Wrong benchmark.** The share divides each race's move from 6pm ET to its own poll close by the move to the final 0/1 result. An efficient market at poll close should not know the final result. Earlier states reveal the national lean, not the late race's own count, so even a perfect forecaster would move only part of the way. A share below 1 is expected under efficiency.
+2. **Hindsight in the sign.** The year's "overperforming party" is set from final outcomes, including the late races themselves.
+3. **Within-year dependence.** Late races share the part of the national swing that was still unrevealed at their close, so their leftover misses line up with the swing even under efficient pricing. The race bootstrap treats them as independent, so the p-values overstate the evidence. Effectively there are three observations, one per year.
+
+**What survives.** Markets do react to other states' results before their own count starts: they moved toward the year's swing in 48 of 56 races with a clear move (more than 2 points). Vote counts are not the only thing that moves these markets.
+
+**How big the reaction is** (`swing_reaction.py`, output `probe2/swing_reaction.csv`; same 74 races; move in the Democrat's price from 6pm ET to the race's own poll close, in points; "signed" is toward the party that beat the 6pm prices that year, which uses hindsight for the direction only):
+
+| Sample | Races | Median absolute move | Mean absolute move | Median signed move | Mean signed move | Clear moves right / wrong |
+|---|---|---|---|---|---|---|
+| 2022 (Polymarket) | 12 | 8.0 | 9.4 | +8.0 | +8.9 | 11 / 1 |
+| 2024 (Kalshi) | 35 | 3.5 | 4.5 | +1.0 | +2.9 | 15 / 7 |
+| 2026 (Kalshi) | 27 | 6.2 | 8.3 | +6.2 | +8.2 | 22 / 0 |
+| **Pooled** | **74** | **4.9** | **6.7** | **+4.9** | **+5.8** | **48 / 8** |
+
+**What is open.** In all three years the late states' leftover miss pointed the same way as the year's swing. That fits under-reaction, but it also fits efficient pricing followed by a shared surprise still to come, and three years cannot tell these apart. Round 15 is the nearest existing check (it uses only markets already closed); its out-of-sample gain was small and not significant (p ≈ 0.23).
+
+**The proper test (future work, not run).** For each year, measure the early-state surprise using only results known before a late state closes, then check whether it predicts the late states' leftover misses. Under efficiency it should not. A related question: when early states' polls close, do still-open markets move accordingly, and by how much?
