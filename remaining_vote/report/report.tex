@@ -10,7 +10,7 @@
 
 \title{What Does an Election-Night Market Know?\\[2pt]
 \large Public Arithmetic, Ballot Structure, and the Price of the Uncounted Vote}
-\author{Mihir Garimella\thanks{Sethi lab. Thanks to Andrew Gelman for early discussion of the idea. Code and data pipeline: \texttt{remaining\_vote/instinct\_testbed/} in the project repository. Draft, December 2026.}}
+\author{Mihir Garimella and Claude\thanks{Sethi lab. Thanks to Andrew Gelman for early discussion of the idea. Code and data pipeline: \texttt{remaining\_vote/instinct\_testbed/} in the project repository. Draft, December 2026.}}
 \date{}
 
 \begin{document}
@@ -22,6 +22,11 @@
 
 \section{Introduction}
 In the 2026 Mississippi Senate race, counting ran into the next day. At midday on November 4, with 95.6\% of the vote counted, Scott Colom led Cindy Hyde-Smith by 65 votes out of more than 925{,}000. Roughly 40{,}000 votes were outstanding, hundreds of times the margin. News trackers called it too close to call; Kalshi had Colom at about 90\% (Figure~\ref{fig:ms}). Colom won.
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{fig1_ms.png}
+\caption{Mississippi Senate 2026, election night and the following day. Green: Kalshi's probability that Colom wins. Other lines: three public models recomputed at every count update from what was public then. Stars: the NYT live model as published. \emph{Note: the two stars are plotted on Hyde-Smith's side by mistake; NYT's own probability for Colom was about 25\% and 38\%.} Background bars: each candidate's share of votes counted.}\label{fig:ms}
+\end{figure}
 
 If the remaining ballots were a random sample of the state, a 65-vote lead would be a coin flip. They are not: counties report at different speeds, and mail, early and same-day ballots are counted at different times and lean differently. The question of this paper is \textbf{how much of a market's election-night confidence is explained by public information about the structure of the uncounted vote, and how much requires information beyond it.} The answer matters for how we read prediction markets generally. If a public model reaches the market's price, ``information aggregation'' on election night is mostly fast arithmetic. If it cannot, the market either sees something the public count does not, or is overconfident.
 
@@ -44,14 +49,29 @@ H1 has two sub-explanations: a better reading of public information, or private/
 
 \subsection{Markets resolve early, and favourites are underpriced}
 In the 32 2026 races not already settled at poll close, the eventual winner's price rose to $\geq$95\% and stayed there a median of 142 minutes before the AP call, about two-thirds of the wait. In thin 2024 markets the median lead was 21 minutes. Within each market, price changes look like a martingale (no momentum or reversal), and Kalshi and Polymarket agree within about 0.35 points. Across both years, favourites lost far less often than prices implied: at poll close, 13.4 upsets were implied against 5 observed ($p=0.004$, pooled over 2024 and 2026; Figure~\ref{fig:national}, panel R2). This is the classic favourite--longshot pattern, documented for political markets by \citet{le2026} and for Kalshi generally by \citet{burgi2025}.
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{fig4_national.png}
+\caption{Market-level patterns, 2026 (Democratic year) and 2024 (Republican year). R1: hours the market held $\geq$95\% before the AP call. R2: upsets implied by prices vs.\ observed. R3: uncertainty resolved before a race's own count (with placebo). R4: share of the gap to the result closed before a race's own count, competitive races, with 90\% race-bootstrap intervals. R5: favourite underpricing by market depth.}\label{fig:national}
+\end{figure}
 
 \subsection{Markets lead public county models, but know no more about the margin}
 Figure~\ref{fig:leadlag} reports a two-way lead--lag test on 341 count updates in seven races. Working in log-odds, we regress each side's change over the next $h$ minutes on the gap to the other side, controlling for its own level so that mean reversion cannot masquerade as following. The county model closes \textbf{39\% of its gap to Kalshi within 15 minutes, 54\% within 30, 76\% within 60 and 86\% within 120} (wild cluster bootstrap $p\approx0.02$--$0.03$, the minimum attainable with seven races being 0.016). Kalshi's slope toward the model is zero or slightly negative at every horizon. The sign holds in all seven races, when any one race is dropped, and with a separate intercept per race (0.55/0.74/1.00 at 15/30/60 minutes). Two cautions apply. Part of the pattern is mechanical: the model converges on the truth as the count completes, and Kalshi was already near it, so the test shows \emph{that} the market led, not \emph{why}. And seven races is a small panel, with Mississippi supplying a quarter of the updates.
+\begin{figure}[t!]
+\centering
+\includegraphics[width=\textwidth]{fig2_leadlag.png}
+\caption{Who moves toward whom? Left: share of the gap closed within $h$ minutes, Kalshi toward the county model (green) and the model toward Kalshi (blue), pooled over 341 updates in 7 races with race-clustered 95\% intervals; dashed lines restrict to updates with Kalshi between 5\% and 95\%. Right: each update at $h=30$ minutes. Most points lie in the upper-left: the model catches up while Kalshi stays put or moves away.}\label{fig:leadlag}
+\end{figure}
 
 \subsection{The exception that explains the rule: ballot type in Pennsylvania}\label{sec:pa}
 County models ignore one public input: \emph{which kind} of ballot is left. Pennsylvania counts mail first; at 9pm, 49\% of mail but only 2\% of Election Day votes were in, and mail broke strongly to Harris while Election Day votes broke to Trump. A county total that is ``50\% in'' is therefore a biased sample.
 
 We built a model that knows this, using only the pre-election mail file and the vote-type counts on the official results site. For each county it projects remaining mail (returned minus counted) from the returned ballots' party split, and remaining in-person votes from a 2020-based prior, with Bayesian shrinkage and uncertainty for mail totals and expected turnout. Figure~\ref{fig:pa} shows the night.
+\begin{figure}[t!]
+\centering
+\includegraphics[width=0.95\textwidth]{fig3_pa.png}
+\caption{Pennsylvania 2024. Top: P(Harris wins) from Kalshi, the ballot-type model (public mail file plus vote-type counts) and the county model. Bottom: projected final margin with the ballot-type model's 90\% range, against the counted margin and the final result (Trump $+120$k).}\label{fig:pa}
+\end{figure}
 \begin{itemize}\setlength\itemsep{1pt}
 \item Once Election Day votes began to arrive (about 9:40pm), the ballot-type model's projection reached Trump $+115$k by 10:12pm (actual $+120$k) and stayed within $\pm30$k of the truth. Its P(Harris) fell below 5\% at \textbf{10:12pm}. Kalshi crossed 5\% at \textbf{1:20am}; Polymarket (5-minute medians of 1{,}334 election-night trades) first fell below 5\% at 11:40pm and stayed there from about 12:35am; the NYT live model, which also models vote type, last showed $\geq$5\% at 1:09am.
 \item From 9:40pm on, the model's Brier score was 0.016 against Kalshi's 0.021; crossing times are unchanged under halving or doubling the priors, other entry thresholds and error sizes. Over \emph{all} 48 captures, however, Kalshi wins clearly (0.069 vs.\ 0.185).
@@ -87,26 +107,5 @@ A 65-vote lead priced at 90\% looks like either clairvoyance or overconfidence. 
 \bibitem[Data sources(various)]{data} Data sources: Polymarket Data API v2 (trades); Kalshi Trade API v2 (\url{https://api.elections.kalshi.com/trade-api/v2}); Pennsylvania Department of State, mail-ballot requests and returns (\url{https://data.pa.gov}, dataset 3q5t-ddp8) and election-night results site (Internet Archive captures); civicAPI county results; New York Times election results feed (AP calls and poll-closing times).
 \end{thebibliography}
 
-\clearpage
-\begin{figure}[p]
-\centering
-\includegraphics[width=\textwidth]{fig1_ms.png}
-\caption{Mississippi Senate 2026, election night and the following day. Green: Kalshi's probability that Colom wins. Other lines: three public models recomputed at every count update from what was public then. Stars: the NYT live model as published. \emph{Note: the two stars are plotted on Hyde-Smith's side by mistake; NYT's own probability for Colom was about 25\% and 38\%.} Background bars: each candidate's share of votes counted.}\label{fig:ms}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=\textwidth]{fig2_leadlag.png}
-\caption{Who moves toward whom? Left: share of the gap closed within $h$ minutes, Kalshi toward the county model (green) and the model toward Kalshi (blue), pooled over 341 updates in 7 races with race-clustered 95\% intervals; dashed lines restrict to updates with Kalshi between 5\% and 95\%. Right: each update at $h=30$ minutes. Most points lie in the upper-left: the model catches up while Kalshi stays put or moves away.}\label{fig:leadlag}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=0.95\textwidth]{fig3_pa.png}
-\caption{Pennsylvania 2024. Top: P(Harris wins) from Kalshi, the ballot-type model (public mail file plus vote-type counts) and the county model. Bottom: projected final margin with the ballot-type model's 90\% range, against the counted margin and the final result (Trump $+120$k).}\label{fig:pa}
-\end{figure}
-\begin{figure}[p]
-\centering
-\includegraphics[width=\textwidth]{fig4_national.png}
-\caption{Market-level patterns, 2026 (Democratic year) and 2024 (Republican year). R1: hours the market held $\geq$95\% before the AP call. R2: upsets implied by prices vs.\ observed. R3: uncertainty resolved before a race's own count (with placebo). R4: share of the gap to the result closed before a race's own count, competitive races, with 90\% race-bootstrap intervals. R5: favourite underpricing by market depth.}\label{fig:national}
-\end{figure}
 
 \end{document}
