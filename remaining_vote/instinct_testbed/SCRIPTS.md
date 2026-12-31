@@ -78,3 +78,4 @@ Run from this folder with `.venv/bin/python <script>`. Raw caches (`kalshi/`, `p
 | `passthrough_pooled.py` | "Share of the swing absorbed" before own count, with bootstrap p-values | `probe2/passthrough_pooled.csv` | **superseded**: wrong benchmark (FINDINGS.md correction, 29 Dec 2026); its moved-right/wrong counts still stand |
 | `swing_reaction.py` | Size of the pre-close move toward the year's swing (median/mean, points) | `probe2/swing_reaction.csv` | **current, report** |
 | `xwave.py` | Round 29 [29]: do waiting markets follow the counting states, and how fast? | `probe2/xwave_bins.csv` | current; stopped: the power check shows two nights cannot answer it |
+| `xwaves_simple.py` | Round 30 [30]: one dot per stretch between poll closings: do waiting markets move with the counting states? | `probe2/xwaves_simple.csv`, `plots/xwaves_simple.png` | current |

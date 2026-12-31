@@ -53,6 +53,7 @@ Each line gives the reason for the step, then the result, then what happened nex
 27. **Ballot type, PA 2024.** The main public input the county models ignore. → **A ballot-aware public model fell below 5% Harris at 10:12pm; Kalshi got there at 1:20am.** Before 9:40pm the model was badly wrong. One race.
 28. **Write-up and diagnosis.** → The PA lag was market-wide (Polymarket and NYT lagged too). PA is presented as an illustration, not a measured market failure. **Stop: remaining_vote is finished** (POSTMORTEM.md). The thread continues in [`../../crowd_beliefs/`](../../crowd_beliefs/).
 29. **Round 29, how fast do waiting markets follow the counting states?** The README's "Next up" question, minute by minute. → **Two nights cannot answer it.** A power check with the real noise never detects a known response, even one twice the size of the news. Stopped by the decision rule.
+30. **Round 30, the simple version: one dot per stretch between poll closings.** → **Waiting markets moved the same way as the counting states in 9 of 13 stretches, about two-thirds as far** (2026, 8pm: counting +7.9, waiting +5.2). Small moves don't carry over cleanly; two nights, so suggestive.
 
 ### Recurring terms
 
@@ -1554,3 +1555,40 @@ Caveat: the trade pull may be incomplete (8,457 trades over the market's lifetim
 - The overall drift was not just a copy of the counting states. From 6 to 10pm in 2024 the counting group moved −12.4 points toward Republicans (summed over bins) and the waiting group −6.0. In 2026 the counting group moved +6.7 toward Democrats, while the waiting group moved further, +12.3.
 
 **So what.** Figure 3's result stands: waiting markets drift the way the night is going, and the states that waited longer moved further. *How fast* they follow, and whether they follow the counting states' moves or a slower national read, cannot be measured from two nights of race markets. Before more work, a better question would use a single clean national signal (the 2024 presidential winner market, the 2026 chamber-control markets) as the news, in place of an average of noisy state markets. Even then the clock limit of a few hours a night applies. Run a power check before reading any result.
+
+---
+
+## Round 30: the simple version: one dot per stretch between poll closings (`xwaves_simple.py`, historical)
+
+**Question.** When the states already counting move toward a party, do the states still waiting (nothing of theirs counted) move the same way in that window?
+
+**Test.** Cut election night at each poll-closing time (2024 and 2026, Kalshi, two-candidate Senate, governor and presidential races). For each stretch from one closing to the next, compare:
+- the average move toward Democrats of the races already counting (polls closed, still undecided at 3–97%);
+- the average move of the races still waiting (competitive at 5:55pm, polls close later).
+
+Thirteen stretches, one dot each. The direction comes from prices only, so no hindsight is used. Output: `probe2/xwaves_simple.csv`, `plots/xwaves_simple.png`.
+
+| Year | Stretch (ET) | Races counting | Counting move | Races waiting | Waiting move |
+|---|---|---|---|---|---|
+| 2024 | 6:00–7:00 | 3 | −2.8 | 34 | +0.4 |
+| 2024 | 7:00–7:30 | 11 | −0.6 | 28 | −0.1 |
+| 2024 | 7:30–8:00 | 15 | −1.3 | 24 | −1.7 |
+| 2024 | 8:00–8:30 | 39 | −0.4 | 13 | −2.9 |
+| 2024 | 8:30–9:00 | 39 | −0.5 | 13 | −2.7 |
+| 2024 | 9:00–10:00 | 47 | −1.8 | 6 | +0.8 |
+| 2024 | 10:00–11:00 | 55 | −2.3 | 2 | +0.2 |
+| 2026 | 7:00–7:30 | 8 | −0.1 | 20 | −1.9 |
+| 2026 | 7:30–8:00 | 10 | −0.3 | 18 | +2.4 |
+| 2026 | 8:00–8:30 | 17 | +7.9 | 10 | +5.2 |
+| 2026 | 8:30–9:00 | 17 | +2.3 | 10 | +4.3 |
+| 2026 | 9:00–10:00 | 18 | −2.2 | 3 | −2.1 |
+| 2026 | 10:00–11:00 | 6 | +0.3 | 2 | +3.4 |
+
+**Result.**
+- **Same direction in 9 of 13 stretches**, and in 7 of the 9 stretches with at least ten waiting races. Correlation +0.65; shuffling the waiting moves across stretches within each year gives p = 0.06. The slope is 0.64: about two-thirds of a point per point.
+- **The clearest case is 2026 at 8pm.** The counting states jumped 7.9 points toward Democrats in half an hour, and the markets still waiting moved 5.2 the same way, with none of their own votes counted.
+- **Inside 2024 the stretches don't line up.** The counting states drifted toward Republicans in every stretch, while the waiting markets moved in one burst, about 3 points between 8 and 9pm.
+- **Sometimes the newest wave alone tells the story.** At 7:30 in 2026 the two races that had just closed jumped 9.5 points toward Democrats, the counting group as a whole barely moved, and the waiting markets moved 2.4 toward Democrats.
+
+**So what.** Yes, mostly: when the states already counting make a big move, the states still waiting move the same way within the same half hour, by roughly two-thirds as much. Small moves don't carry over cleanly. Thirteen stretches from two nights is a small sample, and one big stretch (2026, 8pm) carries much of the correlation. Round 29's stop still applies to the finer question of *how many minutes* it takes.
+- Note: two definitions of "counting" were looked at: every race counting (reported above) and only the wave that just closed (column `wave_only_move_pp`). The first is the natural one, but p = 0.06 should be read with that choice in mind.
