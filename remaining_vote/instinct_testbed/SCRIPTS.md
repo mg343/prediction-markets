@@ -79,3 +79,5 @@ Run from this folder with `.venv/bin/python <script>`. Raw caches (`kalshi/`, `p
 | `swing_reaction.py` | Size of the pre-close move toward the year's swing (median/mean, points) | `probe2/swing_reaction.csv` | **current, report** |
 | `xwave.py` | Round 29 [29]: do waiting markets follow the counting states, and how fast? | `probe2/xwave_bins.csv` | current; stopped: the power check shows two nights cannot answer it |
 | `xwaves_simple.py` | Round 30 [30]: one dot per stretch between poll closings: do waiting markets move with the counting states? | `probe2/xwaves_simple.csv`, `plots/xwaves_simple.png` | current |
+| `first_votes.py` | Round 31 [31]: first-vote time per state (2026 civicAPI, 2024 NYT captures) | `probe2/first_votes.csv` | data |
+| `xfirstvote.py` | Round 31 [31]: just before its own first votes, has each market moved with the reporting states? | `probe2/xfirstvote_races.csv`, `probe2/xfirstvote_summary.csv`, `plots/xfirstvote.png` | current |

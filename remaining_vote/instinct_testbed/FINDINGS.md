@@ -54,6 +54,7 @@ Each line gives the reason for the step, then the result, then what happened nex
 28. **Write-up and diagnosis.** → The PA lag was market-wide (Polymarket and NYT lagged too). PA is presented as an illustration, not a measured market failure. **Stop: remaining_vote is finished** (POSTMORTEM.md). The thread continues in [`../../crowd_beliefs/`](../../crowd_beliefs/).
 29. **Round 29, how fast do waiting markets follow the counting states?** The README's "Next up" question, minute by minute. → **Two nights cannot answer it.** A power check with the real noise never detects a known response, even one twice the size of the news. Stopped by the decision rule.
 30. **Round 30, the simple version: one dot per stretch between poll closings.** → **Waiting markets moved the same way as the counting states in 9 of 13 stretches, about two-thirds as far** (2026, 8pm: counting +7.9, waiting +5.2). Small moves don't carry over cleanly; two nights, so suggestive.
+31. **Round 31, the same question on each race's own first-vote clock (2026 main).** → **18 of 22 markets had already moved the way the reporting states leaned before their own first votes, about half as far** (corr +0.43, p = 0.045). civicAPI times lag first county reports by 5–10 min, which is corrected for. 2024 is weaker.
 
 ### Recurring terms
 
@@ -1592,3 +1593,37 @@ Thirteen stretches, one dot each. The direction comes from prices only, so no hi
 
 **So what.** Yes, mostly: when the states already counting make a big move, the states still waiting move the same way within the same half hour, by roughly two-thirds as much. Small moves don't carry over cleanly. Thirteen stretches from two nights is a small sample, and one big stretch (2026, 8pm) carries much of the correlation. Round 29's stop still applies to the finer question of *how many minutes* it takes.
 - Note: two definitions of "counting" were looked at: every race counting (reported above) and only the wave that just closed (column `wave_only_move_pp`). The first is the natural one, but p = 0.06 should be read with that choice in mind.
+
+---
+
+## Round 31: just before its own first votes, where does each market sit? (`first_votes.py`, `xfirstvote.py`, historical; 2026 main)
+
+**Why this refines Round 30.** Round 30 cut the night at poll-closing times. But a state's market has nothing of its own to go on until its *first votes* are reported, which can be later than poll close, so the right clock is first votes. And the natural question is about each race on its own: by the moment its own votes arrive, how far has its price already moved, given how the states already reporting had leaned?
+
+**Data.** Here are the first-vote times for each state (`probe2/first_votes.csv`):
+- *2026:* from civicAPI history, the earliest snapshot after 6pm ET with statewide votes. The 6pm cutoff skips a stray entry: New Hampshire showed 7 votes at 4:37pm, and its real first votes were at 7:39pm.
+- *2024:* from the cached NYT captures (from 7:55pm ET).
+- *Feed lag.* civicAPI's statewide time trails the first county reports by about 5–10 minutes. The Texas governor market jumped from 40 to 78 between 8:02 and 8:06pm, while civicAPI's first votes are at 8:13pm. Vermont jumped at 7:14pm, against 7:21pm in civicAPI. So the main cutoff is **10 minutes before the feed's first votes, but never before poll close**. Poll close and the raw feed time are reported as bounds.
+
+**Test.** Take each competitive two-candidate race (Democrat 5–95% at 5:55pm ET). Its **own move** is the change in the Democrat's price from 5:55pm to one minute before the cutoff. The **lean** is the average change, over the same span, of the races whose states had already reported. One dot per race (`plots/xfirstvote.png`).
+
+**Result.**
+
+| Sample | Races | Same direction as the lean | Correlation (permutation p) | Slope | Median size of own move |
+|---|---|---|---|---|---|
+| **2026, main cutoff** | **22** | **18** | **+0.43 (0.045)** | **0.56** | **7.5 pts** |
+| 2026, cutoff at poll close | 18 | 17 | +0.44 (0.06) | 0.72 | 7.5 |
+| 2026, raw feed time (includes some own votes) | 23 | 19 | +0.11 (0.63) | 0.19 | 7.9 |
+| 2024, main cutoff (secondary) | 24 | 16 | +0.20 (0.37) | 0.68 | 3.7 |
+
+- **In 2026, by the time their own votes arrived, 18 of 22 markets had already moved the way the reporting states leaned.** Typically they had gone about half as far (slope 0.56). The more the reporting states had swung toward Democrats, the more the waiting market had moved. Examples:
+  - Maine Senate: Democrat up 20 points before its first vote, with the reporting states up 15.
+  - Nebraska governor: up 22, with the reporting states up 17.
+  - Alaska Senate: up 25 by 12:44am.
+- **The exceptions are races that hardly moved:** Alabama governor (−2), Oklahoma governor (−1), both South Carolina races (0 and +0.6). These are safe-looking races in which the lean barely mattered.
+- **The window between poll close and first votes is short.** Most states report within about 5 minutes once the feed lag is corrected, and the market moves only about 1 point in that window. The exceptions waited much longer: Maine 47 minutes, Arizona 54, Oklahoma 60, New Mexico 80, Nevada almost 5 hours. Maine moved 14 more points in its wait.
+- **The raw feed time breaks the link** (correlation +0.11), because it lets the first county results leak into the "before" price. This is why the lag correction matters.
+- **2024 points the same way but weakly** (16 of 24, correlation +0.20). 2024 moves were smaller and the markets thinner, as in Round 12.
+
+**So what.** A spectator could see it on election night: before a state has counted a single vote, its market has already moved toward the party the reporting states favour, roughly half as far. The cross-state learning shows up race by race, not only on average.
+- *Limits.* This is one night with 22 races, which share a single national story, so they are not 22 independent tests. The size of the "right" move is unknown (see the 29 December correction), so this measures how the markets are linked, not whether they were efficient.
