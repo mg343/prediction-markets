@@ -52,6 +52,7 @@ Each line gives the reason for the step, then the result, then what happened nex
 26. **Two-way lead-lag, 7 races.** Who catches up to whom? → **The public model closes 40% of its gap to Kalshi within 15 minutes and 86% within 2 hours. Kalshi does not move toward the model.** → Is the market's edge a better reading of public data, or private feeds?
 27. **Ballot type, PA 2024.** The main public input the county models ignore. → **A ballot-aware public model fell below 5% Harris at 10:12pm; Kalshi got there at 1:20am.** Before 9:40pm the model was badly wrong. One race.
 28. **Write-up and diagnosis.** → The PA lag was market-wide (Polymarket and NYT lagged too). PA is presented as an illustration, not a measured market failure. **Stop: remaining_vote is finished** (POSTMORTEM.md). The thread continues in [`../../crowd_beliefs/`](../../crowd_beliefs/).
+29. **Round 29, how fast do waiting markets follow the counting states?** The README's "Next up" question, minute by minute. → **Two nights cannot answer it.** A power check with the real noise never detects a known response, even one twice the size of the news. Stopped by the decision rule.
 
 ### Recurring terms
 
@@ -1494,3 +1495,62 @@ Caveat: the trade pull may be incomplete (8,457 trades over the market's lifetim
 **What is open.** In all three years the late states' leftover miss pointed the same way as the year's swing. That fits under-reaction, but it also fits efficient pricing followed by a shared surprise still to come, and three years cannot tell these apart. Round 15 is the nearest existing check (it uses only markets already closed); its out-of-sample gain was small and not significant (p ≈ 0.23).
 
 **The proper test (future work, not run).** For each year, measure the early-state surprise using only results known before a late state closes, then check whether it predicts the late states' leftover misses. Under efficiency it should not. A related question: when early states' polls close, do still-open markets move accordingly, and by how much?
+
+---
+
+## Round 29: when states already counting swing toward a party, how far and how fast do states not yet counting follow? (`xwave.py`, historical)
+
+*Design written 31 December 2026, before the data was touched.*
+
+**The spectator's question.** You're watching election night. States whose polls have closed are counting, and their markets are moving toward one party. What happens to the markets for states whose polls haven't closed yet, where nothing can have been counted? Do they move the same way, by how much, and do they move in the same ten minutes or catch up over the next hour?
+
+**Why this and not the old "share absorbed".** The withdrawn figure compared each late race with its final 0/1 result. This compares two things that were both visible at the time: the price moves in the counting states and the price moves in the waiting states, ten minutes at a time. No hindsight is needed for the direction. It describes how the markets are linked. It does not say how far they *should* have moved.
+
+**Setup.**
+- Races: 2024 and 2026 Kalshi Senate, governor and presidential races with two candidates (the Round 12 panel, cached minute prices). Price = the Democrat's price.
+- Ten-minute bins from 6pm ET until fewer than three waiting races remain.
+- *Counting group* in a bin: races whose own polls had closed by the start of the bin and whose price was between 3% and 97% at the start (still undecided). Their average change in the bin is the **news**.
+- *Waiting group* in a bin: races whose own polls close after the end of the bin and that were competitive at 5:55pm (Democrat 5–95%). Their average change in the bin is the **response**.
+- Regression, by year and pooled: response(t) on news(t), news(t−1), …, news(t−6) (one hour of lags), plus news(t+1) and news(t+2) as placebo leads, with an intercept.
+- Intervals: block bootstrap over bins (blocks of one hour), within year.
+
+**H0.** The waiting markets do not move with the counting markets: the summed coefficients over lags 0–6 equal zero.
+
+**H1.** They move with them: the sum is positive. The *speed* is the share of that sum at lag 0.
+
+**If H1 holds.** Each point the counting states move carries a measurable fraction of a point into the states still waiting, and the speed shows whether that happens within ten minutes or is spread over the hour. A fast, small response means the markets see the news at once but think it says little about the waiting states. A slow response means the news takes time to spread across markets.
+
+**If H0 holds.** Figure 3's drift in the waiting markets is not a reaction to the counting states minute by minute. It would come from something else on a slower clock (the national narrative, exit polls, a few big trades), and the markets would be treating each state's count as its own business. That would also be worth knowing.
+
+**What could fake it, and the check for each.**
+1. *Common news hitting both groups at once* (exit polls at a poll closing, a network call, a national story). Check: drop the bins containing a top-of-the-hour or half-hour poll closing; the lags should survive.
+2. *Waiting markets moving first* (they lead, not follow). Check: the placebo leads. If their sum is as big as the lag-0 coefficient, read the link as shared news, not a reaction.
+3. *A night-long drift in both groups.* Absorbed by the intercept: we regress change on change.
+4. *One year driving everything.* Report each year on its own; claim a pattern only if both years agree in sign.
+5. *The pipeline itself.* Before running on the real data, feed in fake waiting markets: (a) independent of the news, which must give a sum near zero; (b) built as 0.3 × news lagged 20 minutes plus noise, which must give back about 0.3 with the weight at lag 2.
+
+**Decision rule (set in advance).**
+- *Linked:* the pooled lag 0–6 sum is above zero with a 95% interval that excludes zero, and both years are positive. Otherwise, *not shown*.
+- *Speed:* lag-0 share of the sum ≥ 2/3 is *fast (within ten minutes)*; ≤ 1/3 is *slow (spread over the hour)*; in between is *partly immediate*.
+- *Shared-news warning:* the lead sum is at least half the lag-0 coefficient.
+
+### What happened (31 December 2026)
+
+**Check 5 failed twice, so nothing is read from the real regression.**
+1. *First version* (10-minute bins, nine coefficients, 16 usable bins a year). A fake waiting market built as 0.3 × news 20 minutes later came back as 0.53 at the right lag and 1.09 summed. The method could not read back a known answer. Its real-data numbers were printed before this was noticed. All were inside wide intervals (pooled one-hour sum 0.95, interval −0.79 to 2.21), and none is used.
+2. *Second version* (5-minute bins; three coefficients: same five minutes, previous hour, next ten minutes as the check; 48 bins a year). The fake waiting markets used the real waiting-market noise, shuffled in hour blocks, plus a known response 20 minutes later. The interval excluded zero:
+
+| Built-in response (points per point of news) | Interval excludes zero | Average estimate (sd) |
+|---|---|---|
+| 0 | 0% | −0.02 (0.49) |
+| 0.3 | 1% | +0.19 (0.50) |
+| 1.0 | 0% | +0.68 (0.49) |
+| 2.0 | 0% | +1.37 (0.48) |
+
+**Why the method has no power.** From 6pm to 10pm ET, each election night holds about four independent hours of news. Two nights give about eight, and the honest intervals have to be built from those hours. The waiting markets also move a lot on their own: the bin-to-bin noise (sd 0.7–1.0 points per five minutes) is as large as the news itself.
+
+**What the raw numbers do show (descriptive).**
+- The minute-by-minute link is not visible. The correlation of same-bin moves is −0.26 in 2024 and +0.11 in 2026. Over 30-minute blocks it is +0.06 and +0.22.
+- The overall drift was not just a copy of the counting states. From 6 to 10pm in 2024 the counting group moved −12.4 points toward Republicans (summed over bins) and the waiting group −6.0. In 2026 the counting group moved +6.7 toward Democrats, while the waiting group moved further, +12.3.
+
+**So what.** Figure 3's result stands: waiting markets drift the way the night is going, and the states that waited longer moved further. *How fast* they follow, and whether they follow the counting states' moves or a slower national read, cannot be measured from two nights of race markets. Before more work, a better question would use a single clean national signal (the 2024 presidential winner market, the 2026 chamber-control markets) as the news, in place of an average of noisy state markets. Even then the clock limit of a few hours a night applies. Run a power check before reading any result.
