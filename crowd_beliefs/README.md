@@ -2,26 +2,17 @@
 
 ![Kalshi election markets: how often contracts won at each price, by group](instinct_testbed/results/partisan.png)
 
-*Kalshi election "who wins" contracts, priced one week before election day.*
-- *Left: how often contracts at each price actually won. The dotted diagonal means prices matched reality: a 70¢ contract won 70% of the time.*
-- *Right: one number per group for how far prices sat from reality (1 = accurate; above 1 = favourites underpriced).*
+*Kalshi election "who wins" contracts, priced one week before election day. Left: how often contracts at each price actually won. On the dotted diagonal, a 70¢ contract wins 70% of the time. Right: one number per group for how far prices sat from reality (1 = accurate).*
 
-*US primaries and foreign elections sit on the diagonal. Only US general elections (Democrat vs Republican) are off: favourites were underpriced, and the 2026 miss followed that year's national swing. The difference from primaries is +0.82 (95% interval +0.55 to +1.18). The plain-language story is in [`STORY.md`](../STORY.md).*
+*A project in the Sethi lab.*
 
-What prediction markets reveal about how people form and price beliefs, with politics as the setting.
+**The question.** When a market says 70% a week before an election, does that thing happen 70% of the time? This is the same question as [`remaining_vote`](../remaining_vote/), asked before election night instead of during the count.
 
-This project is separate from `remaining_vote`, which was about election-night counting and is now closed (`remaining_vote/instinct_testbed/POSTMORTEM.md` explains why).
+**What we found.**
+- **Primaries and foreign elections:** prices matched reality.
+- **US general elections (Democrat vs Republican):** prices were off. Favourites won more often than priced; the gap from primaries is +0.82 on the scale above (95% interval +0.55 to +1.18).
+- **Two parts to that miss.** Part of the shared national swing went unpriced. Even allowing for that, favourites of *both* parties were priced too close to 50/50. A week before the 2026 election, Democratic favourites priced around 87% won 99%, and Republican favourites priced around 86% still won 80%.
+- **Traders do know races move together.** The national House seat market was about 3 times wider than it would be if races were independent.
+- **One question couldn't be answered.** We asked whether national news reaches state markets slowly in the months before an election, but the 2025-26 off-cycle elections held almost no surprises to test it on.
 
-**Working rules.**
-- Each question must teach something about people or markets that someone outside election forecasting would find interesting.
-- Breadth before depth: use every market we can get, and one fixed, simple measure.
-- No bespoke models as yardsticks.
-- One session per question, then a plain-language takeaway.
-
-**Questions.**
-1. *How do real-money crowds price political probabilities?* Are longshots overpriced and favourites underpriced across every settled Kalshi politics market? Is that a misjudgment of small chances, or the cost of tying up money until a contract resolves? (in progress)
-2. *Does identity bend beliefs?* The same races on Kalshi and Polymarket, which have different crowds. (planned)
-3. *Who moves prices?* Do large trades carry information, and do small trades revert? (planned)
-4. *How do crowds react to news?* Speed, overshoot and settling after debates, polls and scandals. (planned)
-
-Working scripts, notes and results are in [`instinct_testbed/`](instinct_testbed/) (`FINDINGS.md`).
+**Status.** On hold while the next question is reframed. The plain-language account of both projects is in [`STORY.md`](../STORY.md).

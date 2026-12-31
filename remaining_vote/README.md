@@ -2,11 +2,27 @@
 
 ![Mississippi Senate 2026, election night: public models vs Kalshi at each count update](plots/ms_models_vs_kalshi.png)
 
-*Mississippi Senate 2026, election night. Green: Kalshi's chance that Colom wins. Other lines: three public models' P(Colom wins), recomputed at every count update (ticks) from what was public then; stars: NYT's live model as published. Background bars: each candidate's share of votes counted. Made by [`models.py`](models.py) (see part 9 below). The raw data view is [`plots/ms_data_overview_night.png`](plots/ms_data_overview_night.png), made by [`data.py`](data.py).*
+*Mississippi Senate 2026, election night. Green: Kalshi's chance that Colom wins. Other lines: three public models' P(Colom wins), recomputed at every count update (ticks) from what was public then; stars: NYT's live model as published. Background bars: each candidate's share of votes counted. (The two NYT stars are plotted on Hyde-Smith's side by mistake; Figure 1 of the paper shows the corrected version.) Made by [`models.py`](models.py) (see part 9 below). The raw data view is [`plots/ms_data_overview_night.png`](plots/ms_data_overview_night.png), made by [`data.py`](data.py).*
 
 How much of a single market's election-night confidence comes from public information (the structure of the uncounted vote), and how much comes from information beyond it?
 
 *A project in the Sethi lab. Thanks to Andrew Gelman for early discussion of the idea.*
+
+## Result
+
+**Short paper: [report/report.pdf](report/report.pdf).** It finds that who gets to the answer first depends on what is public:
+
+![Who gets to the answer first depends on what is public](report/fig2_contrast.png)
+
+- **When only county vote counts are public, the market is ahead.** Across 7 close races and 341 count updates, public county models closed 39% of their gap to Kalshi within 15 minutes and 86% within two hours. Kalshi didn't move toward the models. Nothing requires private information.
+- **However, when the public can see what kind of ballots are left, a simple model is ahead.** In Pennsylvania 2024, a model built from the public mail-ballot file and the official counts by ballot type put Harris below 5% at 10:12pm. Polymarket got there at 11:40pm, the NYT model shortly after 1am and Kalshi at 1:20am. The inputs were public in real time, but the model was designed after the result was known, and it is one race, so the paper treats it as an illustration.
+- **Markets move on other states' results.** Before a late-closing state has counted any votes, its market moves toward the way the night is breaking elsewhere: a median of about 5 points, in the right direction in 48 of 56 races across 2022, 2024 and 2026, and further the longer it waits. Whether they move far enough can't be settled with three election years.
+
+![Markets for states not yet reporting move on other states' results](report/fig3_swing.png)
+
+*Everything below is the original design document, kept for the record. Some early numbers in it were later refined (for example, Kalshi's price at the 65-vote moment was about 90%, at midday on November 4).*
+
+---
 
 ## Background
 
