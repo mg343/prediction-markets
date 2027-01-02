@@ -8,7 +8,7 @@
 
 ![Who gets to the answer first depends on what is public: Mississippi 2026 (market leads) and Pennsylvania 2024 (model leads)](remaining_vote/report/fig2_contrast.png)
 
-*A project in the Sethi lab. Thanks to Andrew Gelman for early discussion of the idea.*
+*A project in the Gelman lab at Columbia University.*
 
 In the 2026 Mississippi Senate race, Colom led by 65 votes with 95.6% counted and trackers called it too close to call, yet Kalshi had him at about 90%. Where does that kind of confidence come from: public information, or something more?
 
@@ -21,7 +21,7 @@ In the 2026 Mississippi Senate race, Colom led by 65 votes with 95.6% counted an
 
 ![Kalshi election markets a week before election day: how often contracts won at each price, by group](crowd_beliefs/instinct_testbed/results/partisan.png)
 
-*A project in the Sethi lab.*
+*A project in the Gelman lab at Columbia University.*
 
 When a market says 70% a week before an election, does that thing happen 70% of the time? Across Kalshi's election markets: yes for primaries and foreign elections. In US general elections it doesn't: favourites of both parties won more often than their prices said. Because those races share a national swing, part of that swing also went unpriced. *Status: on hold while the next question is reframed.* The longer story is in [STORY.md](STORY.md).
 
